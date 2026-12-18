@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cuentas Claras · Tu dinero, en tiempo real</title>
+  <meta name="description" content="Administra tu dinero en tiempo real: registra lo que compras, vendes, guardas, inviertes y liquidas, mira cómo se mueve y pregúntale al asistente.">
+  <meta name="theme-color" content="#faf9f5">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23181715'/%3E%3Cpath d='M10 20.5l4-4.5 3 3 5-6.5' fill='none' stroke='%23faf9f5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+  <!-- ===== Íconos ===== -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M6 16.5l4-4.5 3 3 5-6.5"/></symbol>
+    <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
+    <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.8 7L4 20l1.1-4A8 8 0 1 1 20 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/></symbol>
+    <symbol id="i-ajustes" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+    <symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-atras" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+    <symbol id="i-ojo" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-ojo-no" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+    <symbol id="i-candado" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/></symbol>
+    <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3l7.5 3v6c0 4.5-3.2 7.8-7.5 9-4.3-1.2-7.5-4.5-7.5-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+    <symbol id="i-dispositivo" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-alerta" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-arriba" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-abajo" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+    <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-descargar" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-subir" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></symbol>
+    <symbol id="i-papelera" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+    <symbol id="i-editar" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
+    <!-- Tipos de movimiento -->
+    <symbol id="t-recibir" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/></symbol>
+    <symbol id="t-vender" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><path d="M7.5 7.5h.01"/></symbol>
+    <symbol id="t-comprar" viewBox="0 0 24 24"><path d="M5 7h14l-1.2 11.1a2 2 0 0 1-2 1.9H8.2a2 2 0 0 1-2-1.9z"/><path d="M9 10V6a3 3 0 0 1 6 0v4"/></symbol>
+    <symbol id="t-pagar" viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></symbol>
+    <symbol id="t-guardar" viewBox="0 0 24 24"><path d="M5 11a7 6 0 0 1 13 0c1.2 0 2 .8 2 2v1.5h-1.6A7 7 0 0 1 16 18v2h-2.5v-1.2a8 8 0 0 1-3 0V20H8v-2a6.5 6.5 0 0 1-3-5.2z"/><path d="M11 7h3M16.5 11h.01"/></symbol>
+    <symbol id="t-invertir" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></symbol>
+    <symbol id="t-liquidar" viewBox="0 0 24 24"><path d="M17 3l4 4-4 4"/><path d="M3 11V9a2 2 0 0 1 2-2h16"/><path d="M7 21l-4-4 4-4"/><path d="M21 13v2a2 2 0 0 1-2 2H3"/></symbol>
+  </svg>
+
+  <!-- ================= BLOQUEO ================= -->
+  <section id="pantalla-bloqueo" class="pantalla pantalla-oscura" hidden aria-labelledby="titulo-bloqueo">
+    <div class="pantalla-caja" style="text-align:center">
+      <span class="marca"><span class="marca-icono" aria-hidden="true"><svg><use href="#i-logo"/></svg></span>Cuentas Claras</span>
+      <h1 id="titulo-bloqueo">Ingresa tu PIN</h1>
+      <p>Tu información está cifrada en este dispositivo.</p>
+      <div class="pin-puntos" id="pin-puntos" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <p class="pin-mensaje" id="pin-mensaje" role="status" aria-live="polite"></p>
+      <div class="teclado" id="teclado" aria-label="Teclado numérico"></div>
+    </div>
+  </section>
+
+  <!-- ================= BIENVENIDA ================= -->
+  <section id="pantalla-bienvenida" class="pantalla" hidden aria-labelledby="titulo-bienvenida">
+    <div class="pantalla-caja">
+      <span class="marca"><span class="marca-icono" aria-hidden="true"><svg><use href="#i-logo"/></svg></span>Cuentas Claras</span>
+      <p class="antetitulo" style="margin-bottom:12px">Tu dinero, en tiempo real</p>
+      <h1 id="titulo-bienvenida">Mira con claridad a dónde va cada peso.</h1>
+      <p>Registra lo que recibes, compras, vendes, guardas e inviertes. Lo ves al instante y tú decides todo.</p>
+      <ul class="garantias">
+        <li><svg class="i"><use href="#i-dispositivo"/></svg><span><strong>Tus datos se quedan contigo.</strong> Se guardan en este dispositivo, no en servidores.</span></li>
+        <li><svg class="i"><use href="#i-candado"/></svg><span><strong>Protección con PIN.</strong> Si lo activas, todo se cifra y se bloquea solo.</span></li>
+        <li><svg class="i"><use href="#i-escudo"/></svg><span><strong>Tú tienes el control.</strong> Edita, borra o descarga tu información cuando quieras.</span></li>
+      </ul>
+      <form id="form-bienvenida" class="formulario" novalidate>
+        <div class="campo">
+          <label for="bienvenida-nombre">¿Cómo te llamas?</label>
+          <input class="entrada" id="bienvenida-nombre" autocomplete="given-name" maxlength="40" placeholder="Tu nombre">
+        </div>
+        <div class="dos-columnas">
+          <div class="campo">
+            <label for="bienvenida-saldo">¿Cuánto tienes hoy?</label>
+            <input class="entrada" id="bienvenida-saldo" inputmode="decimal" placeholder="0" autocomplete="off">
+          </div>
+          <div class="campo">
+            <label for="bienvenida-moneda">Moneda</label>
+            <select class="entrada" id="bienvenida-moneda">
+              <option value="COP">Peso colombiano</option>
+              <option value="MXN">Peso mexicano</option>
+              <option value="USD">Dólar</option>
+              <option value="EUR">Euro</option>
+            </select>
+          </div>
+        </div>
+        <button class="boton boton-bloque" type="submit">Empezar</button>
+        <button class="boton boton-borde boton-bloque" type="button" id="boton-demo">Probar con datos de ejemplo</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= APP ================= -->
+  <div id="app" class="app" hidden>
+    <header class="barra">
+      <div class="barra-dentro">
+        <span class="marca"><span class="marca-icono" aria-hidden="true"><svg><use href="#i-logo"/></svg></span>Cuentas Claras</span>
+        <div class="barra-acciones">
+          <span class="en-vivo" id="en-vivo" aria-live="off">En vivo · actualizado ahora</span>
+          <button class="icono-boton" id="boton-ocultar" type="button" aria-pressed="false" aria-label="Ocultar saldos" title="Ocultar saldos"><svg class="i"><use href="#i-ojo"/></svg></button>
+          <button class="icono-boton" id="boton-bloquear" type="button" aria-label="Bloquear ahora" title="Bloquear ahora"><svg class="i"><use href="#i-candado"/></svg></button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="navegacion" aria-label="Secciones">
+      <button type="button" data-ir="inicio" aria-current="page"><svg class="i"><use href="#i-inicio"/></svg>Inicio</button>
+      <button type="button" data-ir="movimientos"><svg class="i"><use href="#i-lista"/></svg>Movimientos</button>
+      <button type="button" data-ir="analisis"><svg class="i"><use href="#i-grafico"/></svg>Análisis</button>
+      <button type="button" data-ir="asistente"><svg class="i"><use href="#i-chat"/></svg>Asistente</button>
+      <button type="button" data-ir="ajustes"><svg class="i"><use href="#i-ajustes"/></svg>Ajustes</button>
+    </nav>
+
+    <main class="contenido" id="contenido">
+
+      <!-- ===== INICIO ===== -->
+      <section class="vista" data-vista="inicio" aria-labelledby="titulo-inicio">
+        <div class="vista-cabecera">
+          <div>
+            <p class="antetitulo" id="fecha-hoy"></p>
+            <h1 id="titulo-inicio">Hola</h1>
+          </div>
+        </div>
+
+        <div class="grid-inicio">
+          <div class="columna">
+            <article class="tarjeta tarjeta-oscura saldo" aria-labelledby="titulo-saldo">
+              <p class="antetitulo" id="titulo-saldo">Tu dinero total</p>
+              <p class="saldo-total dinero" id="saldo-total">$0</p>
+              <p class="saldo-sub" id="saldo-sub"></p>
+              <div class="reparto" id="reparto" role="img" aria-label=""></div>
+              <dl class="leyenda-saldo">
+                <div><dt><span class="punto" style="background:var(--serie-1)"></span>Disponible</dt><dd class="dinero" id="saldo-disponible">$0</dd></div>
+                <div><dt><span class="punto" style="background:var(--serie-2)"></span>Ahorrado</dt><dd class="dinero" id="saldo-ahorrado">$0</dd></div>
+                <div><dt><span class="punto" style="background:var(--serie-3)"></span>Invertido</dt><dd class="dinero" id="saldo-invertido">$0</dd></div>
+              </dl>
+            </article>
+
+            <section aria-labelledby="titulo-acciones">
+              <h2 class="antetitulo" id="titulo-acciones" style="margin-bottom:12px">¿Qué quieres hacer?</h2>
+              <div class="tipos" id="tipos-rapidos"></div>
+            </section>
+
+            <section aria-labelledby="titulo-mes">
+              <h2 class="antetitulo" id="titulo-mes" style="margin-bottom:12px">Este mes</h2>
+              <dl class="indicadores" id="indicadores-mes"></dl>
+            </section>
+          </div>
+
+          <div class="columna">
+            <article class="tarjeta" aria-labelledby="titulo-evolucion">
+              <div class="tarjeta-titulo">
+                <h2 id="titulo-evolucion">Cómo se mueve tu dinero</h2>
+                <span class="suave" style="font-size:.8125rem">Últimos 30 días</span>
+              </div>
+              <div class="grafico" id="grafico-evolucion"></div>
+            </article>
+
+            <article class="tarjeta" aria-labelledby="titulo-recientes">
+              <div class="tarjeta-titulo">
+                <h2 id="titulo-recientes">Últimos movimientos</h2>
+                <button type="button" class="enlace" data-ir="movimientos">Ver todos</button>
+              </div>
+              <ul class="lista" id="lista-recientes"></ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===== MOVIMIENTOS ===== -->
+      <section class="vista" data-vista="movimientos" hidden aria-labelledby="titulo-movimientos">
+        <div class="vista-cabecera">
+          <div>
+            <h1 id="titulo-movimientos">Movimientos</h1>
+            <p>Todo lo que entra, sale y se mueve entre tus cuentas.</p>
+          </div>
+        </div>
+        <div class="filtros">
+          <div class="chips" id="chips-tipo" role="group" aria-label="Filtrar por tipo"></div>
+          <div class="filtros-fila">
+            <label class="sr-only" for="buscar">Buscar movimientos</label>
+            <input class="entrada entrada-buscar" id="buscar" type="search" placeholder="Buscar por nota o categoría">
+            <label class="sr-only" for="filtro-mes">Mes</label>
+            <select class="entrada" id="filtro-mes" style="width:auto"></select>
+          </div>
+        </div>
+        <dl class="indicadores" id="indicadores-filtro"></dl>
+        <article class="tarjeta" style="padding-top:4px">
+          <ul class="lista" id="lista-movimientos"></ul>
+        </article>
+      </section>
+
+      <!-- ===== ANÁLISIS ===== -->
+      <section class="vista" data-vista="analisis" hidden aria-labelledby="titulo-analisis">
+        <div class="vista-cabecera">
+          <div>
+            <h1 id="titulo-analisis">Análisis</h1>
+            <p>Entiende tus hábitos y toma mejores decisiones.</p>
+          </div>
+          <div class="segmentado" id="periodo" role="group" aria-label="Periodo">
+            <button type="button" data-meses="1" aria-pressed="true">Mes</button>
+            <button type="button" data-meses="3" aria-pressed="false">3 meses</button>
+            <button type="button" data-meses="6" aria-pressed="false">6 meses</button>
+            <button type="button" data-meses="12" aria-pressed="false">Año</button>
+          </div>
+        </div>
+        <dl class="indicadores" id="indicadores-analisis"></dl>
+        <div class="grid-analisis">
+          <article class="tarjeta ancho-total" aria-labelledby="titulo-flujo">
+            <div class="tarjeta-titulo"><h2 id="titulo-flujo">Entradas y salidas por mes</h2></div>
+            <div class="grafico" id="grafico-flujo"></div>
+          </article>
+          <article class="tarjeta" aria-labelledby="titulo-categorias">
+            <div class="tarjeta-titulo"><h2 id="titulo-categorias">¿En qué se va tu dinero?</h2></div>
+            <div id="grafico-categorias"></div>
+          </article>
+          <article class="tarjeta" aria-labelledby="titulo-crecimiento">
+            <div class="tarjeta-titulo"><h2 id="titulo-crecimiento">Tu dinero trabajando</h2></div>
+            <div id="resumen-crecimiento"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ===== ASISTENTE ===== -->
+      <section class="vista" data-vista="asistente" hidden aria-labelledby="titulo-asistente">
+        <div class="vista-cabecera">
+          <div>
+            <h1 id="titulo-asistente">Asistente</h1>
+            <p>Pregunta lo que quieras sobre tu dinero o sobre cómo usar la app.</p>
+          </div>
+        </div>
+        <article class="tarjeta chat">
+          <div class="chat-cabecera">
+            <div><span class="avatar-ia" aria-hidden="true"><svg class="i"><use href="#i-chat"/></svg></span><strong>Asistente financiero</strong></div>
+            <span class="insignia" id="modo-ia">Conectando…</span>
+          </div>
+          <div class="chat-mensajes" id="chat-mensajes" role="log" aria-live="polite" aria-label="Conversación"></div>
+          <div class="chat-pie">
+            <div class="chips" id="sugerencias"></div>
+            <form class="chat-form" id="chat-form">
+              <label class="sr-only" for="chat-entrada">Escribe tu pregunta</label>
+              <input class="entrada" id="chat-entrada" autocomplete="off" maxlength="600" placeholder="Escribe tu pregunta…">
+              <button class="boton" type="submit" aria-label="Enviar"><svg class="i"><use href="#i-enviar"/></svg></button>
+            </form>
+          </div>
+        </article>
+        <p class="suave" style="font-size:.8125rem" id="nota-ia"></p>
+      </section>
+
+      <!-- ===== AJUSTES ===== -->
+      <section class="vista" data-vista="ajustes" hidden aria-labelledby="titulo-ajustes">
+        <div class="vista-cabecera">
+          <div>
+            <h1 id="titulo-ajustes">Ajustes</h1>
+            <p>Tu seguridad y tu información, bajo tu control.</p>
+          </div>
+        </div>
+        <div class="grid-analisis">
+          <article class="tarjeta" aria-labelledby="titulo-seguridad">
+            <div class="tarjeta-titulo"><h2 id="titulo-seguridad">Seguridad</h2></div>
+            <div id="estado-pin" class="aviso" style="margin-bottom:12px"></div>
+            <div class="formulario">
+              <button class="boton boton-oscuro boton-bloque" type="button" id="boton-pin">Activar PIN</button>
+              <button class="boton boton-borde boton-bloque" type="button" id="boton-quitar-pin" hidden>Quitar PIN</button>
+            </div>
+            <div style="margin-top:8px">
+              <div class="interruptor">
+                <span>Ocultar saldos al abrir<small>Los montos aparecen borrosos hasta que toques el ojo.</small></span>
+                <input type="checkbox" id="ajuste-ocultar" aria-label="Ocultar saldos al abrir">
+              </div>
+              <div class="campo" style="padding-top:14px">
+                <label for="ajuste-bloqueo">Bloqueo automático</label>
+                <select class="entrada" id="ajuste-bloqueo">
+                  <option value="1">Después de 1 minuto sin uso</option>
+                  <option value="5">Después de 5 minutos sin uso</option>
+                  <option value="15">Después de 15 minutos sin uso</option>
+                  <option value="0">Nunca</option>
+                </select>
+                <small>Solo funciona si tienes un PIN activo.</small>
+              </div>
+            </div>
+          </article>
+
+          <article class="tarjeta" aria-labelledby="titulo-perfil">
+            <div class="tarjeta-titulo"><h2 id="titulo-perfil">Perfil y asistente</h2></div>
+            <div class="formulario">
+              <div class="campo">
+                <label for="ajuste-nombre">Nombre</label>
+                <input class="entrada" id="ajuste-nombre" maxlength="40">
+              </div>
+              <div class="campo">
+                <label for="ajuste-moneda">Moneda</label>
+                <select class="entrada" id="ajuste-moneda">
+                  <option value="COP">Peso colombiano (COP)</option>
+                  <option value="MXN">Peso mexicano (MXN)</option>
+                  <option value="USD">Dólar (USD)</option>
+                  <option value="EUR">Euro (EUR)</option>
+                </select>
+              </div>
+            </div>
+            <div class="interruptor" style="margin-top:8px">
+              <span>Compartir resumen con el asistente<small>Para respuestas personalizadas, la IA recibe tus saldos y movimientos recientes (sin tus notas). Desactívalo y solo recibirá tu pregunta.</small></span>
+              <input type="checkbox" id="ajuste-compartir" aria-label="Compartir resumen con el asistente">
+            </div>
+          </article>
+
+          <article class="tarjeta ancho-total" aria-labelledby="titulo-datos">
+            <div class="tarjeta-titulo"><h2 id="titulo-datos">Tus datos</h2></div>
+            <p class="suave" style="margin-bottom:16px">Descarga una copia de seguridad o llévate tus movimientos a una hoja de cálculo. Tus datos nunca salen de este dispositivo a menos que tú los descargues.</p>
+            <div class="dos-columnas">
+              <button class="boton boton-borde" type="button" id="boton-exportar"><svg class="i"><use href="#i-descargar"/></svg>Copia de seguridad</button>
+              <button class="boton boton-borde" type="button" id="boton-csv"><svg class="i"><use href="#i-descargar"/></svg>Excel (CSV)</button>
+              <button class="boton boton-borde" type="button" id="boton-importar"><svg class="i"><use href="#i-subir"/></svg>Restaurar copia</button>
+              <button class="boton boton-peligro" type="button" id="boton-borrar"><svg class="i"><use href="#i-papelera"/></svg>Borrar todo</button>
+            </div>
+            <input type="file" id="archivo-importar" accept="application/json,.json" hidden>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <button class="boton boton-oscuro fab" type="button" id="boton-nuevo"><svg class="i"><use href="#i-mas"/></svg>Nuevo movimiento</button>
+  </div>
+
+  <!-- ================= DIÁLOGO: NUEVO / EDITAR MOVIMIENTO ================= -->
+  <dialog id="dialogo-movimiento" aria-labelledby="titulo-dialogo-mov">
+    <div class="dialogo-cabecera">
+      <button class="icono-boton" type="button" id="mov-atras" aria-label="Volver" hidden><svg class="i"><use href="#i-atras"/></svg></button>
+      <h2 id="titulo-dialogo-mov">Nuevo movimiento</h2>
+      <button class="icono-boton" type="button" data-cerrar aria-label="Cerrar"><svg class="i"><use href="#i-cerrar"/></svg></button>
+    </div>
+    <div class="dialogo-cuerpo" id="mov-paso-tipo">
+      <p class="suave" style="margin-bottom:16px">Elige qué vas a hacer con tu dinero.</p>
+      <div class="tipos tipos-grande" id="tipos-dialogo"></div>
+    </div>
+    <form class="dialogo-cuerpo formulario" id="form-movimiento" hidden novalidate>
+      <input type="hidden" id="mov-id">
+      <input type="hidden" id="mov-tipo">
+      <p class="aviso" id="mov-explicacion"><svg class="i"><use href="#i-info"/></svg><span></span></p>
+      <div class="campo">
+        <label for="mov-monto" id="mov-monto-etiqueta">Valor</label>
+        <input class="entrada entrada-monto" id="mov-monto" inputmode="decimal" autocomplete="off" placeholder="0" required>
+        <small id="mov-monto-ayuda"></small>
+      </div>
+      <div class="campo" id="campo-origen" hidden>
+        <span class="etiqueta">¿De dónde sale el dinero?</span>
+        <div class="segmentado" id="mov-origen" role="group" aria-label="Origen">
+          <button type="button" data-origen="inversion" aria-pressed="true">Inversión</button>
+          <button type="button" data-origen="ahorro" aria-pressed="false">Ahorro</button>
+        </div>
+      </div>
+      <div class="campo" id="campo-recibido" hidden>
+        <label for="mov-recibido">¿Cuánto recibes en total?</label>
+        <input class="entrada" id="mov-recibido" inputmode="decimal" autocomplete="off" placeholder="Igual al valor si no hubo ganancia">
+        <small id="mov-recibido-ayuda">Si ganaste intereses o rendimientos, escríbelos aquí incluidos.</small>
+      </div>
+      <div class="campo">
+        <label for="mov-categoria">Categoría</label>
+        <select class="entrada" id="mov-categoria"></select>
+      </div>
+      <div class="campo">
+        <label for="mov-nota">Nota <span class="suave" style="font-weight:400">(opcional)</span></label>
+        <input class="entrada" id="mov-nota" maxlength="80" placeholder="Ej.: mercado de la semana">
+      </div>
+      <div class="campo">
+        <label for="mov-fecha">Fecha y hora</label>
+        <input class="entrada" id="mov-fecha" type="datetime-local" required>
+      </div>
+      <p class="aviso aviso-error" id="mov-error" hidden role="alert"><svg class="i"><use href="#i-alerta"/></svg><span></span></p>
+      <button class="boton boton-bloque" type="submit" id="mov-guardar">Guardar movimiento</button>
+    </form>
+  </dialog>
+
+  <!-- ================= DIÁLOGO: DETALLE ================= -->
+  <dialog id="dialogo-detalle" aria-labelledby="titulo-detalle">
+    <div class="dialogo-cabecera">
+      <h2 id="titulo-detalle">Detalle</h2>
+      <button class="icono-boton" type="button" data-cerrar aria-label="Cerrar"><svg class="i"><use href="#i-cerrar"/></svg></button>
+    </div>
+    <div class="dialogo-cuerpo"><dl class="detalle" id="detalle-datos"></dl></div>
+    <div class="dialogo-pie dos-columnas">
+      <button class="boton boton-borde" type="button" id="detalle-editar"><svg class="i"><use href="#i-editar"/></svg>Editar</button>
+      <button class="boton boton-peligro" type="button" id="detalle-borrar"><svg class="i"><use href="#i-papelera"/></svg>Eliminar</button>
+    </div>
+  </dialog>
+
+  <!-- ================= DIÁLOGO: CONFIRMAR ================= -->
+  <dialog id="dialogo-confirmar" aria-labelledby="confirmar-titulo">
+    <div class="dialogo-cabecera"><h2 id="confirmar-titulo">¿Seguro?</h2></div>
+    <div class="dialogo-cuerpo"><p id="confirmar-texto" class="suave"></p>
+      <div class="campo" id="confirmar-campo" hidden style="margin-top:16px">
+        <label for="confirmar-entrada" id="confirmar-etiqueta"></label>
+        <input class="entrada" id="confirmar-entrada" autocomplete="off">
+      </div>
+    </div>
+    <div class="dialogo-pie dos-columnas">
+      <button class="boton boton-borde" type="button" id="confirmar-no">Cancelar</button>
+      <button class="boton boton-peligro" type="button" id="confirmar-si">Sí, continuar</button>
+    </div>
+  </dialog>
+
+  <!-- ================= DIÁLOGO: PIN ================= -->
+  <dialog id="dialogo-pin" aria-labelledby="pin-titulo">
+    <div class="dialogo-cabecera">
+      <h2 id="pin-titulo">Crea tu PIN</h2>
+      <button class="icono-boton" type="button" data-cerrar aria-label="Cerrar"><svg class="i"><use href="#i-cerrar"/></svg></button>
+    </div>
+    <form class="dialogo-cuerpo formulario" id="form-pin" novalidate>
+      <p class="suave">Usa 6 números que no sean fáciles de adivinar (evita tu fecha de nacimiento o 123456). Con el PIN, toda tu información se cifra en este dispositivo.</p>
+      <div class="campo">
+        <label for="pin-nuevo">PIN de 6 dígitos</label>
+        <input class="entrada entrada-monto" id="pin-nuevo" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password">
+      </div>
+      <div class="campo">
+        <label for="pin-repetir">Repite el PIN</label>
+        <input class="entrada entrada-monto" id="pin-repetir" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="new-password">
+      </div>
+      <p class="aviso aviso-error" id="pin-error" hidden role="alert"><svg class="i"><use href="#i-alerta"/></svg><span></span></p>
+      <p class="aviso"><svg class="i"><use href="#i-alerta"/></svg><span>Si olvidas tu PIN no hay forma de recuperar la información. Descarga una copia de seguridad de vez en cuando.</span></p>
+      <button class="boton boton-bloque" type="submit">Guardar PIN</button>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden><span id="toast-texto"></span><button type="button" id="toast-accion" hidden>Deshacer</button></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "cuentas-claras-servidor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sirve la app Cuentas Claras y el asistente con IA (Claude).",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0"
+  }
+}
