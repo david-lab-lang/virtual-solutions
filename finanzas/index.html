@@ -9,9 +9,6 @@
   <meta name="theme-color" content="#f4f7fb">
   <meta name="robots" content="noindex">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f2240'/%3E%3Cpath d='M10 20.5l4-4.5 3 3 5-6.5' fill='none' stroke='%23faf9f5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400&family=Inter:wght@400;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -325,14 +322,14 @@
               </div>
             </div>
             <div class="interruptor" style="margin-top:8px">
-              <span>Compartir resumen con el asistente<small>Para respuestas personalizadas, la IA recibe tus saldos y movimientos recientes (sin tus notas). Desactívalo y solo recibirá tu pregunta.</small></span>
+              <span>Compartir resumen con el asistente<small>Para respuestas personalizadas, la IA recibe tus saldos y tus últimos movimientos (sin tu nombre ni tus notas). Desactívalo y solo recibirá tu pregunta.</small></span>
               <input type="checkbox" id="ajuste-compartir" aria-label="Compartir resumen con el asistente">
             </div>
           </article>
 
           <article class="tarjeta ancho-total" aria-labelledby="titulo-datos">
             <div class="tarjeta-titulo"><h2 id="titulo-datos">Tus datos</h2></div>
-            <p class="suave" style="margin-bottom:16px">Descarga una copia de seguridad o llévate tus movimientos a una hoja de cálculo. Tus datos nunca salen de este dispositivo a menos que tú los descargues.</p>
+            <p class="suave" style="margin-bottom:16px">Descarga una copia de seguridad o llévate tus movimientos a una hoja de cálculo. Tus movimientos se guardan solo en este dispositivo. Únicamente salen si tú los descargas o, cuando usas el asistente con IA, el resumen que decidas compartirle. <a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a>.</p>
             <div class="dos-columnas">
               <button class="boton boton-borde" type="button" id="boton-exportar"><svg class="i"><use href="#i-descargar"/></svg>Copia de seguridad</button>
               <button class="boton boton-borde" type="button" id="boton-csv"><svg class="i"><use href="#i-descargar"/></svg>Excel (CSV)</button>

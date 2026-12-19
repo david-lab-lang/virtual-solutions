@@ -11,6 +11,7 @@
   const CONFIG = window.CUENTAS_CLARAS || {};
   const IA_URL = typeof CONFIG.iaUrl === "string" ? CONFIG.iaUrl : "/api/chat";
   const LARGO_PIN = 6;
+  const CONTACTO_REPORTES = String(CONFIG.contactoReportes || "573016631593").replace(/\D/g, "");
 
   /* ---------------- Tipos de movimiento ---------------- */
   const TIPOS = {
@@ -1458,12 +1459,23 @@
     }).join("");
   }
   const PUNTOS = `<span class="escribiendo" aria-label="Escribiendo"><span></span><span></span><span></span></span>`;
-  function htmlBurbuja(m) {
-    return `<div class="burbuja ${m.rol === "yo" ? "burbuja-yo" : "burbuja-ia"}">${m.texto ? formatearRespuesta(m.texto) : PUNTOS}</div>`;
+  function htmlBurbuja(m, i) {
+    const burbuja = `<div class="burbuja ${m.rol === "yo" ? "burbuja-yo" : "burbuja-ia"}">${m.texto ? formatearRespuesta(m.texto) : PUNTOS}</div>`;
+    // Las respuestas generadas por IA se pueden reportar (requisito de las tiendas para IA generativa)
+    return m.ia && m.texto ? burbuja + `<button type="button" class="reportar" data-reportar="${i}">Reportar respuesta</button>` : burbuja;
   }
+  $("#chat-mensajes").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-reportar]");
+    const m = b && chat[+b.dataset.reportar];
+    if (!m) return;
+    const ok = await confirmar({ titulo: "¿Reportar esta respuesta?", texto: "Si la respuesta fue ofensiva, peligrosa o claramente equivocada, cuéntanos. Se abrirá WhatsApp con el texto de la respuesta para que nos lo envíes; no se envía nada más de tu información.", boton: "Abrir WhatsApp", peligro: false });
+    if (!ok) return;
+    const texto = `Quiero reportar esta respuesta del asistente de Cuentas Claras:\n\n"${m.texto.slice(0, 1500)}"\n\nMotivo: `;
+    window.open(`https://wa.me/${CONTACTO_REPORTES}?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
+  });
   function renderChat() {
     const c = $("#chat-mensajes");
-    c.innerHTML = chat.map(htmlBurbuja).join("");
+    c.innerHTML = chat.map((m, i) => htmlBurbuja(m, i)).join("");
     c.scrollTop = c.scrollHeight;
   }
   function actualizarUltimaBurbuja() {
@@ -1527,7 +1539,6 @@
     return {
       fecha_hoy: claveDia(hoy),
       moneda: estado.moneda,
-      nombre: estado.nombre || null,
       saldos: s,
       mes_actual: { entradas: mes.entradas, salidas: mes.salidas, guardado: mes.guardado, invertido: mes.invertido, rendimientos: mes.rendimientos, comprado_con_tarjeta: mes.conTarjeta, abonado_a_tarjeta: mes.abonado, intereses_tarjeta: mes.intereses, gastos_por_categoria: mes.categorias },
       diagnostico_mes: diagnosticar(inicioMes(0)).map(hallazgoParaTexto),
@@ -1615,6 +1626,7 @@
       if (modoIA === "claude") {
         try {
           respuesta.texto = await preguntarClaude((parcial) => { respuesta.texto = parcial; actualizarUltimaBurbuja(); });
+          respuesta.ia = true;
         } catch (err) {
           console.warn("Claude:", err);
           if (err && err.code === "not_granted") {
@@ -1627,7 +1639,7 @@
           }
         }
       } else if (modoIA === "servidor") {
-        try { respuesta.texto = await preguntarServidor(); }
+        try { respuesta.texto = await preguntarServidor(); respuesta.ia = true; }
         catch (err) {
           console.warn("Servidor IA:", err);
           respuesta.texto = responderLocal(texto) + "\n\n*No pude conectarme a la IA, así que te respondí en modo básico.*";

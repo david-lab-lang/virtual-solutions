@@ -30,6 +30,9 @@ const ARCHIVOS = {
   "/guia.json": ["guia.json", "application/json; charset=utf-8"],
   "/calculo.js": ["calculo.js", "text/javascript; charset=utf-8"],
   "/instrucciones-ia.md": ["instrucciones-ia.md", "text/markdown; charset=utf-8"],
+  "/privacidad.html": ["privacidad.html", "text/html; charset=utf-8"],
+  "/fuentes/fraunces.woff2": ["fuentes/fraunces.woff2", "font/woff2"],
+  "/fuentes/inter.woff2": ["fuentes/inter.woff2", "font/woff2"],
 };
 
 const client = new Anthropic(); // lee ANTHROPIC_API_KEY del entorno
