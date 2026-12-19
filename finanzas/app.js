@@ -90,7 +90,7 @@
       nombre: "",
       moneda: "COP",
       movimientos: [],
-      ajustes: { ocultar: false, compartirIA: true, bloqueoMin: 5 },
+      ajustes: { ocultar: false, compartirIA: false, permisoIA: null, bloqueoMin: 5 }, // permisoIA: null = aún no se ha preguntado
       creado: new Date().toISOString(),
     };
   }
@@ -103,7 +103,7 @@
       version: 1,
       nombre: String(d.nombre || "").slice(0, 40),
       moneda: ["COP", "MXN", "USD", "EUR"].includes(d.moneda) ? d.moneda : "COP",
-      ajustes: { ...base.ajustes, ...(d.ajustes || {}) },
+      ajustes: { ...base.ajustes, ...(d.ajustes || {}), ...(d.ajustes && "permisoIA" in d.ajustes ? {} : { permisoIA: null, compartirIA: false }) },
       creado: d.creado || base.creado,
       movimientos: movs
         .filter((m) => m && TIPOS[m.tipo] && Number.isFinite(+m.monto) && +m.monto > 0 && !isNaN(new Date(m.fecha)))
@@ -1207,6 +1207,8 @@
     $("#ajuste-moneda").value = estado.moneda;
     $("#ajuste-ocultar").checked = !!estado.ajustes.ocultar;
     $("#ajuste-compartir").checked = !!estado.ajustes.compartirIA;
+    $("#ajuste-ia").checked = estado.ajustes.permisoIA === true;
+    $("#ajuste-compartir").disabled = estado.ajustes.permisoIA !== true;
     $("#ajuste-bloqueo").value = String(estado.ajustes.bloqueoMin);
     const activo = !!sesion.clave;
     $("#estado-pin").className = "aviso " + (activo ? "aviso-bien" : "");
@@ -1224,6 +1226,11 @@
   $("#ajuste-moneda").addEventListener("change", (e) => { estado.moneda = e.target.value; guardar(); renderTodo(); mostrarToast("Moneda actualizada. Los valores no se convierten."); });
   $("#ajuste-ocultar").addEventListener("change", (e) => { estado.ajustes.ocultar = e.target.checked; guardar(); });
   $("#ajuste-compartir").addEventListener("change", (e) => { estado.ajustes.compartirIA = e.target.checked; guardar(); renderNotaIA(); });
+  $("#ajuste-ia").addEventListener("change", (e) => {
+    estado.ajustes.permisoIA = e.target.checked;
+    if (!e.target.checked) estado.ajustes.compartirIA = false;
+    guardar(); renderAjustes(); actualizarInsignia();
+  });
   $("#ajuste-bloqueo").addEventListener("change", (e) => { estado.ajustes.bloqueoMin = +e.target.value; guardar(); });
 
   $("#boton-ocultar").addEventListener("click", () => {
@@ -1369,7 +1376,8 @@
     if (pedir) setTimeout(() => entrada.focus(), 50);
     return new Promise((res) => {
       const fin = (v) => { d.removeEventListener("close", alCerrar); $("#confirmar-si").onclick = null; $("#confirmar-no").onclick = null; res(v); };
-      const alCerrar = () => fin(false);
+      // Si se encadenan dos confirmaciones, el evento "close" de la anterior llega con este diálogo ya abierto: se ignora
+      const alCerrar = () => { if (!d.open) fin(false); };
       d.addEventListener("close", alCerrar);
       $("#confirmar-no").onclick = () => d.close();
       $("#confirmar-si").onclick = () => { const v = pedir ? entrada.value : true; d.removeEventListener("close", alCerrar); d.close(); fin(v); };
@@ -1436,9 +1444,11 @@
     $("#sugerencias").innerHTML = SUGERENCIAS.map((s) => `<button type="button" class="chip" data-sugerencia="${escapar(s)}">${escapar(s)}</button>`).join("");
     renderNotaIA();
   }
+  // ¿Hay IA disponible y el usuario no la rechazó?
+  const iaActiva = () => (modoIA === "claude" || modoIA === "servidor") && estado?.ajustes.permisoIA !== false;
   function renderNotaIA() {
     if (!estado) return;
-    const conIA = modoIA === "claude" || modoIA === "servidor";
+    const conIA = iaActiva();
     $("#nota-ia").textContent = conIA
       ? (estado.ajustes.compartirIA
         ? "Para personalizar sus respuestas, la IA recibe un resumen de tus saldos y movimientos recientes (sin tus notas). Puedes desactivarlo en Ajustes. Sus respuestas son orientativas y no reemplazan la asesoría de un profesional."
@@ -1517,7 +1527,7 @@
     return comprobandoIA;
   }
   function actualizarInsignia() {
-    const conIA = modoIA === "claude" || modoIA === "servidor";
+    const conIA = iaActiva();
     $("#modo-ia").textContent = modoIA ? (conIA ? "IA conectada" : "Modo básico") : "Conectando…";
     $("#modo-ia").title = conIA ? "Respuestas generadas con inteligencia artificial (Claude)" : "Respuestas automáticas a partir de tus datos, sin IA";
     renderNotaIA();
@@ -1613,6 +1623,23 @@
     if (v) enviarPregunta(v);
   });
 
+  async function pedirPermisoIA() {
+    const usar = await confirmar({
+      titulo: "¿Usar el asistente con IA?",
+      texto: "Para responderte con inteligencia artificial, tu pregunta y la conversación se envían a nuestro servidor y a Anthropic, el proveedor de la IA (Claude), solo para generar la respuesta. No se envían tu nombre ni tus notas. Si prefieres no hacerlo, te respondo en modo básico sin enviar nada. Puedes cambiarlo en Ajustes.",
+      boton: "Sí, usar IA", peligro: false,
+    });
+    estado.ajustes.permisoIA = usar;
+    if (usar) {
+      estado.ajustes.compartirIA = await confirmar({
+        titulo: "¿Compartir un resumen de tus números?",
+        texto: "Con un resumen (saldos, gastos por categoría, diagnóstico del mes y tus últimos 20 movimientos, sin nombre ni notas) la IA puede responder sobre tu caso. Sin él, solo recibe tu pregunta. Puedes cambiarlo en Ajustes.",
+        boton: "Compartir resumen", peligro: false,
+      });
+    }
+    guardar(); renderAjustes(); actualizarInsignia();
+  }
+
   async function enviarPregunta(texto) {
     if (pensando || !estado) return;
     pensando = true;
@@ -1622,8 +1649,11 @@
     chat.push(respuesta);
     renderChat();
     await comprobarIA();
+    // Permiso explícito antes de enviar cualquier dato a la IA (proveedor externo)
+    if (iaActiva() && estado.ajustes.permisoIA !== true) await pedirPermisoIA();
+    const modo = iaActiva() ? modoIA : "basico";
     try {
-      if (modoIA === "claude") {
+      if (modo === "claude") {
         try {
           respuesta.texto = await preguntarClaude((parcial) => { respuesta.texto = parcial; actualizarUltimaBurbuja(); });
           respuesta.ia = true;
@@ -1638,7 +1668,7 @@
             respuesta.texto = (err && err.text) || responderLocal(texto) + "\n\n*No pude conectarme a la IA, así que te respondí en modo básico.*";
           }
         }
-      } else if (modoIA === "servidor") {
+      } else if (modo === "servidor") {
         try { respuesta.texto = await preguntarServidor(); respuesta.ia = true; }
         catch (err) {
           console.warn("Servidor IA:", err);

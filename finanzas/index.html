@@ -198,7 +198,7 @@
           <div class="chips" id="chips-tipo" role="group" aria-label="Filtrar por tipo"></div>
           <div class="filtros-fila">
             <label class="sr-only" for="buscar">Buscar movimientos</label>
-            <input class="entrada entrada-buscar" id="buscar" type="search" placeholder="Buscar por nota o categoría">
+            <input class="entrada entrada-buscar" id="buscar" type="search" placeholder="Buscar…" title="Busca por nota o categoría">
             <label class="sr-only" for="filtro-mes">Mes</label>
             <select class="entrada" id="filtro-mes" style="width:auto"></select>
           </div>
@@ -320,6 +320,10 @@
                   <option value="EUR">Euro (EUR)</option>
                 </select>
               </div>
+            </div>
+            <div class="interruptor" style="margin-top:8px">
+              <span>Usar el asistente con IA<small>Tus preguntas se envían a nuestro proveedor de IA (Anthropic) solo para responderte. Si lo desactivas, el asistente responde en modo básico sin enviar nada.</small></span>
+              <input type="checkbox" id="ajuste-ia" aria-label="Usar el asistente con IA">
             </div>
             <div class="interruptor" style="margin-top:8px">
               <span>Compartir resumen con el asistente<small>Para respuestas personalizadas, la IA recibe tus saldos y tus últimos movimientos (sin tu nombre ni tus notas). Desactívalo y solo recibirá tu pregunta.</small></span>
