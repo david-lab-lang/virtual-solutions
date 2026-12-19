@@ -303,7 +303,10 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .mov-monto { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
 .mov-monto small { display: block; font-weight: 400; font-size: .75rem; color: var(--texto-suave); }
 .positivo { color: var(--bien); }
-.negativo { color: var(--texto); }
+.negativo { color: var(--mal); }
+/* Sobre fondos oscuros, un rojo y un verde más claros para que se lean bien */
+.tarjeta-oscura .negativo, .tooltip .negativo { color: #ff9b8f; }
+.tarjeta-oscura .positivo, .tooltip .positivo { color: #6fe0b0; }
 .interno { color: var(--texto-suave); }
 
 .vacio { text-align: center; padding: 32px 16px; color: var(--texto-suave); }

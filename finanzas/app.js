@@ -509,15 +509,16 @@
     const saludo = h < 12 ? "Buenos días" : h < 19 ? "Buenas tardes" : "Buenas noches";
     $("#titulo-inicio").textContent = estado.nombre ? `${saludo}, ${estado.nombre}` : saludo;
 
-    $("#saldo-total").textContent = dinero(s.total);
-    $("#saldo-disponible").textContent = dinero(s.disponible);
-    $("#saldo-ahorrado").textContent = dinero(s.ahorro);
-    $("#saldo-invertido").textContent = dinero(s.inversion);
+    // Rojo cuando un saldo queda negativo
+    [["#saldo-total", s.total], ["#saldo-disponible", s.disponible], ["#saldo-ahorrado", s.ahorro], ["#saldo-invertido", s.inversion]].forEach(([sel, v]) => {
+      $(sel).textContent = v < 0 ? "−" + dinero(Math.abs(v)) : dinero(v);
+      $(sel).classList.toggle("negativo", v < 0);
+    });
 
     const mes = resumenRango(inicioMes(0));
     const cambio = mes.balance;
     $("#saldo-sub").innerHTML = mes.cantidad
-      ? `${cambio >= 0 ? "Subió" : "Bajó"} <span class="dinero">${dinero(Math.abs(cambio))}</span> este mes`
+      ? `${cambio >= 0 ? "Subió" : "Bajó"} <span class="dinero ${cambio < 0 ? "negativo" : "positivo"}">${cambio < 0 ? "−" : "+"}${dinero(Math.abs(cambio))}</span> este mes`
       : "Aún no hay movimientos este mes";
 
     const partes = [["disponible", "var(--serie-1)"], ["ahorro", "var(--serie-2)"], ["inversion", "var(--serie-3)"]]
@@ -544,7 +545,7 @@
   function indicadores(lista) {
     return lista.map(([nombre, valor, clase]) => `
       <div class="indicador"><dt>${clase === "sube" ? `<svg class="i sube"><use href="#i-arriba"/></svg>` : clase === "baja" ? `<svg class="i baja"><use href="#i-abajo"/></svg>` : ""}${nombre}</dt>
-      <dd class="dinero">${typeof valor === "number" ? dinero(valor) : valor}</dd></div>`).join("");
+      <dd class="dinero ${clase === "baja" || clase === "neg" ? "negativo" : clase === "sube" ? "positivo" : ""}">${typeof valor === "number" ? dinero(valor) : valor}</dd></div>`).join("");
   }
 
   function textoMonto(m) {
@@ -626,7 +627,7 @@
       if (k !== diaActual) {
         diaActual = k;
         const n = netoDia[k];
-        html += `<li class="dia-cabecera"><span>${escapar(etiquetaDia(f))}</span><span class="dinero num">${n === 0 ? "" : (n > 0 ? "+" : "−") + dinero(Math.abs(n))}</span></li>`;
+        html += `<li class="dia-cabecera"><span>${escapar(etiquetaDia(f))}</span><span class="dinero num ${n < 0 ? "negativo" : n > 0 ? "positivo" : ""}">${n === 0 ? "" : (n > 0 ? "+" : "−") + dinero(Math.abs(n))}</span></li>`;
       }
       html += itemMovimiento(m);
     }
@@ -647,18 +648,20 @@
     const filas = [
       ["Tipo", TIPOS[m.tipo].nombre],
       ["Categoría", m.categoria],
-      [m.tipo === "liquidar" ? "Valor retirado" : "Valor", dinero(m.monto)],
+      [m.tipo === "liquidar" ? "Valor retirado" : "Valor",
+        TIPOS[m.tipo].grupo === "salida" ? "−" + dinero(m.monto) : TIPOS[m.tipo].grupo === "entrada" ? "+" + dinero(m.monto) : dinero(m.monto),
+        TIPOS[m.tipo].grupo === "salida" ? "negativo" : TIPOS[m.tipo].grupo === "entrada" ? "positivo" : ""],
     ];
     if (m.tipo === "liquidar") {
       filas.push(["Recibido", dinero(m.recibido ?? m.monto)]);
       const r = rendimiento(m);
-      if (r) filas.push([r > 0 ? "Ganancia" : "Pérdida", dinero(Math.abs(r))]);
+      if (r) filas.push([r > 0 ? "Ganancia" : "Pérdida", (r > 0 ? "+" : "−") + dinero(Math.abs(r)), r > 0 ? "positivo" : "negativo"]);
     }
     if (rutaMovimiento(m)) filas.push(["Movimiento", rutaMovimiento(m)]);
     filas.push(["Fecha", f.toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long", year: "numeric" })], ["Hora", hora(f)]);
     if (m.nota) filas.push(["Nota", m.nota]);
     $("#titulo-detalle").textContent = TIPOS[m.tipo].nombre;
-    $("#detalle-datos").innerHTML = filas.map(([a, b]) => `<div><dt>${escapar(a)}</dt><dd>${escapar(b)}</dd></div>`).join("");
+    $("#detalle-datos").innerHTML = filas.map(([a, b, c]) => `<div><dt>${escapar(a)}</dt><dd class="${c || ""}">${escapar(b)}</dd></div>`).join("");
     $("#dialogo-detalle").showModal();
   }
   $("#detalle-editar").addEventListener("click", () => {
@@ -874,7 +877,7 @@
       <div class="tooltip" hidden></div>
       <details class="tabla-datos"><summary>Ver como tabla</summary>
         <table class="tabla"><thead><tr><th>Día</th><th>Cambio</th><th>Total</th></tr></thead><tbody>
-        ${puntos.filter((p) => p.cambio).reverse().map((p) => `<tr><td>${escapar(etiquetaDia(p.d))}</td><td class="dinero">${p.cambio > 0 ? "+" : "−"}${escapar(dinero(Math.abs(p.cambio)))}</td><td class="dinero">${escapar(dinero(p.v))}</td></tr>`).join("") || `<tr><td colspan="3">Sin cambios en estos días</td></tr>`}
+        ${puntos.filter((p) => p.cambio).reverse().map((p) => `<tr><td>${escapar(etiquetaDia(p.d))}</td><td class="dinero ${p.cambio < 0 ? "negativo" : "positivo"}">${p.cambio > 0 ? "+" : "−"}${escapar(dinero(Math.abs(p.cambio)))}</td><td class="dinero">${escapar(dinero(p.v))}</td></tr>`).join("") || `<tr><td colspan="3">Sin cambios en estos días</td></tr>`}
         </tbody></table></details>`;
 
     const svg = $("svg", cont), guia = $(".guia", svg), punto = $(".marcador", svg), tip = $(".tooltip", cont);
@@ -889,7 +892,7 @@
       tip.hidden = false;
       tip.style.left = Math.min(Math.max(pos.left, 70), r.width - 70) + "px";
       tip.style.top = pos.top + "px";
-      tip.innerHTML = `<strong class="dinero">${escapar(dinero(p.v))}</strong>${escapar(etiquetaDia(p.d))}${p.cambio ? ` · <span class="dinero">${p.cambio > 0 ? "+" : "−"}${escapar(dineroCorto(Math.abs(p.cambio)))}</span>` : ""}`;
+      tip.innerHTML = `<strong class="dinero">${escapar(dinero(p.v))}</strong>${escapar(etiquetaDia(p.d))}${p.cambio ? ` · <span class="dinero ${p.cambio < 0 ? "negativo" : "positivo"}">${p.cambio > 0 ? "+" : "−"}${escapar(dineroCorto(Math.abs(p.cambio)))}</span>` : ""}`;
     };
     const salir = () => { guia.setAttribute("visibility", "hidden"); punto.setAttribute("visibility", "hidden"); tip.hidden = true; };
     const golpe = $(".golpe", svg);
@@ -937,7 +940,7 @@
       <div class="tooltip" hidden></div>
       <details class="tabla-datos"><summary>Ver como tabla</summary>
         <table class="tabla"><thead><tr><th>Mes</th><th>Entradas</th><th>Salidas</th><th>Balance</th></tr></thead><tbody>
-        ${meses.map((m) => `<tr><td>${escapar(nombreMes(m.clave, true))}</td><td class="dinero">${escapar(dinero(m.entradas))}</td><td class="dinero">${escapar(dinero(m.salidas))}</td><td class="dinero">${escapar(dinero(m.balance))}</td></tr>`).join("")}
+        ${meses.map((m) => `<tr><td>${escapar(nombreMes(m.clave, true))}</td><td class="dinero">${escapar(dinero(m.entradas))}</td><td class="dinero negativo">${m.salidas ? "−" : ""}${escapar(dinero(m.salidas))}</td><td class="dinero ${m.balance < 0 ? "negativo" : ""}">${m.balance < 0 ? "−" : ""}${escapar(dinero(Math.abs(m.balance)))}</td></tr>`).join("")}
         </tbody></table></details>`;
     const svg = $("svg", cont), tip = $(".tooltip", cont);
     $$("g[data-i]", svg).forEach((g) => {
@@ -954,8 +957,8 @@
         tip.style.top = Math.max(pos.top, 60) + "px";
         tip.innerHTML = `<strong>${escapar(nombreMes(m.clave, true))}</strong>
           <span class="fila"><span class="punto" style="background:var(--entrada)"></span>Entradas&nbsp;<span class="dinero">${escapar(dinero(m.entradas))}</span></span>
-          <span class="fila"><span class="punto" style="background:var(--salida)"></span>Salidas&nbsp;<span class="dinero">${escapar(dinero(m.salidas))}</span></span>
-          <span class="fila">Balance&nbsp;<span class="dinero">${m.balance >= 0 ? "+" : "−"}${escapar(dinero(Math.abs(m.balance)))}</span></span>`;
+          <span class="fila"><span class="punto" style="background:var(--salida)"></span>Salidas&nbsp;<span class="dinero negativo">−${escapar(dinero(m.salidas))}</span></span>
+          <span class="fila">Balance&nbsp;<span class="dinero ${m.balance < 0 ? "negativo" : "positivo"}">${m.balance >= 0 ? "+" : "−"}${escapar(dinero(Math.abs(m.balance)))}</span></span>`;
       };
       const golpe = $(".golpe", g);
       golpe.addEventListener("pointerenter", mostrar);
@@ -972,7 +975,7 @@
     if (resto) top.push(["Otras categorías", resto]);
     const max = top[0][1];
     cont.innerHTML = `<ul class="barras-h">${top.map(([c, v]) => `
-      <li><div class="fila"><span>${escapar(c)} <span class="suave">· ${Math.round((v / r.salidas) * 100)}%</span></span><span class="dinero">${escapar(dinero(v))}</span></div>
+      <li><div class="fila"><span>${escapar(c)} <span class="suave">· ${Math.round((v / r.salidas) * 100)}%</span></span><span class="dinero negativo">−${escapar(dinero(v))}</span></div>
       <div class="pista" aria-hidden="true"><div class="relleno" style="width:${Math.max(2, (v / max) * 100)}%"></div></div></li>`).join("")}</ul>`;
   }
 
@@ -991,7 +994,7 @@
     $("#indicadores-analisis").innerHTML = indicadores([
       ["Entradas", r.entradas, "sube"],
       ["Salidas", r.salidas, "baja"],
-      ["Te quedó", `${r.balance < 0 ? "−" : ""}${dinero(Math.abs(r.balance))}`, ""],
+      ["Te quedó", `${r.balance < 0 ? "−" : ""}${dinero(Math.abs(r.balance))}`, r.balance < 0 ? "neg" : ""],
     ]);
     graficoFlujo($("#grafico-flujo"), Math.max(6, periodoMeses));
     graficoCategorias($("#grafico-categorias"), r);
@@ -1007,7 +1010,7 @@
         <div><dt>Invertido hoy</dt><dd class="dinero">${escapar(dinero(s.inversion))}</dd></div>
         <div><dt>Apartaste en el periodo</dt><dd class="dinero">${escapar(dinero(r.guardado + r.invertido))}</dd></div>
         <div><dt>Liquidaste en el periodo</dt><dd class="dinero">${escapar(dinero(r.liquidado))}</dd></div>
-        <div><dt>Rendimientos ganados</dt><dd class="dinero ${r.rendimientos > 0 ? "sube" : ""}">${escapar(dinero(r.rendimientos))}</dd></div>
+        <div><dt>Rendimientos ganados</dt><dd class="dinero ${r.rendimientos > 0 ? "positivo" : r.rendimientos < 0 ? "negativo" : ""}">${escapar(dinero(r.rendimientos))}</dd></div>
       </dl>
       <p class="aviso ${tasa !== null && tasa < 0 ? "aviso-error" : tasa >= 20 ? "aviso-bien" : ""}" style="margin-top:16px"><svg class="i"><use href="#i-${tasa !== null && tasa < 0 ? "alerta" : "info"}"/></svg><span>${escapar(consejo)}</span></p>`;
   }
