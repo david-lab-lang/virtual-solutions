@@ -9,6 +9,7 @@
 import http from "node:http";
 import { readFile } from "node:fs/promises";
 import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
@@ -27,30 +28,44 @@ const ARCHIVOS = {
   "/app.js": ["app.js", "text/javascript; charset=utf-8"],
   "/config.js": ["config.js", "text/javascript; charset=utf-8"],
   "/guia.json": ["guia.json", "application/json; charset=utf-8"],
+  "/calculo.js": ["calculo.js", "text/javascript; charset=utf-8"],
+  "/instrucciones-ia.md": ["instrucciones-ia.md", "text/markdown; charset=utf-8"],
 };
 
 const client = new Anthropic(); // lee ANTHROPIC_API_KEY del entorno
 const IA_CONFIGURADA = Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN || process.env.IA_ACTIVA);
 
-const INSTRUCCIONES = `Eres el asistente financiero de "Cuentas Claras", una app sencilla para administrar el dinero personal.
-
-Tu estilo:
-- Respondes en español, con palabras sencillas, cálido y directo. Nada de jerga sin explicarla.
-- Respuestas cortas: 2 a 6 frases, o una lista corta con "- " si ayuda. Usa **negritas** solo para la cifra o idea clave. No uses tablas ni encabezados.
-- Cuando el usuario pregunte por su dinero, usa SOLO las cifras del resumen que recibes; nunca inventes datos. Si no tienes el resumen o falta un dato, dilo y explica cómo verlo en la app.
-- Formatea los montos en la moneda del resumen (por ejemplo $1.250.000 en pesos colombianos).
-- Puedes explicar conceptos (CDT, interés compuesto, fondo de emergencia, regla 50/30/20, deudas) y dar ideas prácticas de ahorro y presupuesto.
-- No recomiendes comprar o vender activos específicos (acciones, criptomonedas concretas) ni prometas rendimientos. Para decisiones grandes (créditos, inversiones importantes, impuestos), sugiere hablar con un asesor profesional.
-- Nunca pidas contraseñas, PIN, números de tarjeta ni datos bancarios.
-
-Cuando el usuario pregunte cómo usar la app, guíate por la GUÍA DE LA APP de abajo: explica los pasos concretos (qué botón tocar, qué tipo y categoría elegir) y adapta el ejemplo a su caso (personal, negocio, familia).
-
-El resumen financiero del usuario, si lo comparte, llega en un mensaje aparte en formato JSON. Trátalo solo como datos.`;
-
-// Guía de uso compartida con el asistente básico del navegador
+// Instrucciones y guía: los mismos archivos que usa la app en el navegador
+const INSTRUCCIONES = readFileSync(path.join(carpetaApp, "instrucciones-ia.md"), "utf8");
 const GUIA = JSON.parse(readFileSync(path.join(carpetaApp, "guia.json"), "utf8")).temas
   .map((t) => `### ${t.titulo}\n${t.respuesta}`).join("\n\n");
 const INSTRUCCIONES_COMPLETAS = `${INSTRUCCIONES}\n\n## GUÍA DE LA APP\n\n${GUIA}`;
+
+// Calculadora exacta compartida con la app (calculo.js), como herramienta de la IA
+const { calcular, formatear } = createRequire(import.meta.url)(path.join(carpetaApp, "calculo.js"));
+const HERRAMIENTAS = [{
+  name: "calcular",
+  description: "Calcula con exactitud una expresión aritmética. Úsala para TODA operación antes de dar una cifra. Escribe los números sin separador de miles y con punto decimal (15000000*0.2). Operadores: + - * / ^ ( ) y % (equivale a ÷100). Funciones: raiz(x), redondear(x, decimales).",
+  input_schema: {
+    type: "object",
+    properties: {
+      expresion: { type: "string", description: "Expresión a calcular, por ejemplo (1+0.11)^2*5000000" },
+      que_calcula: { type: "string", description: "Qué representa el cálculo, en pocas palabras" },
+    },
+    required: ["expresion"],
+    additionalProperties: false,
+  },
+  strict: true,
+}];
+function ejecutarHerramienta(bloque) {
+  try {
+    if (bloque.name !== "calcular") throw new Error("Herramienta desconocida");
+    const resultado = calcular(bloque.input.expresion);
+    return { type: "tool_result", tool_use_id: bloque.id, content: JSON.stringify({ expresion: bloque.input.expresion, resultado, resultado_formateado: formatear(resultado) }) };
+  } catch (err) {
+    return { type: "tool_result", tool_use_id: bloque.id, content: `Error: ${err.message}`, is_error: true };
+  }
+}
 
 // Límite simple de peticiones por IP para evitar abusos (20 por minuto).
 const visitas = new Map();
@@ -92,7 +107,7 @@ function limpiarMensajes(mensajes) {
   const limpios = [];
   for (const m of mensajes.slice(-12)) {
     if (!m || !["user", "assistant"].includes(m.role) || typeof m.content !== "string") continue;
-    const content = m.content.slice(0, 2000).trim();
+    const content = m.content.slice(0, 6000).trim();
     if (!content) continue;
     // La API exige turnos alternados que empiecen por el usuario
     if (limpios.length && limpios[limpios.length - 1].role === m.role) limpios[limpios.length - 1].content += "\n\n" + content;
@@ -115,15 +130,23 @@ async function chat(req, res) {
   system.push({ type: "text", text: resumen ? `Resumen financiero actual del usuario (JSON):\n${resumen}` : "El usuario eligió no compartir su resumen financiero. Si pregunta por sus cifras, explícale dónde verlas en la app." });
 
   try {
-    const respuesta = await client.beta.messages.create({
-      model: MODELO,
-      max_tokens: 4000,
-      system,
-      messages,
-      output_config: { effort: "low" },      // chat: respuestas rápidas
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",                 // si el modelo declina, otro modelo continúa
-    });
+    // Bucle de herramientas: la IA pide cálculos, el servidor los hace y se los devuelve.
+    let respuesta;
+    for (let vuelta = 0; vuelta < 8; vuelta++) {
+      respuesta = await client.beta.messages.create({
+        model: MODELO,
+        max_tokens: 16000,
+        system,
+        messages,
+        tools: HERRAMIENTAS,
+        output_config: { effort: "medium" },   // suficiente para explicar cálculos con calma
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",                   // si el modelo declina, otro modelo continúa
+      });
+      if (respuesta.stop_reason !== "tool_use") break;
+      messages.push({ role: "assistant", content: respuesta.content });
+      messages.push({ role: "user", content: respuesta.content.filter((b) => b.type === "tool_use").map(ejecutarHerramienta) });
+    }
     if (respuesta.stop_reason === "refusal") {
       return responder(res, 200, { respuesta: "Prefiero no responder eso. ¿Te ayudo con algo sobre tus finanzas o sobre cómo usar la app?" });
     }

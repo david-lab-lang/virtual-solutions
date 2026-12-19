@@ -61,8 +61,20 @@ finanzas/
 ├── app.js          Lógica: saldos, cifrado, gráficos, asistente
 ├── config.js       Dirección del servidor de IA
 ├── guia.json       Guía de uso que conoce el asistente (edítala para enseñarle cosas nuevas)
+├── instrucciones-ia.md  Personalidad, temas y reglas del asistente con IA (incluye "explicar como profesor")
+├── calculo.js      Calculadora exacta (sin eval) que la IA usa como herramienta
 └── servidor/       Servidor Node para la IA (opcional)
 ```
+
+## Cómo funciona el asistente
+
+El asistente elige solo el mejor modo disponible:
+
+1. **Dentro de claude.ai** (vista previa): conversa con Claude directamente. La primera vez pide permiso al usuario.
+2. **Con el servidor** (`finanzas/servidor`): conversa con Claude usando tu clave de la API.
+3. **Modo básico**: sin IA. Responde a preguntas frecuentes, da consejos distintos y explica cálculos (porcentajes, regla 50/30/20, metas de ahorro, interés compuesto, operaciones) paso a paso.
+
+En los modos con IA, Claude recibe `instrucciones-ia.md` + `guia.json` y una herramienta `calcular` (de `calculo.js`): hace cada operación con la herramienta para que los números sean exactos y explica el proceso como un profesor.
 
 ## Enseñarle al asistente
 
@@ -70,4 +82,4 @@ Todo lo que el asistente sabe sobre la app está en `guia.json`. Cada tema tiene
 - `claves`: frases (en minúsculas y sin tildes) con las que el modo básico reconoce la pregunta.
 - `respuesta`: el texto que se muestra. Admite `**negrita**`, `*cursiva*` y listas con `- `.
 
-El asistente con IA recibe la guía completa en sus instrucciones, así que al editar este archivo ambos modos aprenden lo mismo (reinicia el servidor después de cambiarlo).
+El asistente con IA recibe la guía completa en sus instrucciones, así que al editar este archivo ambos modos aprenden lo mismo. Para cambiar su personalidad, temas o límites, edita `instrucciones-ia.md`. Reinicia el servidor después de cambiar cualquiera de los dos.

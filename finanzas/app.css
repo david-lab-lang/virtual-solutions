@@ -427,8 +427,9 @@ details.tabla-datos summary { cursor: pointer; font-weight: 600; color: var(--te
 .insignia { font-size: .6875rem; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--tenue); color: var(--texto-suave); white-space: nowrap; }
 .chat-mensajes { overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
 .burbuja { max-width: 85%; padding: 12px 14px; border-radius: 16px; font-size: .9375rem; line-height: 1.5; overflow-wrap: anywhere; }
-.burbuja p + p, .burbuja p + ul, .burbuja ul + p { margin-top: 8px; }
-.burbuja ul { margin: 0; padding-left: 18px; }
+.burbuja > * + * { margin-top: 8px; }
+.burbuja ul, .burbuja ol { margin: 0; padding-left: 20px; }
+.burbuja li + li { margin-top: 4px; }
 .burbuja-ia { align-self: flex-start; background: var(--tenue); border-bottom-left-radius: 4px; }
 .burbuja-yo { align-self: flex-end; background: var(--marino); color: var(--fondo); border-bottom-right-radius: 4px; }
 .escribiendo span { display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 999px; background: var(--texto-suave); animation: rebote 1s infinite; }

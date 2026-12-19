@@ -70,7 +70,6 @@
   const filtros = { tipo: "todos", texto: "", mes: "todos" };
   let periodoMeses = 1;
   let chat = [];
-  let iaRemota = null;           // null = sin comprobar, true/false
   let pinEscrito = "";
 
   const $ = (sel, raiz = document) => raiz.querySelector(sel);
@@ -291,6 +290,7 @@
     irA(["inicio", "movimientos", "analisis", "asistente", "ajustes"].includes(desdeHash) ? desdeHash : "inicio", false);
     if (!chat.length) iniciarChat();
     renderTodo();
+    setTimeout(comprobarIA, 0);
   }
 
   /* ---------- Bloqueo con PIN ---------- */
@@ -314,6 +314,7 @@
   function esperaRestante() { return Math.max(0, leerIntentos().hasta - Date.now()); }
 
   function mostrarBloqueo(mensaje = "") {
+    if (controlIA) controlIA.abort();
     estado = null; sesion = { clave: null, sal: null }; chat = [];
     pinEscrito = ""; pintarPuntos();
     $$("dialog[open]").forEach((d) => d.close());
@@ -1087,7 +1088,19 @@
   });
 
   // Exportar / importar
-  function descargar(nombre, contenido, tipo) {
+  async function descargar(nombre, contenido, tipo) {
+    // Dentro de claude.ai las descargas pasan por la plataforma
+    if (window.claude && typeof window.claude.use === "function") {
+      try {
+        const d = await Promise.race([window.claude.use("downloads"), new Promise((r) => setTimeout(() => r(null), 3000))]);
+        if (d) {
+          await d.save({ filename: nombre, data: new Blob([contenido], { type: tipo }) });
+          return;
+        }
+      } catch (err) {
+        if (err && err.code) { mostrarToast("No se descargó el archivo."); return; }
+      }
+    }
     const url = URL.createObjectURL(new Blob([contenido], { type: tipo }));
     const a = Object.assign(document.createElement("a"), { href: url, download: nombre });
     document.body.appendChild(a); a.click(); a.remove();
@@ -1214,19 +1227,34 @@
   });
 
   /* ---------------- Asistente ---------------- */
-  const SUGERENCIAS = ["¿Cómo funciona la app?", "¿Cuánto tengo disponible?", "¿Cómo llevo las cuentas de mi negocio?", "¿En qué gasto más?", "¿Puedo gastar 200 mil?", "¿Qué significa liquidar?", "Dame un consejo para ahorrar"];
+  const SUGERENCIAS = [
+    "¿Cómo funciona la app?", "Dame un consejo para ahorrar", "¿Cuánto es el 20% de 15 millones?",
+    "Si invierto 5 millones al 11% anual, ¿cuánto tendré en 2 años?", "Quiero ahorrar 6 millones en 12 meses",
+    "¿En qué gasto más?", "¿Puedo gastar 200 mil?", "¿Cómo llevo las cuentas de mi negocio?",
+  ];
+  let modoIA = null;            // "claude" | "servidor" | "basico"
+  let sampleIA = null;          // Claude dentro de claude.ai
+  let comprobandoIA = null;
+  let contextoIA = null;        // instrucciones + guía, para la IA
+  let ultimoTema = null;        // memoria corta del modo básico
+  let indiceConsejo = 0;
+  let pensando = false;
+  let controlIA = null;
 
   function iniciarChat() {
     const nombre = estado.nombre ? `, ${estado.nombre}` : "";
-    chat = [{ rol: "ia", texto: `¡Hola${nombre}! Soy tu asistente financiero. Puedo explicarte tus números, ayudarte a decidir si te alcanza para algo o darte ideas para ahorrar. ¿Qué quieres saber?` }];
+    chat = [{ rol: "ia", texto: `¡Hola${nombre}! Soy tu asistente financiero. Puedo revisar tus números contigo, explicarte cálculos paso a paso (porcentajes, intereses, metas de ahorro, cuotas), darte ideas para ahorrar y enseñarte a usar la app. ¿Por dónde empezamos?` }];
     $("#sugerencias").innerHTML = SUGERENCIAS.map((s) => `<button type="button" class="chip" data-sugerencia="${escapar(s)}">${escapar(s)}</button>`).join("");
     renderNotaIA();
   }
   function renderNotaIA() {
     if (!estado) return;
-    $("#nota-ia").textContent = iaRemota && estado.ajustes.compartirIA
-      ? "El asistente recibe un resumen de tus saldos y movimientos recientes (sin notas) para darte respuestas personalizadas. Puedes desactivarlo en Ajustes. Sus respuestas son orientativas y no reemplazan la asesoría de un profesional."
-      : "Las respuestas son orientativas y no reemplazan la asesoría de un profesional financiero.";
+    const conIA = modoIA === "claude" || modoIA === "servidor";
+    $("#nota-ia").textContent = conIA
+      ? (estado.ajustes.compartirIA
+        ? "Para personalizar sus respuestas, la IA recibe un resumen de tus saldos y movimientos recientes (sin tus notas). Puedes desactivarlo en Ajustes. Sus respuestas son orientativas y no reemplazan la asesoría de un profesional."
+        : "No estás compartiendo tu resumen con la IA: solo recibe tus preguntas. Sus respuestas son orientativas y no reemplazan la asesoría de un profesional.")
+      : "Modo básico: respuestas automáticas a partir de tus datos, sin IA. Son orientativas y no reemplazan la asesoría de un profesional financiero.";
   }
   function formatearRespuesta(texto) {
     const bloques = escapar(texto)
@@ -1234,43 +1262,82 @@
       .replace(/(^|[\s(¿¡])\*([^*\n]+?)\*(?=[\s.,;:!?)]|$)/gm, "$1<em>$2</em>")
       .split(/\n{2,}/);
     return bloques.map((b) => {
-      const lineas = b.split("\n");
+      const lineas = b.split("\n").filter((l) => l.trim());
+      if (!lineas.length) return "";
       if (lineas.every((l) => /^\s*[-•*]\s+/.test(l))) return `<ul>${lineas.map((l) => `<li>${l.replace(/^\s*[-•*]\s+/, "")}</li>`).join("")}</ul>`;
+      if (lineas.every((l) => /^\s*\d+[.)]\s+/.test(l))) return `<ol>${lineas.map((l) => `<li>${l.replace(/^\s*\d+[.)]\s+/, "")}</li>`).join("")}</ol>`;
       return `<p>${lineas.join("<br>")}</p>`;
     }).join("");
   }
-  function renderChat(escribiendo = false) {
+  const PUNTOS = `<span class="escribiendo" aria-label="Escribiendo"><span></span><span></span><span></span></span>`;
+  function htmlBurbuja(m) {
+    return `<div class="burbuja ${m.rol === "yo" ? "burbuja-yo" : "burbuja-ia"}">${m.texto ? formatearRespuesta(m.texto) : PUNTOS}</div>`;
+  }
+  function renderChat() {
     const c = $("#chat-mensajes");
-    c.innerHTML = chat.map((m) => `<div class="burbuja ${m.rol === "yo" ? "burbuja-yo" : "burbuja-ia"}">${formatearRespuesta(m.texto)}</div>`).join("") +
-      (escribiendo ? `<div class="burbuja burbuja-ia escribiendo" aria-label="Escribiendo"><span></span><span></span><span></span></div>` : "");
+    c.innerHTML = chat.map(htmlBurbuja).join("");
     c.scrollTop = c.scrollHeight;
   }
+  function actualizarUltimaBurbuja() {
+    const c = $("#chat-mensajes");
+    const ultima = c.lastElementChild;
+    const m = chat[chat.length - 1];
+    if (!ultima || !m) return renderChat();
+    const pegado = c.scrollHeight - c.scrollTop - c.clientHeight < 80;
+    ultima.innerHTML = m.texto ? formatearRespuesta(m.texto) : PUNTOS;
+    if (pegado) c.scrollTop = c.scrollHeight;
+  }
 
-  async function comprobarIA() {
-    if (iaRemota !== null) return actualizarInsignia();
-    if (!IA_URL || location.protocol === "file:") { iaRemota = false; return actualizarInsignia(); }
-    try {
-      const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 4000);
-      const r = await fetch(IA_URL, { method: "GET", signal: ctrl.signal });
-      clearTimeout(t);
-      const j = r.ok ? await r.json() : null;
-      iaRemota = !!(j && j.ok);
-    } catch { iaRemota = false; }
-    actualizarInsignia();
+  /* ---------- Conexión con la IA ---------- */
+  function comprobarIA() {
+    if (modoIA) { actualizarInsignia(); return Promise.resolve(); }
+    if (!comprobandoIA) {
+      comprobandoIA = (async () => {
+        // 1) Dentro de claude.ai: Claude directamente
+        if (window.claude && typeof window.claude.use === "function") {
+          try {
+            const s = await Promise.race([window.claude.use("sample"), new Promise((r) => setTimeout(() => r(null), 6000))]);
+            if (s) { sampleIA = s; modoIA = "claude"; return; }
+          } catch { /* sigue */ }
+        }
+        // 2) El servidor propio (finanzas/servidor)
+        if (IA_URL && location.protocol !== "file:") {
+          try {
+            const ctrl = new AbortController();
+            const t = setTimeout(() => ctrl.abort(), 4000);
+            const r = await fetch(IA_URL, { method: "GET", signal: ctrl.signal });
+            clearTimeout(t);
+            const j = r.ok ? await r.json() : null;
+            if (j && j.ok) { modoIA = "servidor"; return; }
+          } catch { /* sigue */ }
+        }
+        modoIA = "basico";
+      })().then(actualizarInsignia);
+    }
+    return comprobandoIA;
   }
   function actualizarInsignia() {
-    $("#modo-ia").textContent = iaRemota ? "IA conectada" : "Modo básico";
-    $("#modo-ia").title = iaRemota ? "Respuestas generadas con inteligencia artificial" : "Respuestas automáticas a partir de tus datos, sin conexión a IA";
+    const conIA = modoIA === "claude" || modoIA === "servidor";
+    $("#modo-ia").textContent = modoIA ? (conIA ? "IA conectada" : "Modo básico") : "Conectando…";
+    $("#modo-ia").title = conIA ? "Respuestas generadas con inteligencia artificial (Claude)" : "Respuestas automáticas a partir de tus datos, sin IA";
     renderNotaIA();
+  }
+
+  async function cargarContextoIA() {
+    if (contextoIA) return contextoIA;
+    const instrucciones = await fetch("instrucciones-ia.md").then((r) => (r.ok ? r.text() : "")).catch(() => "");
+    await guiaLista;
+    contextoIA = `${instrucciones}\n\n## GUÍA DE LA APP\n\n${GUIA.map((t) => `### ${t.titulo}\n${t.respuesta}`).join("\n\n")}`;
+    return contextoIA;
   }
 
   function resumenParaIA() {
     const s = saldos();
     const mes = resumenRango(inicioMes(0));
     const ant = resumenRango(inicioMes(1), new Date(inicioMes(0) - 1));
+    const hoy = new Date();
     return {
-      fecha_hoy: new Date().toISOString().slice(0, 10),
+      fecha_hoy: claveDia(hoy),
       moneda: estado.moneda,
       nombre: estado.nombre || null,
       saldos: s,
@@ -1280,16 +1347,54 @@
     };
   }
 
-  async function preguntarIA() {
-    const historial = chat.map((m) => ({ role: m.rol === "yo" ? "user" : "assistant", content: m.texto }));
-    while (historial.length && historial[0].role !== "user") historial.shift();
+  function historialParaIA() {
+    const h = chat.filter((m) => m.texto && !m.aviso).map((m) => ({ role: m.rol === "yo" ? "user" : "assistant", content: m.texto }));
+    while (h.length && h[0].role !== "user") h.shift();
+    return h.slice(-14);
+  }
+
+  const HERRAMIENTA_CALCULAR = {
+    name: "calcular",
+    description: "Calcula con exactitud una expresión aritmética. Úsala para TODA operación antes de dar una cifra. Escribe los números sin separador de miles y con punto decimal (15000000*0.2, no 15.000.000×0,2). Operadores: + - * / ^ ( ) y % (equivale a ÷100). Funciones: raiz(x), redondear(x, decimales).",
+    inputSchema: {
+      type: "object",
+      properties: {
+        expresion: { type: "string", description: "Expresión a calcular, por ejemplo (1+0.11)^2*5000000" },
+        que_calcula: { type: "string", description: "Qué representa el cálculo, en pocas palabras" },
+      },
+      required: ["expresion"],
+    },
+    execute: ({ expresion }) => {
+      const resultado = window.CalculoCC.calcular(expresion);
+      return { expresion, resultado, resultado_formateado: window.CalculoCC.formatear(resultado) };
+    },
+  };
+
+  async function preguntarClaude(alEscribir) {
+    const contexto = await cargarContextoIA();
+    const historial = historialParaIA();
+    const ultimo = historial[historial.length - 1];
+    const datos = estado.ajustes.compartirIA ? JSON.stringify(resumenParaIA()) : "El usuario eligió no compartir su resumen financiero.";
+    ultimo.content = `<instrucciones>\n${contexto}\n</instrucciones>\n\n<resumen_financiero>\n${datos}\n</resumen_financiero>\n\nResponde al último mensaje del usuario siguiendo las instrucciones, teniendo en cuenta la conversación anterior.\n\n<mensaje_usuario>\n${ultimo.content}\n</mensaje_usuario>`;
+    controlIA = new AbortController();
+    const r = await sampleIA(historial, {
+      modelTier: "default",
+      cache: false,
+      tools: [HERRAMIENTA_CALCULAR],
+      signal: controlIA.signal,
+      onText: ({ text }) => { if (text && !/^Thinking/i.test(text)) alEscribir(text); },
+    });
+    return r.text;
+  }
+
+  async function preguntarServidor() {
     const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), 90000);
+    const t = setTimeout(() => ctrl.abort(), 120000);
     try {
       const r = await fetch(IA_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mensajes: historial.slice(-12), resumen: estado.ajustes.compartirIA ? resumenParaIA() : null }),
+        body: JSON.stringify({ mensajes: historialParaIA(), resumen: estado.ajustes.compartirIA ? resumenParaIA() : null }),
         signal: ctrl.signal,
       });
       const j = await r.json().catch(() => ({}));
@@ -1307,37 +1412,55 @@
     const v = $("#chat-entrada").value.trim();
     if (v) enviarPregunta(v);
   });
-  let pensando = false;
+
   async function enviarPregunta(texto) {
-    if (pensando) return;
+    if (pensando || !estado) return;
     pensando = true;
     $("#chat-entrada").value = "";
     chat.push({ rol: "yo", texto });
-    renderChat(true);
-    await comprobarIA();
-    let respuesta;
-    if (iaRemota) {
-      try { respuesta = await preguntarIA(); }
-      catch (err) {
-        console.warn("IA no disponible:", err);
-        respuesta = responderLocal(texto) + "\n\n(No pude conectarme a la IA, así que te respondí en modo básico.)";
-      }
-    } else {
-      await new Promise((r) => setTimeout(r, 450));
-      respuesta = responderLocal(texto);
-    }
-    if (!estado) { pensando = false; return; } // se bloqueó mientras tanto
-    chat.push({ rol: "ia", texto: respuesta });
+    const respuesta = { rol: "ia", texto: "" };
+    chat.push(respuesta);
     renderChat();
-    pensando = false;
+    await comprobarIA();
+    try {
+      if (modoIA === "claude") {
+        try {
+          respuesta.texto = await preguntarClaude((parcial) => { respuesta.texto = parcial; actualizarUltimaBurbuja(); });
+        } catch (err) {
+          console.warn("Claude:", err);
+          if (err && err.code === "not_granted") {
+            sampleIA = null; modoIA = "basico"; actualizarInsignia();
+            respuesta.texto = responderLocal(texto) + "\n\n*Para conversar con la IA, acepta el permiso cuando la app lo pida. Mientras tanto te respondo en modo básico.*";
+          } else if (err && err.code === "rate_limited") {
+            respuesta.texto = responderLocal(texto) + "\n\n*La IA está recibiendo muchas preguntas; te respondí en modo básico. Intenta de nuevo en un momento.*";
+          } else {
+            respuesta.texto = (err && err.text) || responderLocal(texto) + "\n\n*No pude conectarme a la IA, así que te respondí en modo básico.*";
+          }
+        }
+      } else if (modoIA === "servidor") {
+        try { respuesta.texto = await preguntarServidor(); }
+        catch (err) {
+          console.warn("Servidor IA:", err);
+          respuesta.texto = responderLocal(texto) + "\n\n*No pude conectarme a la IA, así que te respondí en modo básico.*";
+        }
+      } else {
+        await new Promise((r) => setTimeout(r, 400));
+        respuesta.texto = responderLocal(texto);
+      }
+    } finally {
+      if (!respuesta.texto) respuesta.texto = "No tengo una respuesta para eso. ¿Puedes decirlo de otra forma?";
+      pensando = false;
+      controlIA = null;
+      if (estado) renderChat();
+    }
   }
 
-  /* ---------- Asistente básico (sin conexión) ---------- */
+  /* ---------- Asistente básico (sin IA) ---------- */
   const normalizar = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
   // Guía de uso compartida con el asistente de IA (guia.json)
   let GUIA = [];
-  fetch("guia.json").then((r) => r.json()).then((j) => { GUIA = Array.isArray(j.temas) ? j.temas : []; }).catch(() => {});
+  const guiaLista = fetch("guia.json").then((r) => r.json()).then((j) => { GUIA = Array.isArray(j.temas) ? j.temas : []; }).catch(() => {});
 
   function buscarGuia(t) {
     let mejor = null, puntos = 0;
@@ -1349,6 +1472,116 @@
     return mejor ? { tema: mejor, puntos } : null;
   }
 
+  const CONSEJOS = [
+    "**Págate primero.** Apenas recibas tu ingreso, usa **Guardar** para apartar tu ahorro. Lo que queda es lo que puedes gastar.",
+    "**La regla de las 48 horas.** Antes de una compra que no tenías planeada, espera dos días. Si después sigues queriéndola, cómprala; muchas veces el antojo pasa.",
+    "**Revisa tus suscripciones.** Música, películas, apps, gimnasio… Cancela las que no usaste el mes pasado. Pequeños cobros sumados hacen una gran diferencia en el año.",
+    "**Fondo de emergencia primero.** Antes de invertir, junta entre 3 y 6 meses de tus gastos. Así un imprevisto no te obliga a endeudarte.",
+    "**Ataca la deuda más cara.** Si tienes varias deudas, paga el mínimo en todas y lo que sobre ponlo en la de mayor interés (normalmente la tarjeta de crédito).",
+    "**Ponle nombre a tu ahorro.** Ahorrar \"para las vacaciones de junio\" funciona mejor que ahorrar \"por si acaso\". Usa la categoría de meta al Guardar.",
+    "**Haz el mercado con lista.** Comprar con lista y sin hambre reduce el gasto en mercado entre un 10% y un 20%.",
+    "**Aumenta tu ahorro cuando aumente tu ingreso.** Si te suben el sueldo, guarda al menos la mitad del aumento antes de acostumbrarte a gastarlo.",
+    "**Revisa tus gastos cada domingo.** Cinco minutos en **Movimientos** te muestran a tiempo si te estás pasando en alguna categoría.",
+    "**Separa el dinero del negocio.** Si tienes un negocio, no mezcles: págate un \"sueldo\" fijo y deja el resto para el negocio.",
+    "**Cuidado con las cuotas.** Una compra a muchas cuotas con tarjeta puede costarte bastante más que su precio. Si puedes, págala de contado o a una sola cuota.",
+    "**Automatiza.** Si tu banco lo permite, programa una transferencia automática a tu cuenta de ahorro el día de pago.",
+  ];
+
+  // Convierte números escritos a la colombiana dentro de una expresión: "2.500.000 x 3" → "2500000*3"
+  function expresionDesdeTexto(s) {
+    return s.replace(/(\d[\d.,]*)\s*(millones|millon|mil)?/g, (_, n, mult) => String(leerMonto(n + (mult ? " " + mult : ""))))
+      .replace(/[x×]/g, "*").replace(/÷/g, "/").replace(/\s+/g, "");
+  }
+  const f$ = (n) => dinero(n);
+  const fN = (n, d = 2) => window.CalculoCC.formatear(n, d);
+
+  function responderCalculo(t) {
+    const C = window.CalculoCC;
+    if (!C) return null;
+    const montos = [...t.matchAll(/(\d[\d.,]*)\s*(millones|millon|mil|k)?(?!\s*%)/g)].map((m) => leerMonto(m[0])).filter((n) => n > 0);
+    const pct = (t.match(/(\d+(?:[.,]\d+)?)\s*%/) || [])[1];
+    const porcentaje = pct ? parseFloat(pct.replace(",", ".")) : NaN;
+
+    // 1) Regla 50/30/20 aplicada a un ingreso
+    const pideReparto = /50.?30.?20|regla|ese consejo|aplica|reparto|repart|distribu|organizo|presupuesto/.test(t) || (ultimoTema === "consejo" && /salario|sueldo|gano|ingreso|me pagan/.test(t));
+    if (pideReparto && montos.length && /salario|sueldo|gano|ingreso|me pagan|recibo|de \d|50.?30.?20|consejo|regla/.test(t)) {
+      const ingreso = Math.max(...montos);
+      const n = C.calcular(`${ingreso}*0.5`), g = C.calcular(`${ingreso}*0.3`), a = C.calcular(`${ingreso}*0.2`);
+      ultimoTema = "reparto";
+      return `Apliquemos la **regla 50/30/20** a un ingreso de **${f$(ingreso)}**.\n\n` +
+        `**Qué sabemos:** tu ingreso mensual es ${f$(ingreso)}.\n\n` +
+        `**Cómo se calcula:** para sacar un porcentaje, multiplicas el ingreso por el porcentaje dividido entre 100 (50% = 0,50).\n\n` +
+        `**Paso a paso:**\n1. Necesidades (50%): ${fN(ingreso)} × 0,50 = **${f$(n)}**\n2. Gustos (30%): ${fN(ingreso)} × 0,30 = **${f$(g)}**\n3. Ahorro e inversión (20%): ${fN(ingreso)} × 0,20 = **${f$(a)}**\n\n` +
+        `**Comprobación:** ${fN(n)} + ${fN(g)} + ${fN(a)} = ${fN(C.calcular(`${n}+${g}+${a}`))} ✔\n\n` +
+        `**Qué significa para ti:** si apartas ${f$(a)} cada mes, en un año tendrías ${fN(a)} × 12 = **${f$(C.calcular(`${a}*12`))}** ahorrados. Usa **Guardar** el día que recibas tu pago.`;
+    }
+
+    // 2) Interés compuesto: "si invierto X al Y% por N años/meses"
+    if (/invier|invertir|invierte|cdt|interes|rinde|rendimiento|crece/.test(t) && montos.length && porcentaje > 0) {
+      const capital = montos[0];
+      const nPer = (t.match(/(\d+)\s*(anos?|meses?)/) || []);
+      const cantidad = nPer[1] ? parseInt(nPer[1], 10) : 1;
+      const enMeses = /mes/.test(nPer[2] || "");
+      const anos = enMeses ? cantidad / 12 : cantidad;
+      const tasa = porcentaje / 100;
+      const factor = C.calcular(`(1+${tasa})^${anos}`);
+      const final = C.calcular(`${capital}*${factor}`);
+      const ganancia = C.calcular(`${final}-${capital}`);
+      ultimoTema = "interes";
+      const plazo = enMeses ? `${cantidad} meses` : `${cantidad} ${cantidad === 1 ? "año" : "años"}`;
+      return `Calculemos cuánto crecería tu inversión con **interés compuesto**.\n\n` +
+        `**Qué sabemos:**\n- Inviertes: ${f$(capital)}\n- Tasa: ${fN(porcentaje)}% efectivo anual\n- Tiempo: ${plazo}${enMeses ? ` (= ${fN(anos, 4)} años)` : ""}\n\n` +
+        `**Cómo se calcula:** con interés compuesto ganas intereses sobre los intereses. La fórmula es: valor final = inversión × (1 + tasa)^años.\n\n` +
+        `**Paso a paso:**\n1. Pasamos la tasa a decimal: ${fN(porcentaje)} ÷ 100 = ${fN(tasa, 4)}\n2. Sumamos 1: 1 + ${fN(tasa, 4)} = ${fN(1 + tasa, 4)}\n3. Elevamos a los años: ${fN(1 + tasa, 4)}^${fN(anos, 4)} = ${fN(factor, 6)}\n4. Multiplicamos por la inversión: ${fN(capital)} × ${fN(factor, 6)} = **${f$(final)}**\n\n` +
+        `**Resultado:** tendrías **${f$(final)}**, es decir, una ganancia de **${f$(ganancia)}**.\n\n` +
+        `Ten en cuenta que es una estimación antes de impuestos y comisiones, y que solo inversiones como un CDT tienen tasa fija garantizada.`;
+    }
+
+    // 3) Porcentaje de un valor: "20% de 15 millones"
+    const mPct = t.match(/(\d+(?:[.,]\d+)?)\s*%\s*(?:de|del)\s+(?:un |una |mi |mis )?[a-z\s]*?(\d[\d.,]*\s*(?:millones|millon|mil|k)?)/);
+    if (mPct) {
+      const p = parseFloat(mPct[1].replace(",", ".")), base = leerMonto(mPct[2]);
+      const r = C.calcular(`${base}*${p}/100`);
+      ultimoTema = "porcentaje";
+      return `Calculemos el **${fN(p)}% de ${f$(base)}**.\n\n` +
+        `**Cómo se calcula:** "por ciento" significa "de cada 100". Entonces multiplicamos el valor por ${fN(p)} y dividimos entre 100.\n\n` +
+        `**Paso a paso:**\n1. ${fN(base)} × ${fN(p)} = ${fN(C.calcular(`${base}*${p}`))}\n2. ${fN(C.calcular(`${base}*${p}`))} ÷ 100 = **${fN(r)}**\n\n` +
+        `**Resultado:** el ${fN(p)}% de ${f$(base)} es **${f$(r)}**.\n\n` +
+        `Truco mental: el 10% se saca quitando un cero (${f$(C.calcular(`${base}/10`))}); el ${fN(p)}% es ${fN(C.calcular(`${p}/10`))} veces eso.`;
+    }
+
+    // 4) Meta de ahorro: "ahorrar X en N meses"
+    const mMeta = t.match(/(?:ahorrar|juntar|reunir|completar|meta de)\s+(?:unos |un |una )?(\d[\d.,]*\s*(?:millones|millon|mil|k)?).*?(\d+)\s*(meses?|anos?)/);
+    if (mMeta) {
+      const meta = leerMonto(mMeta[1]);
+      const meses = /ano/.test(mMeta[3]) ? parseInt(mMeta[2], 10) * 12 : parseInt(mMeta[2], 10);
+      const mensual = C.calcular(`${meta}/${meses}`);
+      const semanal = C.calcular(`${meta}/(${meses}*52/12)`);
+      const s = saldos();
+      ultimoTema = "meta";
+      return `Armemos tu **plan de ahorro**.\n\n` +
+        `**Qué sabemos:** la meta es ${f$(meta)} y tienes ${meses} meses.\n\n` +
+        `**Cómo se calcula:** repartimos la meta en partes iguales: meta ÷ número de meses.\n\n` +
+        `**Paso a paso:**\n1. ${fN(meta)} ÷ ${meses} = **${f$(mensual)} al mes**\n2. Si prefieres por semana: ${meses} meses son unas ${fN(C.calcular(`${meses}*52/12`), 1)} semanas, entonces ${fN(meta)} ÷ ${fN(C.calcular(`${meses}*52/12`), 1)} ≈ **${f$(semanal)} a la semana**\n\n` +
+        `**Qué significa para ti:** cada mes registra un **Guardar** de ${f$(mensual)} con la categoría de tu meta.` +
+        (s.ahorro > 0 ? ` Ya tienes ${f$(s.ahorro)} ahorrados; si los usas para esta meta, te faltarían ${f$(Math.max(0, C.calcular(`${meta}-${s.ahorro}`)))}.` : "");
+    }
+
+    // 5) Operación directa: "cuánto es 2.500.000 - 800.000"
+    const mOp = t.replace(/^(cuanto es|cuanto da|calcula(me)?|resuelve|cuanto son|y)\s*/, "").replace(/[?¿=]/g, "").trim();
+    if (/^[\d\s.,+\-*x×/÷^()%]+$/.test(mOp) && /\d\s*[+\-*x×/÷^]\s*\d/.test(mOp)) {
+      try {
+        const expr = expresionDesdeTexto(mOp);
+        const r = C.calcular(expr);
+        ultimoTema = "operacion";
+        const legible = expr.replace(/\*/g, " × ").replace(/\//g, " ÷ ").replace(/\+/g, " + ").replace(/(\d)-/g, "$1 − ").replace(/(\d+(?:\.\d+)?)/g, (n) => fN(parseFloat(n)));
+        return `**${legible} = ${fN(r)}**\n\n` +
+          `Recuerda el orden de las operaciones: primero lo que está entre paréntesis, luego potencias, después multiplicaciones y divisiones, y al final sumas y restas.`;
+      } catch { /* no era una operación válida */ }
+    }
+    return null;
+  }
+
   function responderLocal(pregunta) {
     const t = normalizar(pregunta);
     const s = saldos();
@@ -1358,97 +1591,117 @@
     const monto = numero ? leerMonto(numero) : NaN;
     const topCat = Object.entries(mes.categorias).sort((a, b) => b[1] - a[1]);
 
+    // Cálculos explicados paso a paso
+    const calculo = responderCalculo(t);
+    if (calculo) return calculo;
+
     // ¿Puedo gastar X?
     if (/(puedo|alcanza|me da|podria).*(gast|compr|pag|permit)|me alcanza|alcanzo/.test(t) && monto > 0) {
+      ultimoTema = "gastar";
       if (monto <= s.disponible) {
         const queda = s.disponible - monto;
         const pct = s.disponible ? Math.round((monto / s.disponible) * 100) : 0;
-        return `Sí, te alcanza. Tienes **${dinero(s.disponible)}** disponibles y ${dinero(monto)} es el ${pct}% de eso.\n\nTe quedarían **${dinero(queda)}**.${pct > 50 ? " Como es más de la mitad de lo disponible, piénsalo bien si aún tienes pagos pendientes este mes." : ""}`;
+        return `Sí, te alcanza. Tienes **${dinero(s.disponible)}** disponibles.\n\n**Paso a paso:**\n1. Lo que te quedaría: ${fN(s.disponible)} − ${fN(monto)} = **${dinero(queda)}**\n2. Qué parte de tu disponible es: ${fN(monto)} ÷ ${fN(s.disponible)} × 100 ≈ **${pct}%**${pct > 50 ? "\n\nComo es más de la mitad de lo disponible, piénsalo bien si aún tienes pagos pendientes este mes." : ""}`;
       }
       const falta = monto - s.disponible;
-      return `Con tu dinero disponible no alcanza: tienes **${dinero(s.disponible)}** y te faltan **${dinero(falta)}**.` +
-        (s.ahorro + s.inversion >= falta ? `\n\nPodrías liquidar parte de tu ahorro o inversión, pero te recomiendo hacerlo solo si es algo necesario.` : `\n\nTe sugiero guardar un poco cada mes hasta completarlo.`);
+      return `Con tu dinero disponible no alcanza: tienes **${dinero(s.disponible)}**, así que te faltan ${fN(monto)} − ${fN(s.disponible)} = **${dinero(falta)}**.` +
+        (s.ahorro + s.inversion >= falta ? `\n\nPodrías liquidar parte de tu ahorro o inversión, pero te recomiendo hacerlo solo si es algo necesario.` : `\n\nTe sugiero guardar un poco cada mes hasta completarlo. Pregúntame "quiero ahorrar ${fN(falta, 0)} en 6 meses" y te armo el plan.`);
     }
 
     // Preguntas sobre cómo usar la app → guía
     const guia = buscarGuia(t);
     const esDeUso = /\b(app|aplicacion)\b|como (puedo|hago|uso|se |funciona|registro|agrego|anoto|empiezo|llevo|separo|protejo|cambio|veo)|para que sirve|donde (veo|esta|encuentro)|se puede|olvid|que pasa si/.test(t);
-    if (guia && (esDeUso || guia.puntos >= 2)) return guia.tema.respuesta;
+    if (guia && (esDeUso || guia.puntos >= 2)) { ultimoTema = "guia"; return guia.tema.respuesta; }
 
-    // Explicaciones de los tipos
-    if (/que (es|significa|quiere decir)|para que (sirve|es)|diferencia|como funciona/.test(t)) {
+    // Explicaciones de conceptos
+    if (/que (es|son|significa|quiere decir)|para que (sirve|es)|diferencia|explica/.test(t)) {
+      ultimoTema = "concepto";
       if (/ahorr|guard/.test(t) && /invert|invers/.test(t)) return "**Guardar** es apartar dinero para tenerlo seguro y disponible pronto (por ejemplo, un fondo de emergencia).\n\n**Invertir** es poner dinero a trabajar para que crezca (CDT, fondos, acciones), aceptando que puede tardar o variar.\n\nUna buena regla: primero arma tu fondo de emergencia (3 a 6 meses de gastos) y luego invierte.";
-      for (const tipo of ORDEN_TIPOS) {
-        if (t.includes(tipo) || t.includes(normalizar(TIPOS[tipo].nombre).slice(0, 5))) {
-          return `**${TIPOS[tipo].nombre}:** ${TIPOS[tipo].explica}` + (tipo === "liquidar" ? "\n\nEjemplo: tenías un CDT de 1.000.000 y al vencer recibes 1.025.000. Registras liquidar 1.000.000 y escribes 1.025.000 en lo recibido: la app suma 25.000 de ganancia a tu total." : "");
-        }
-      }
+      if (/interes compuesto/.test(t)) return "El **interés compuesto** es ganar intereses sobre los intereses.\n\nEjemplo: inviertes $1.000.000 al 10% anual.\n1. Año 1: 1.000.000 × 1,10 = $1.100.000\n2. Año 2: 1.100.000 × 1,10 = $1.210.000 (ganaste 110.000, no solo 100.000)\n\nMientras más tiempo, más se nota. Pregúntame \"si invierto 5 millones al 11% por 3 años\" y te muestro la cuenta.";
+      if (/inflacion/.test(t)) return "La **inflación** es cuánto suben los precios en general. Si la inflación es 5%, lo que hoy cuesta $100.000 costará unos $105.000 en un año.\n\nPor eso el dinero guardado sin rendimiento pierde valor con el tiempo, y conviene que tus ahorros de largo plazo estén en algo que rinda al menos la inflación.";
       if (/cdt/.test(t)) return "Un **CDT** (Certificado de Depósito a Término) es una inversión en la que le prestas dinero al banco por un plazo fijo y al final te devuelve el dinero con intereses. Es de bajo riesgo, pero no puedes sacarlo antes del plazo.";
       if (/fondo de emergencia/.test(t)) return "Un **fondo de emergencia** es dinero guardado para imprevistos: una enfermedad, quedarte sin trabajo o un daño en casa. Lo ideal es que cubra de 3 a 6 meses de tus gastos.";
+      for (const tipo of ORDEN_TIPOS) {
+        if (t.includes(tipo) || t.includes(normalizar(TIPOS[tipo].nombre).slice(0, 5))) {
+          return `**${TIPOS[tipo].nombre}:** ${TIPOS[tipo].explica}`;
+        }
+      }
     }
 
-    // Seguridad
-    if (/segur|pin|privacidad|mis datos|cifr|robar|hack|contrasena|clave/.test(t)) {
+    // Seguridad (personalizado con el estado del PIN)
+    if (/segur|pin\b|privacidad|mis datos|cifr|robar|hack|contrasena/.test(t)) {
+      ultimoTema = "seguridad";
       return `Tu información se guarda **solo en este dispositivo**, no en nuestros servidores.\n\n- ${sesion.clave ? "Tienes un PIN activo: tus datos están cifrados y la app se bloquea sola." : "Aún no tienes PIN. Actívalo en Ajustes para cifrar tus datos."}\n- Puedes ocultar tus saldos con el ícono del ojo.\n- Descarga una copia de seguridad en Ajustes de vez en cuando.`;
     }
 
-    // Cómo usar la app
-    if (/como (registro|agrego|anoto|hago|pongo|edito|borro|elimino)|registrar|agregar|editar|borrar|eliminar|corregir/.test(t)) {
-      return "Es muy sencillo:\n\n- Toca **Nuevo movimiento** y elige el tipo: recibir, vender, comprar, pagar, guardar, invertir o liquidar.\n- Escribe el valor, elige una categoría y guarda.\n- Para corregir o eliminar, toca el movimiento en la lista y elige **Editar** o **Eliminar**.";
+    // Consejos: cada vez uno distinto
+    if (/consejo|tip|recomiend|recomendacion|ahorrar mas|como ahorr|mejorar|otro|otra idea|que mas/.test(t) && (/consejo|tip|recomend|ahorr|mejor|idea/.test(t) || ultimoTema === "consejo")) {
+      const primera = ultimoTema !== "consejo" && indiceConsejo === 0;
+      ultimoTema = "consejo";
+      if (primera) {
+        indiceConsejo = 0;
+        const base = mes.entradas || ant.entradas;
+        let txt = "Empecemos por la base, la regla **50/30/20**:\n\n- 50% para necesidades (arriendo, mercado, servicios).\n- 30% para gustos (salidas, compras personales).\n- 20% para ahorrar o invertir.";
+        if (base) txt += `\n\nCon tus entradas de este mes (${dinero(base)}), tu meta de ahorro sería ${fN(base)} × 0,20 = **${dinero(base * 0.2)}**.`;
+        if (topCat[0]) txt += `\n\nTu mayor gasto este mes es **${topCat[0][0]}** (${dinero(topCat[0][1])}). Reducirlo un 10% te liberaría ${fN(topCat[0][1])} × 0,10 = **${dinero(topCat[0][1] * 0.1)}**.`;
+        txt += "\n\n¿Quieres que lo aplique a otro ingreso? Escríbeme, por ejemplo, \"aplícalo a un salario de 3 millones\". O pídeme **otro consejo**.";
+        indiceConsejo = 1;
+        return txt;
+      }
+      const c = CONSEJOS[(indiceConsejo - 1) % CONSEJOS.length];
+      indiceConsejo++;
+      return `${c}\n\n¿Te doy otro consejo?`;
     }
 
     // Gastos
     if (/gast|en que se (va|me va)|compr|salid|donde se va/.test(t)) {
+      ultimoTema = "gastos";
       if (!mes.salidas) return "Este mes todavía no registras compras ni pagos.";
-      const comparacion = ant.salidas ? ` El mes pasado gastaste ${dinero(ant.salidas)}, así que vas ${mes.salidas > ant.salidas ? "por encima" : "por debajo"}.` : "";
+      const comparacion = ant.salidas ? ` El mes pasado gastaste ${dinero(ant.salidas)}, así que vas ${mes.salidas > ant.salidas ? "por encima" : "por debajo"} por ${dinero(Math.abs(mes.salidas - ant.salidas))}.` : "";
       return `Este mes llevas **${dinero(mes.salidas)}** en compras y pagos.${comparacion}\n\nTus categorías más grandes:\n\n${topCat.slice(0, 3).map(([c, v]) => `- ${c}: ${dinero(v)} (${Math.round((v / mes.salidas) * 100)}%)`).join("\n")}`;
-    }
-
-    // Consejos de ahorro y presupuesto
-    if (/consejo|tip|recomiend|recomendacion|presupuesto|50.?30.?20|ahorrar mas|como ahorr|mejorar/.test(t)) {
-      const base = mes.entradas || ant.entradas;
-      let txt = "Una regla fácil es la **50/30/20**:\n\n- 50% para necesidades (arriendo, mercado, servicios).\n- 30% para gustos (salidas, compras personales).\n- 20% para ahorrar o invertir.";
-      if (base) txt += `\n\nCon tus entradas de ${dinero(base)}, eso sería: ${dinero(base * 0.5)} / ${dinero(base * 0.3)} / **${dinero(base * 0.2)} para ahorrar**.`;
-      if (topCat[0]) txt += `\n\nTu mayor gasto este mes es **${topCat[0][0]}** (${dinero(topCat[0][1])}). Reducirlo un 10% te liberaría ${dinero(topCat[0][1] * 0.1)}.`;
-      txt += "\n\nTruco: usa **Guardar** apenas recibas tu pago, así ahorras primero y gastas lo que queda.";
-      return txt;
     }
 
     // Saldo
     if (/saldo|cuanto (tengo|dinero|plata|hay)|disponible|mi dinero|total|plata/.test(t)) {
+      ultimoTema = "saldo";
       return `Tienes **${dinero(s.total)}** en total:\n\n- Disponible para usar: ${dinero(s.disponible)}\n- Ahorrado: ${dinero(s.ahorro)}\n- Invertido: ${dinero(s.inversion)}` +
         (mes.cantidad ? `\n\nEste mes tu dinero ${mes.balance >= 0 ? "subió" : "bajó"} ${dinero(Math.abs(mes.balance))}.` : "");
     }
 
     // Ingresos
     if (/ingres|gane|recibi|entr(o|ada)|vend|cuanto gano/.test(t)) {
+      ultimoTema = "ingresos";
       return `Este mes han entrado **${dinero(mes.entradas)}** (lo que recibiste y vendiste).` + (ant.entradas ? ` El mes pasado fueron ${dinero(ant.entradas)}.` : "");
     }
 
     // Inversión
     if (/invers|invert|rendimient|cdt|accion/.test(t)) {
+      ultimoTema = "inversion";
       return `Tienes **${dinero(s.inversion)}** invertidos.` + (mes.rendimientos ? ` Este mes has ganado ${dinero(mes.rendimientos)} en rendimientos.` : "") +
-        "\n\nRecuerda: antes de invertir, asegúrate de tener un fondo de emergencia, y nunca inviertas dinero que vayas a necesitar pronto.";
+        "\n\nSi quieres saber cuánto podría crecer, pregúntame por ejemplo: \"si invierto 5 millones al 11% anual por 2 años\".";
     }
 
     // Ahorro
     if (/ahorr|guard/.test(t)) {
+      ultimoTema = "ahorro";
       const tasa = mes.entradas ? Math.round(((mes.guardado + mes.invertido) / mes.entradas) * 100) : null;
-      return `Tienes **${dinero(s.ahorro)}** ahorrados.` + (tasa !== null ? ` Este mes apartaste el ${tasa}% de lo que entró${tasa >= 20 ? ", ¡muy bien!" : "; lo ideal es llegar al 20%."}` : "");
+      return `Tienes **${dinero(s.ahorro)}** ahorrados.` + (tasa !== null ? ` Este mes apartaste el ${tasa}% de lo que entró${tasa >= 20 ? ", ¡muy bien!" : "; lo ideal es llegar al 20%."}` : "") +
+        "\n\nSi tienes una meta, dime cuánto y en cuánto tiempo (\"quiero ahorrar 4 millones en 8 meses\") y te armo el plan.";
     }
 
     // Últimos movimientos
     if (/ultim|reciente|movimiento|historial/.test(t)) {
+      ultimoTema = "movimientos";
       const ult = ordenados().slice(0, 5);
       if (!ult.length) return "Aún no tienes movimientos registrados.";
       return "Tus últimos movimientos:\n\n" + ult.map((m) => `- ${etiquetaDia(new Date(m.fecha))}: ${TIPOS[m.tipo].nombre} · ${m.categoria} · ${dinero(m.monto)}`).join("\n");
     }
 
-    if (guia) return guia.tema.respuesta;
-    if (/^(hola|buen|hey|que tal)/.test(t)) return "¡Hola! ¿En qué te ayudo? Puedes preguntarme cuánto tienes, en qué gastas más o si te alcanza para algo.";
+    if (guia) { ultimoTema = "guia"; return guia.tema.respuesta; }
+    if (/^(hola|buen|hey|que tal)/.test(t)) return "¡Hola! ¿En qué te ayudo? Puedo revisar tus números, explicarte un cálculo o darte ideas para ahorrar.";
     if (/gracias/.test(t)) return "¡Con gusto! Aquí estoy cuando lo necesites.";
 
-    return "No estoy seguro de haber entendido. Puedo ayudarte con preguntas como:\n\n- ¿Cómo funciona la app?\n- ¿Cómo llevo las cuentas de mi negocio?\n- ¿Cuánto tengo disponible?\n- ¿En qué gasto más este mes?\n- ¿Puedo gastar 150 mil?\n- ¿Qué significa liquidar o invertir?\n- Dame un consejo para ahorrar";
+    return "En modo básico entiendo preguntas como estas:\n\n- ¿Cuánto es el 15% de 2 millones?\n- Si invierto 5 millones al 11% anual, ¿cuánto tendré en 2 años?\n- Quiero ahorrar 6 millones en 12 meses\n- Aplica la regla 50/30/20 a un salario de 3 millones\n- ¿Puedo gastar 150 mil?\n- Dame otro consejo\n- ¿Cómo llevo las cuentas de mi negocio?\n\nPara conversar libremente, el asistente necesita estar conectado a la IA.";
   }
 
   // Los gráficos se dibujan al ancho real para que el texto se lea bien
