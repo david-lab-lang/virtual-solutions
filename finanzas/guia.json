@@ -1,0 +1,298 @@
+{
+  "_nota": "Guía de uso de Cuentas Claras. La usan el asistente básico (en el navegador) y el asistente con IA (servidor). Las 'claves' van en minúsculas y sin tildes.",
+  "temas": [
+    {
+      "id": "que-es",
+      "titulo": "Qué es Cuentas Claras",
+      "claves": [
+        "que es esta app",
+        "que es la app",
+        "para que sirve",
+        "que hace la app",
+        "como funciona la app",
+        "como funciona esta app",
+        "como funciona",
+        "como se usa",
+        "como uso la app",
+        "explicame la app"
+      ],
+      "respuesta": "Cuentas Claras te ayuda a saber **cuánto dinero tienes y a dónde se va**, en tiempo real.\n\nTu dinero se divide en tres bolsillos:\n- **Disponible**: lo que puedes usar hoy.\n- **Ahorrado**: lo que apartaste para no gastarlo.\n- **Invertido**: lo que pusiste a crecer.\n\nCada vez que entra, sale o se mueve dinero, lo registras con **Nuevo movimiento** y la app actualiza tus saldos y gráficos al instante."
+    },
+    {
+      "id": "empezar",
+      "titulo": "Cómo empezar",
+      "claves": [
+        "como empiezo",
+        "como empezar",
+        "primeros pasos",
+        "por donde empiezo",
+        "saldo inicial",
+        "dinero con el que empiezo",
+        "configurar"
+      ],
+      "respuesta": "Para empezar bien:\n- Registra con **Recibir** el dinero que tienes hoy (categoría *Saldo inicial*).\n- Si ya tienes ahorros o inversiones, regístralos con **Guardar** o **Invertir** para que queden en su bolsillo.\n- Desde ahí, anota cada movimiento el mismo día; toma menos de 10 segundos.\n- Activa tu **PIN** en Ajustes para proteger tu información."
+    },
+    {
+      "id": "registrar",
+      "titulo": "Registrar un movimiento",
+      "claves": [
+        "como registro",
+        "como agrego",
+        "como anoto",
+        "registrar",
+        "agregar un movimiento",
+        "nuevo movimiento",
+        "anotar un gasto",
+        "anotar un ingreso",
+        "como pongo"
+      ],
+      "respuesta": "Para registrar un movimiento:\n- Toca **Nuevo movimiento** (o uno de los botones de *¿Qué quieres hacer?* en Inicio).\n- Elige el tipo: Recibir, Vender, Comprar, Pagar, Guardar, Invertir o Liquidar.\n- Escribe el valor, elige una categoría y, si quieres, una nota.\n- Toca **Registrar**. Tus saldos se actualizan al momento.\n\nLa app no te deja mover más dinero del que tienes en el bolsillo de origen, así tus cuentas siempre cuadran."
+    },
+    {
+      "id": "tipos",
+      "titulo": "Los tipos de movimiento",
+      "claves": [
+        "tipos de movimiento",
+        "que tipos hay",
+        "cual uso",
+        "que boton uso",
+        "diferencia entre comprar y pagar",
+        "comprar o pagar",
+        "apartados",
+        "secciones"
+      ],
+      "respuesta": "Hay siete tipos, según lo que hagas con tu dinero:\n- **Recibir**: te llega dinero (salario, pago de un cliente, transferencia).\n- **Vender**: vendiste un producto, servicio o algo usado.\n- **Comprar**: gastos del día a día (mercado, transporte, restaurantes).\n- **Pagar**: cuentas fijas y deudas (arriendo, servicios, tarjeta, préstamos, proveedores).\n- **Guardar**: pasas dinero de Disponible a Ahorrado.\n- **Invertir**: pasas dinero de Disponible a Invertido.\n- **Liquidar**: sacas dinero del ahorro o de una inversión y vuelve a Disponible.\n\nGuardar, Invertir y Liquidar no cambian tu total: solo mueven el dinero entre bolsillos (salvo la ganancia al liquidar)."
+    },
+    {
+      "id": "negocio",
+      "titulo": "Llevar las cuentas de un negocio",
+      "claves": [
+        "negocio",
+        "emprendimiento",
+        "empresa",
+        "mi tienda",
+        "mi local",
+        "emprendedor",
+        "independiente",
+        "clientes",
+        "proveedores",
+        "nomina",
+        "cuentas del negocio",
+        "contabilidad"
+      ],
+      "respuesta": "Puedes llevar tu negocio así:\n- **Ventas**: usa **Vender** cada vez que vendas, o **Recibir** con la categoría *Pago de cliente* o *Ingreso del negocio* cuando te paguen.\n- **Costos**: usa **Comprar** con *Insumos del negocio* o *Mercancía para vender*, y **Pagar** con *Proveedores*, *Nómina* o *Arriendo del local*.\n- **Reservas**: con **Guardar** aparta dinero para impuestos o imprevistos del negocio.\n- **Notas**: escribe el cliente o el producto en la nota (por ejemplo, *Negocio: pedido de Juan*) y luego búscalo en **Movimientos**.\n- **Resultados**: en **Análisis** ves cuánto entró, cuánto salió y en qué se fue cada mes.\n\nConsejo: si puedes, **separa el dinero del negocio del personal**. Hoy la app maneja una sola cuenta por dispositivo, así que una opción es usar las notas *Negocio* / *Personal* para filtrar, u otro navegador o perfil solo para el negocio.\n\nCuentas Claras no reemplaza la contabilidad formal ni la facturación electrónica; para impuestos, apóyate en un contador."
+    },
+    {
+      "id": "personal-y-negocio",
+      "titulo": "Separar dinero personal y del negocio",
+      "claves": [
+        "separar",
+        "personal y del negocio",
+        "negocio y personal",
+        "dos cuentas",
+        "varias cuentas",
+        "otra cuenta"
+      ],
+      "respuesta": "Hoy la app lleva **una sola cuenta por dispositivo**. Para separar lo personal del negocio puedes:\n- Empezar la nota de cada movimiento con *Negocio:* o *Personal:* y buscar por esa palabra en **Movimientos**.\n- Usar las categorías de negocio (*Insumos del negocio*, *Proveedores*, *Nómina*, *Ingreso del negocio*).\n- O abrir la app en otro navegador o perfil solo para el negocio: cada uno guarda sus datos aparte."
+    },
+    {
+      "id": "bolsillos",
+      "titulo": "Disponible, Ahorrado e Invertido",
+      "claves": [
+        "bolsillos",
+        "disponible ahorrado invertido",
+        "que es disponible",
+        "que es ahorrado",
+        "que es invertido",
+        "dinero total",
+        "por que mi total"
+      ],
+      "respuesta": "Tu **dinero total** es la suma de tres bolsillos:\n- **Disponible**: lo que puedes gastar ya. Sube con Recibir, Vender y Liquidar; baja con Comprar, Pagar, Guardar e Invertir.\n- **Ahorrado**: lo que apartaste con Guardar.\n- **Invertido**: lo que pusiste en Invertir.\n\nLa barra de colores en Inicio muestra cómo se reparte tu dinero."
+    },
+    {
+      "id": "liquidar",
+      "titulo": "Liquidar",
+      "claves": [
+        "liquidar",
+        "liquidacion",
+        "sacar mi inversion",
+        "retirar ahorro",
+        "retirar inversion",
+        "vencio mi cdt",
+        "rendimientos",
+        "ganancia"
+      ],
+      "respuesta": "**Liquidar** es sacar dinero del ahorro o de una inversión para que vuelva a estar disponible.\n\nEjemplo: tenías un CDT de $1.000.000 y al vencer recibes $1.025.000. Registras *Liquidar*, eliges *Inversión*, escribes 1.000.000 como valor y 1.025.000 en *¿Cuánto recibes?*. La app suma los **$25.000 de ganancia** a tu total. Si recibes menos, registra la pérdida igual."
+    },
+    {
+      "id": "editar",
+      "titulo": "Editar o eliminar",
+      "claves": [
+        "editar",
+        "corregir",
+        "me equivoque",
+        "eliminar",
+        "borrar un movimiento",
+        "cambiar un movimiento",
+        "deshacer"
+      ],
+      "respuesta": "Para corregir un movimiento, tócalo en la lista y elige **Editar** o **Eliminar**. Si eliminas por error, toca **Deshacer** en el aviso que aparece abajo. Tus saldos se recalculan solos."
+    },
+    {
+      "id": "buscar",
+      "titulo": "Buscar y filtrar",
+      "claves": [
+        "buscar",
+        "filtrar",
+        "encontrar un movimiento",
+        "ver por mes",
+        "historial",
+        "ver todos"
+      ],
+      "respuesta": "En **Movimientos** puedes:\n- Filtrar por tipo (Comprar, Pagar, etc.) con los botones de arriba.\n- Elegir un mes.\n- Buscar por categoría o por lo que escribiste en la nota.\n\nArriba verás cuánto entró y salió con esos filtros."
+    },
+    {
+      "id": "analisis",
+      "titulo": "Análisis",
+      "claves": [
+        "analisis",
+        "graficos",
+        "grafica",
+        "reporte",
+        "estadisticas",
+        "como voy",
+        "en que se va"
+      ],
+      "respuesta": "En **Análisis** eliges el periodo (mes, 3 meses, 6 meses o año) y ves:\n- Entradas, salidas y cuánto te quedó.\n- Un gráfico de entradas y salidas por mes (toca una barra para ver el detalle).\n- Las categorías donde más gastas.\n- Cuánto ahorraste, invertiste y ganaste en rendimientos.\n\nEn Inicio también tienes el gráfico de cómo se mueve tu dinero en los últimos 30 días."
+    },
+    {
+      "id": "pin",
+      "titulo": "PIN y seguridad",
+      "claves": [
+        "pin",
+        "seguridad",
+        "segura",
+        "es seguro",
+        "proteger",
+        "bloquear",
+        "cifrado",
+        "cifr",
+        "contrasena",
+        "clave",
+        "privacidad",
+        "hackear",
+        "robar"
+      ],
+      "respuesta": "Tu información está protegida así:\n- Se guarda **solo en tu dispositivo**, no en servidores.\n- Con un **PIN de 6 dígitos** (Ajustes) todo se **cifra** y la app se bloquea sola si no la usas.\n- Tras 5 intentos fallidos hay que esperar antes de volver a intentar.\n- El botón del **ojo** oculta tus saldos si alguien está mirando.\n- El candado bloquea la app al instante.\n\nNunca te pediremos claves bancarias ni números de tarjeta."
+    },
+    {
+      "id": "olvide-pin",
+      "titulo": "Olvidé mi PIN",
+      "claves": [
+        "olvide mi pin",
+        "olvide el pin",
+        "no recuerdo el pin",
+        "recuperar pin",
+        "perdi el pin",
+        "olvido mi pin",
+        "olvido el pin",
+        "si olvido",
+        "se me olvida el pin",
+        "se me olvido"
+      ],
+      "respuesta": "Como tus datos están cifrados con tu PIN, **nadie puede recuperarlo**, ni siquiera nosotros. Si lo olvidas, la única opción es restaurar una **copia de seguridad** o empezar de nuevo. Por eso te recomendamos descargar una copia de vez en cuando desde Ajustes."
+    },
+    {
+      "id": "copias",
+      "titulo": "Copias de seguridad y Excel",
+      "claves": [
+        "copia de seguridad",
+        "respaldo",
+        "backup",
+        "exportar",
+        "excel",
+        "descargar",
+        "restaurar",
+        "cambiar de celular",
+        "otro celular",
+        "nuevo celular"
+      ],
+      "respuesta": "En **Ajustes → Tus datos** puedes:\n- **Copia de seguridad**: descarga un archivo con todos tus movimientos.\n- **Excel (CSV)**: descarga tus movimientos para abrirlos en una hoja de cálculo.\n- **Restaurar copia**: carga una copia, por ejemplo al cambiar de celular.\n\nLa copia no está cifrada: guárdala en un lugar seguro y no la compartas."
+    },
+    {
+      "id": "dispositivos",
+      "titulo": "Usarla en varios dispositivos",
+      "claves": [
+        "sincronizar",
+        "varios dispositivos",
+        "en el computador y el celular",
+        "en otro dispositivo",
+        "en la nube",
+        "se sincroniza"
+      ],
+      "respuesta": "Por ahora tus datos viven **solo en el dispositivo y navegador** donde los registras; no se sincronizan en la nube. Para pasarlos a otro dispositivo, descarga una **copia de seguridad** y luego usa **Restaurar copia** en el otro."
+    },
+    {
+      "id": "ocultar",
+      "titulo": "Ocultar saldos",
+      "claves": [
+        "ocultar",
+        "esconder",
+        "que no vean",
+        "ojo",
+        "montos borrosos"
+      ],
+      "respuesta": "Toca el ícono del **ojo** arriba para poner tus montos borrosos. Si quieres que siempre abra así, activa *Ocultar saldos al abrir* en Ajustes."
+    },
+    {
+      "id": "moneda",
+      "titulo": "Moneda",
+      "claves": [
+        "moneda",
+        "dolares",
+        "pesos",
+        "euros",
+        "cambiar la moneda"
+      ],
+      "respuesta": "Puedes elegir pesos colombianos, pesos mexicanos, dólares o euros en **Ajustes → Moneda**. Ten en cuenta que la app cambia el símbolo, pero **no convierte** los valores ya registrados."
+    },
+    {
+      "id": "deudas",
+      "titulo": "Tarjeta de crédito y deudas",
+      "claves": [
+        "tarjeta de credito",
+        "deuda",
+        "deudas",
+        "prestamo",
+        "credito",
+        "cuota"
+      ],
+      "respuesta": "Registra con **Pagar** cada cuota o abono a tu tarjeta o préstamo (categorías *Tarjeta de crédito* o *Préstamo*). Así ves cuánto se va en deudas cada mes en **Análisis**.\n\nSi compras con tarjeta, lo más claro es registrar el **pago de la tarjeta** cuando salga de tu dinero, no cada compra, para no contarlo dos veces."
+    },
+    {
+      "id": "metas",
+      "titulo": "Ahorrar para una meta",
+      "claves": [
+        "meta",
+        "ahorrar para",
+        "vacaciones",
+        "fondo de emergencia",
+        "apartar"
+      ],
+      "respuesta": "Usa **Guardar** y elige la categoría de tu meta (*Fondo de emergencia*, *Vacaciones*, *Vivienda*...). El dinero pasa a tu bolsillo **Ahorrado** para que no lo gastes sin querer. Un buen hábito: guardar apenas recibas tu pago."
+    },
+    {
+      "id": "asistente",
+      "titulo": "El asistente",
+      "claves": [
+        "que puedes hacer",
+        "que sabes hacer",
+        "quien eres",
+        "asistente",
+        "como me ayudas",
+        "en que me ayudas"
+      ],
+      "respuesta": "Soy tu asistente financiero. Puedo:\n- Decirte cuánto tienes y en qué gastas más.\n- Ayudarte a decidir si te alcanza para algo (\"¿puedo gastar 200 mil?\").\n- Explicarte cómo usar cada parte de la app.\n- Darte ideas para ahorrar y organizar tu dinero o el de tu negocio.\n\nMis respuestas son orientativas y no reemplazan a un asesor financiero."
+    }
+  ]
+}

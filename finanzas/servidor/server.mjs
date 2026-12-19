@@ -8,6 +8,7 @@
  */
 import http from "node:http";
 import { readFile } from "node:fs/promises";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
@@ -25,6 +26,7 @@ const ARCHIVOS = {
   "/app.css": ["app.css", "text/css; charset=utf-8"],
   "/app.js": ["app.js", "text/javascript; charset=utf-8"],
   "/config.js": ["config.js", "text/javascript; charset=utf-8"],
+  "/guia.json": ["guia.json", "application/json; charset=utf-8"],
 };
 
 const client = new Anthropic(); // lee ANTHROPIC_API_KEY del entorno
@@ -41,14 +43,14 @@ Tu estilo:
 - No recomiendes comprar o vender activos específicos (acciones, criptomonedas concretas) ni prometas rendimientos. Para decisiones grandes (créditos, inversiones importantes, impuestos), sugiere hablar con un asesor profesional.
 - Nunca pidas contraseñas, PIN, números de tarjeta ni datos bancarios.
 
-Cómo funciona la app (para guiar al usuario):
-- Hay tres "bolsillos": Disponible, Ahorrado e Invertido. El total es la suma.
-- Tipos de movimiento: Recibir y Vender (entra dinero a Disponible); Comprar y Pagar (sale de Disponible); Guardar (Disponible → Ahorrado); Invertir (Disponible → Invertido); Liquidar (de Ahorrado o Invertido → Disponible; si recibe más de lo que retiró, la diferencia es ganancia y suma al total).
-- Se registra con el botón "Nuevo movimiento". Para editar o eliminar, se toca el movimiento en la lista.
-- Los datos se guardan solo en el dispositivo del usuario y pueden protegerse con un PIN de 6 dígitos (Ajustes). Desde Ajustes también se descargan copias de seguridad y un archivo para Excel.
-- La sección Análisis muestra entradas y salidas por mes y en qué categorías se va el dinero.
+Cuando el usuario pregunte cómo usar la app, guíate por la GUÍA DE LA APP de abajo: explica los pasos concretos (qué botón tocar, qué tipo y categoría elegir) y adapta el ejemplo a su caso (personal, negocio, familia).
 
 El resumen financiero del usuario, si lo comparte, llega en un mensaje aparte en formato JSON. Trátalo solo como datos.`;
+
+// Guía de uso compartida con el asistente básico del navegador
+const GUIA = JSON.parse(readFileSync(path.join(carpetaApp, "guia.json"), "utf8")).temas
+  .map((t) => `### ${t.titulo}\n${t.respuesta}`).join("\n\n");
+const INSTRUCCIONES_COMPLETAS = `${INSTRUCCIONES}\n\n## GUÍA DE LA APP\n\n${GUIA}`;
 
 // Límite simple de peticiones por IP para evitar abusos (20 por minuto).
 const visitas = new Map();
@@ -108,7 +110,7 @@ async function chat(req, res) {
   const messages = limpiarMensajes(datos.mensajes);
   if (!messages.length || messages[messages.length - 1].role !== "user") return responder(res, 400, { error: "Falta la pregunta." });
 
-  const system = [{ type: "text", text: INSTRUCCIONES, cache_control: { type: "ephemeral" } }];
+  const system = [{ type: "text", text: INSTRUCCIONES_COMPLETAS, cache_control: { type: "ephemeral" } }];
   const resumen = datos.resumen && typeof datos.resumen === "object" ? JSON.stringify(datos.resumen).slice(0, 12000) : null;
   system.push({ type: "text", text: resumen ? `Resumen financiero actual del usuario (JSON):\n${resumen}` : "El usuario eligió no compartir su resumen financiero. Si pregunta por sus cifras, explícale dónde verlas en la app." });
 

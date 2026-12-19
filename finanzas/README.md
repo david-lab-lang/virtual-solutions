@@ -1,6 +1,6 @@
 # Cuentas Claras
 
-App sencilla para administrar el dinero personal en tiempo real, con el mismo estilo visual de Virtual Solutions.
+App sencilla para administrar el dinero personal (o el de un negocio) en tiempo real. Usa una paleta de azul marino, azul y verde pensada para transmitir seguridad y control, con las tipografías de Virtual Solutions.
 
 ## Qué hace
 
@@ -17,7 +17,7 @@ App sencilla para administrar el dinero personal en tiempo real, con el mismo es
   | Liquidar | Ahorrado o Invertido → Disponible (la ganancia suma al total) |
 - **Movimientos**: historial agrupado por día, filtros por tipo y mes, búsqueda, edición y borrado con opción de deshacer.
 - **Análisis**: entradas y salidas por mes, en qué categorías se va el dinero, cuánto se ahorra e invierte.
-- **Asistente con IA** (Claude) que responde con base en los datos del usuario. Si no hay servidor de IA, funciona un asistente básico sin conexión.
+- **Asistente con IA** (Claude) que responde con base en los datos del usuario y conoce cómo funciona la app (guía en `guia.json`). Si no hay servidor de IA, funciona un asistente básico sin conexión que usa la misma guía.
 - **Seguridad y control**:
   - Los datos se guardan solo en el dispositivo (no hay base de datos en un servidor).
   - PIN de 6 dígitos: cifra todo con AES-256 (clave derivada con PBKDF2) y bloquea la app por inactividad. Tras 5 intentos fallidos hay esperas crecientes.
@@ -60,5 +60,14 @@ finanzas/
 ├── app.css         Estilos (mismos colores y tipografías de la web)
 ├── app.js          Lógica: saldos, cifrado, gráficos, asistente
 ├── config.js       Dirección del servidor de IA
+├── guia.json       Guía de uso que conoce el asistente (edítala para enseñarle cosas nuevas)
 └── servidor/       Servidor Node para la IA (opcional)
 ```
+
+## Enseñarle al asistente
+
+Todo lo que el asistente sabe sobre la app está en `guia.json`. Cada tema tiene:
+- `claves`: frases (en minúsculas y sin tildes) con las que el modo básico reconoce la pregunta.
+- `respuesta`: el texto que se muestra. Admite `**negrita**`, `*cursiva*` y listas con `- `.
+
+El asistente con IA recibe la guía completa en sus instrucciones, así que al editar este archivo ambos modos aprenden lo mismo (reinicia el servidor después de cambiarlo).

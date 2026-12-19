@@ -18,7 +18,7 @@
       nombre: "Recibir", sustantivo: "ingreso", corto: "Salario, pagos", grupo: "entrada",
       explica: "Dinero que llega a ti: salario, pagos de clientes, regalos. Aumenta tu dinero disponible.",
       monto: "¿Cuánto recibiste?",
-      categorias: ["Salario", "Pago de cliente", "Transferencia", "Regalo", "Reembolso", "Saldo inicial", "Otro"],
+      categorias: ["Salario", "Pago de cliente", "Ingreso del negocio", "Transferencia", "Regalo", "Reembolso", "Saldo inicial", "Otro"],
     },
     vender: {
       nombre: "Vender", sustantivo: "venta", corto: "Productos o bienes", grupo: "entrada",
@@ -30,13 +30,13 @@
       nombre: "Comprar", sustantivo: "compra", corto: "Gastos del día", grupo: "salida",
       explica: "Compras del día a día. Sale de tu dinero disponible.",
       monto: "¿Cuánto pagaste?",
-      categorias: ["Mercado", "Restaurantes", "Transporte", "Hogar", "Salud", "Ropa", "Educación", "Entretenimiento", "Tecnología", "Otro"],
+      categorias: ["Mercado", "Restaurantes", "Transporte", "Hogar", "Salud", "Ropa", "Educación", "Entretenimiento", "Tecnología", "Insumos del negocio", "Mercancía para vender", "Otro"],
     },
     pagar: {
       nombre: "Pagar", sustantivo: "pago", corto: "Cuentas y deudas", grupo: "salida",
       explica: "Pagos fijos o deudas: arriendo, servicios, tarjeta de crédito, préstamos. Sale de tu dinero disponible.",
       monto: "¿Cuánto pagaste?",
-      categorias: ["Arriendo", "Servicios públicos", "Tarjeta de crédito", "Préstamo", "Celular e internet", "Suscripciones", "Impuestos", "Seguros", "Otro"],
+      categorias: ["Arriendo", "Servicios públicos", "Tarjeta de crédito", "Préstamo", "Celular e internet", "Suscripciones", "Impuestos", "Seguros", "Proveedores", "Nómina", "Arriendo del local", "Otro"],
     },
     guardar: {
       nombre: "Guardar", sustantivo: "ahorro", corto: "Apartar ahorro", grupo: "interno",
@@ -861,7 +861,7 @@
 
     cont.innerHTML = `
       <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Evolución de tu dinero total en los últimos 30 días: de ${escapar(dinero(puntos[0].v))} a ${escapar(dinero(puntos[DIAS - 1].v))}">
-        <defs><linearGradient id="degradado-saldo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#181715" stop-opacity=".12"/><stop offset="1" stop-color="#181715" stop-opacity="0"/></linearGradient></defs>
+        <defs><linearGradient id="degradado-saldo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d4ed8" stop-opacity=".14"/><stop offset="1" stop-color="#1d4ed8" stop-opacity="0"/></linearGradient></defs>
         <g class="rejilla">${esc.ticks.map((t) => `<line x1="${ml}" x2="${W - mr}" y1="${y(t)}" y2="${y(t)}"/>`).join("")}</g>
         <g class="eje">${esc.ticks.map((t) => `<text x="${ml - 8}" y="${y(t) + 4}" text-anchor="end" class="dinero">${escapar(dineroCorto(t))}</text>`).join("")}${marcasX}</g>
         <path class="area-serie" d="${area}"/>
@@ -921,14 +921,14 @@
       const x1 = cx - anchoBarra - 1, x2 = cx + 1;
       return `<g data-i="${i}">
         <rect class="barra-hover" x="${ml + ancho * i + 2}" y="${mt}" width="${ancho - 4}" height="${H - mt - mb}" rx="8" opacity="0"/>
-        <path d="${barraSuperior(x1, y(m.entradas), anchoBarra, y(0) - y(m.entradas), 4)}" fill="var(--serie-1)"/>
-        <path d="${barraSuperior(x2, y(m.salidas), anchoBarra, y(0) - y(m.salidas), 4)}" fill="var(--serie-2)"/>
+        <path d="${barraSuperior(x1, y(m.entradas), anchoBarra, y(0) - y(m.entradas), 4)}" fill="var(--entrada)"/>
+        <path d="${barraSuperior(x2, y(m.salidas), anchoBarra, y(0) - y(m.salidas), 4)}" fill="var(--salida)"/>
         <text x="${cx}" y="${H - 8}" text-anchor="middle">${escapar(nombreMes(m.clave))}</text>
         <rect class="golpe" x="${ml + ancho * i}" y="0" width="${ancho}" height="${H}"/>
       </g>`;
     }).join("");
     cont.innerHTML = `
-      <div class="leyenda"><span><span class="punto" style="background:var(--serie-1)"></span>Entradas (recibir y vender)</span><span><span class="punto" style="background:var(--serie-2)"></span>Salidas (comprar y pagar)</span></div>
+      <div class="leyenda"><span><span class="punto" style="background:var(--entrada)"></span>Entradas (recibir y vender)</span><span><span class="punto" style="background:var(--salida)"></span>Salidas (comprar y pagar)</span></div>
       <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Entradas y salidas de los últimos ${numMeses} meses">
         <g class="rejilla">${esc.ticks.map((t) => `<line x1="${ml}" x2="${W - mr}" y1="${y(t)}" y2="${y(t)}"/>`).join("")}</g>
         <g class="eje">${esc.ticks.map((t) => `<text x="${ml - 8}" y="${y(t) + 4}" text-anchor="end" class="dinero">${escapar(dineroCorto(t))}</text>`).join("")}${barras}</g>
@@ -952,8 +952,8 @@
         tip.style.left = Math.min(Math.max(pos.left + 30, 90), r.width - 90) + "px";
         tip.style.top = Math.max(pos.top, 60) + "px";
         tip.innerHTML = `<strong>${escapar(nombreMes(m.clave, true))}</strong>
-          <span class="fila"><span class="punto" style="background:var(--serie-1)"></span>Entradas&nbsp;<span class="dinero">${escapar(dinero(m.entradas))}</span></span>
-          <span class="fila"><span class="punto" style="background:var(--serie-2)"></span>Salidas&nbsp;<span class="dinero">${escapar(dinero(m.salidas))}</span></span>
+          <span class="fila"><span class="punto" style="background:var(--entrada)"></span>Entradas&nbsp;<span class="dinero">${escapar(dinero(m.entradas))}</span></span>
+          <span class="fila"><span class="punto" style="background:var(--salida)"></span>Salidas&nbsp;<span class="dinero">${escapar(dinero(m.salidas))}</span></span>
           <span class="fila">Balance&nbsp;<span class="dinero">${m.balance >= 0 ? "+" : "−"}${escapar(dinero(Math.abs(m.balance)))}</span></span>`;
       };
       const golpe = $(".golpe", g);
@@ -1214,7 +1214,7 @@
   });
 
   /* ---------------- Asistente ---------------- */
-  const SUGERENCIAS = ["¿Cuánto tengo disponible?", "¿En qué gasto más?", "¿Puedo gastar 200 mil?", "¿Qué significa liquidar?", "Dame un consejo para ahorrar"];
+  const SUGERENCIAS = ["¿Cómo funciona la app?", "¿Cuánto tengo disponible?", "¿Cómo llevo las cuentas de mi negocio?", "¿En qué gasto más?", "¿Puedo gastar 200 mil?", "¿Qué significa liquidar?", "Dame un consejo para ahorrar"];
 
   function iniciarChat() {
     const nombre = estado.nombre ? `, ${estado.nombre}` : "";
@@ -1229,7 +1229,10 @@
       : "Las respuestas son orientativas y no reemplazan la asesoría de un profesional financiero.";
   }
   function formatearRespuesta(texto) {
-    const bloques = escapar(texto).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").split(/\n{2,}/);
+    const bloques = escapar(texto)
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/(^|[\s(¿¡])\*([^*\n]+?)\*(?=[\s.,;:!?)]|$)/gm, "$1<em>$2</em>")
+      .split(/\n{2,}/);
     return bloques.map((b) => {
       const lineas = b.split("\n");
       if (lineas.every((l) => /^\s*[-•*]\s+/.test(l))) return `<ul>${lineas.map((l) => `<li>${l.replace(/^\s*[-•*]\s+/, "")}</li>`).join("")}</ul>`;
@@ -1332,6 +1335,20 @@
   /* ---------- Asistente básico (sin conexión) ---------- */
   const normalizar = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
+  // Guía de uso compartida con el asistente de IA (guia.json)
+  let GUIA = [];
+  fetch("guia.json").then((r) => r.json()).then((j) => { GUIA = Array.isArray(j.temas) ? j.temas : []; }).catch(() => {});
+
+  function buscarGuia(t) {
+    let mejor = null, puntos = 0;
+    for (const tema of GUIA) {
+      let p = 0;
+      for (const c of tema.claves || []) if (t.includes(c)) p += c.split(" ").length;
+      if (p > puntos) { puntos = p; mejor = tema; }
+    }
+    return mejor ? { tema: mejor, puntos } : null;
+  }
+
   function responderLocal(pregunta) {
     const t = normalizar(pregunta);
     const s = saldos();
@@ -1352,6 +1369,11 @@
       return `Con tu dinero disponible no alcanza: tienes **${dinero(s.disponible)}** y te faltan **${dinero(falta)}**.` +
         (s.ahorro + s.inversion >= falta ? `\n\nPodrías liquidar parte de tu ahorro o inversión, pero te recomiendo hacerlo solo si es algo necesario.` : `\n\nTe sugiero guardar un poco cada mes hasta completarlo.`);
     }
+
+    // Preguntas sobre cómo usar la app → guía
+    const guia = buscarGuia(t);
+    const esDeUso = /\b(app|aplicacion)\b|como (puedo|hago|uso|se |funciona|registro|agrego|anoto|empiezo|llevo|separo|protejo|cambio|veo)|para que sirve|donde (veo|esta|encuentro)|se puede|olvid|que pasa si/.test(t);
+    if (guia && (esDeUso || guia.puntos >= 2)) return guia.tema.respuesta;
 
     // Explicaciones de los tipos
     if (/que (es|significa|quiere decir)|para que (sirve|es)|diferencia|como funciona/.test(t)) {
@@ -1422,10 +1444,11 @@
       return "Tus últimos movimientos:\n\n" + ult.map((m) => `- ${etiquetaDia(new Date(m.fecha))}: ${TIPOS[m.tipo].nombre} · ${m.categoria} · ${dinero(m.monto)}`).join("\n");
     }
 
+    if (guia) return guia.tema.respuesta;
     if (/^(hola|buen|hey|que tal)/.test(t)) return "¡Hola! ¿En qué te ayudo? Puedes preguntarme cuánto tienes, en qué gastas más o si te alcanza para algo.";
     if (/gracias/.test(t)) return "¡Con gusto! Aquí estoy cuando lo necesites.";
 
-    return "Todavía estoy aprendiendo. Puedo ayudarte con preguntas como:\n\n- ¿Cuánto tengo disponible?\n- ¿En qué gasto más este mes?\n- ¿Puedo gastar 150 mil?\n- ¿Qué significa liquidar o invertir?\n- Dame un consejo para ahorrar";
+    return "No estoy seguro de haber entendido. Puedo ayudarte con preguntas como:\n\n- ¿Cómo funciona la app?\n- ¿Cómo llevo las cuentas de mi negocio?\n- ¿Cuánto tengo disponible?\n- ¿En qué gasto más este mes?\n- ¿Puedo gastar 150 mil?\n- ¿Qué significa liquidar o invertir?\n- Dame un consejo para ahorrar";
   }
 
   // Los gráficos se dibujan al ancho real para que el texto se lea bien
