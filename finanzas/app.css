@@ -254,6 +254,8 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .leyenda-saldo div { min-width: 0; }
 .leyenda-saldo dt { display: flex; align-items: center; gap: 6px; font-size: .75rem; color: var(--texto-oscuro-suave); }
 .leyenda-saldo dd { margin: 4px 0 0; font-weight: 600; font-size: clamp(.8125rem, 3.4vw, .9375rem); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.saldo-deuda { display: flex; justify-content: space-between; gap: 12px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid rgba(255,255,255,.14); font-size: .8125rem; color: var(--texto-oscuro-suave); }
+.saldo-deuda strong { font-weight: 600; font-variant-numeric: tabular-nums; }
 .punto { width: 10px; height: 10px; border-radius: 3px; flex: none; display: inline-block; }
 
 /* Acciones rápidas por tipo */
@@ -478,7 +480,7 @@ details.tabla-datos summary { cursor: pointer; font-weight: 600; color: var(--te
 
 /* ---------- Escritorio ---------- */
 @media (min-width: 720px) {
-  .tipos { grid-template-columns: repeat(7, 1fr); }
+  .tipos { grid-template-columns: repeat(8, 1fr); }
   .tipos-grande { grid-template-columns: repeat(2, 1fr); }
   .en-vivo { display: inline-flex; }
   dialog { border-radius: var(--radio-g); margin: auto; }

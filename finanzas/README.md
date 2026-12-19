@@ -4,14 +4,15 @@ App sencilla para administrar el dinero personal (o el de un negocio) en tiempo 
 
 ## Qué hace
 
-- **Saldo en vivo** dividido en tres bolsillos: Disponible, Ahorrado e Invertido.
-- **Siete tipos de movimiento**, cada uno con su explicación:
+- **Saldo en vivo** dividido en tres bolsillos (Disponible, Ahorrado e Invertido), con lo que se debe en tarjeta restado del total.
+- **Ocho tipos de movimiento**, cada uno con su explicación:
   | Tipo | Qué pasa con el dinero |
   |---|---|
   | Recibir | Entra a Disponible (salario, pagos, regalos) |
   | Vender | Entra a Disponible |
-  | Comprar | Sale de Disponible (gastos del día) |
-  | Pagar | Sale de Disponible (arriendo, servicios, deudas) |
+  | Comprar | Sale de Disponible, o suma a la deuda si se paga con tarjeta (gastos del día) |
+  | Pagar | Igual que Comprar (arriendo, servicios, préstamos) |
+  | Pagar tarjeta | Disponible → baja la deuda de la tarjeta. Solo los intereses cuentan como gasto |
   | Guardar | Disponible → Ahorrado |
   | Invertir | Disponible → Invertido |
   | Liquidar | Ahorrado o Invertido → Disponible (la ganancia suma al total) |

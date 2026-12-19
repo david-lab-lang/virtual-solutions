@@ -28,15 +28,21 @@
     },
     comprar: {
       nombre: "Comprar", sustantivo: "compra", corto: "Gastos del día", grupo: "salida",
-      explica: "Compras del día a día. Sale de tu dinero disponible.",
+      explica: "Compras del día a día. Sale de tu dinero disponible o, si pagas con tarjeta de crédito, se suma a lo que debes.",
       monto: "¿Cuánto pagaste?",
       categorias: ["Mercado", "Restaurantes", "Transporte", "Hogar", "Salud", "Ropa", "Educación", "Entretenimiento", "Tecnología", "Insumos del negocio", "Mercancía para vender", "Otro"],
     },
     pagar: {
       nombre: "Pagar", sustantivo: "pago", corto: "Cuentas y deudas", grupo: "salida",
-      explica: "Pagos fijos o deudas: arriendo, servicios, tarjeta de crédito, préstamos. Sale de tu dinero disponible.",
+      explica: "Pagos fijos y cuentas: arriendo, servicios, préstamos. Sale de tu dinero disponible o, si lo pagas con tarjeta, se suma a lo que debes.",
       monto: "¿Cuánto pagaste?",
-      categorias: ["Arriendo", "Servicios públicos", "Tarjeta de crédito", "Préstamo", "Celular e internet", "Suscripciones", "Impuestos", "Seguros", "Proveedores", "Nómina", "Arriendo del local", "Otro"],
+      categorias: ["Arriendo", "Servicios públicos", "Préstamo", "Celular e internet", "Suscripciones", "Impuestos", "Seguros", "Proveedores", "Nómina", "Arriendo del local", "Deuda que ya tenía", "Otro"],
+    },
+    abonar: {
+      nombre: "Pagar tarjeta", sustantivo: "pago de tarjeta", corto: "Bajar tu deuda", grupo: "interno",
+      explica: "Abonas a lo que debes en tu tarjeta de crédito. Sale de tu disponible y baja tu deuda. No es un gasto nuevo: el gasto ya quedó registrado cuando compraste con la tarjeta. Los intereses y la cuota de manejo sí son gasto: escríbelos abajo.",
+      monto: "¿Cuánto pagaste a la tarjeta?",
+      categorias: ["Tarjeta de crédito", "Tarjeta de almacén", "Otra tarjeta"],
     },
     guardar: {
       nombre: "Guardar", sustantivo: "ahorro", corto: "Apartar ahorro", grupo: "interno",
@@ -57,8 +63,10 @@
       categorias: [],
     },
   };
-  const ORDEN_TIPOS = ["recibir", "vender", "comprar", "pagar", "guardar", "invertir", "liquidar"];
-  const NOMBRE_CUENTA = { disponible: "Disponible", ahorro: "Ahorro", inversion: "Inversión" };
+  const ORDEN_TIPOS = ["recibir", "vender", "comprar", "pagar", "abonar", "guardar", "invertir", "liquidar"];
+  const NOMBRE_CUENTA = { disponible: "Disponible", ahorro: "Ahorro", inversion: "Inversión", deuda: "Tarjeta" };
+  const conTarjeta = (m) => (m.tipo === "comprar" || m.tipo === "pagar") && m.medio === "tarjeta";
+  const interesesDe = (m) => (m.tipo === "abonar" ? m.intereses || 0 : 0);
 
   /* ---------------- Estado ---------------- */
   let estado = null;            // datos descifrados en memoria
@@ -104,6 +112,8 @@
           monto: redondear(+m.monto),
           recibido: m.tipo === "liquidar" && Number.isFinite(+m.recibido) && +m.recibido >= 0 ? redondear(+m.recibido) : undefined,
           origen: m.tipo === "liquidar" ? (m.origen === "ahorro" ? "ahorro" : "inversion") : undefined,
+          medio: (m.tipo === "comprar" || m.tipo === "pagar") && m.medio === "tarjeta" ? "tarjeta" : undefined,
+          intereses: m.tipo === "abonar" && Number.isFinite(+m.intereses) && +m.intereses > 0 ? Math.min(redondear(+m.intereses), redondear(+m.monto)) : undefined,
           categoria: String(m.categoria || "Otro").slice(0, 40),
           nota: String(m.nota || "").slice(0, 80),
           fecha: new Date(m.fecha).toISOString(),
@@ -176,40 +186,41 @@
   const escapar = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
   /* ---------------- Cálculos ---------------- */
+  // deuda = lo que debes en tarjetas de crédito (resta de tu total)
   function efecto(m) {
+    const e = { disponible: 0, ahorro: 0, inversion: 0, deuda: 0 };
     switch (m.tipo) {
-      case "recibir": case "vender": return { disponible: m.monto, ahorro: 0, inversion: 0 };
-      case "comprar": case "pagar": return { disponible: -m.monto, ahorro: 0, inversion: 0 };
-      case "guardar": return { disponible: -m.monto, ahorro: m.monto, inversion: 0 };
-      case "invertir": return { disponible: -m.monto, ahorro: 0, inversion: m.monto };
-      case "liquidar": {
-        const r = m.recibido ?? m.monto;
-        return m.origen === "ahorro" ? { disponible: r, ahorro: -m.monto, inversion: 0 } : { disponible: r, ahorro: 0, inversion: -m.monto };
-      }
+      case "recibir": case "vender": e.disponible = m.monto; break;
+      case "comprar": case "pagar": if (conTarjeta(m)) e.deuda = m.monto; else e.disponible = -m.monto; break;
+      case "abonar": e.disponible = -m.monto; e.deuda = -(m.monto - interesesDe(m)); break;
+      case "guardar": e.disponible = -m.monto; e.ahorro = m.monto; break;
+      case "invertir": e.disponible = -m.monto; e.inversion = m.monto; break;
+      case "liquidar": e.disponible = m.recibido ?? m.monto; e[m.origen === "ahorro" ? "ahorro" : "inversion"] = -m.monto; break;
     }
-    return { disponible: 0, ahorro: 0, inversion: 0 };
+    return e;
   }
-  const cambioTotal = (m) => { const e = efecto(m); return e.disponible + e.ahorro + e.inversion; };
+  const cambioTotal = (m) => { const e = efecto(m); return e.disponible + e.ahorro + e.inversion - e.deuda; };
   const rendimiento = (m) => (m.tipo === "liquidar" ? (m.recibido ?? m.monto) - m.monto : 0);
 
   function saldos(excluirId = null) {
-    const s = { disponible: 0, ahorro: 0, inversion: 0 };
+    const s = { disponible: 0, ahorro: 0, inversion: 0, deuda: 0 };
     for (const m of estado.movimientos) {
       if (m.id === excluirId) continue;
       const e = efecto(m);
-      s.disponible += e.disponible; s.ahorro += e.ahorro; s.inversion += e.inversion;
+      for (const k in s) s[k] += e[k];
     }
     for (const k in s) s[k] = redondear(s[k]);
-    s.total = redondear(s.disponible + s.ahorro + s.inversion);
+    s.total = redondear(s.disponible + s.ahorro + s.inversion - s.deuda);
     return s;
   }
 
   const NO_ES_INGRESO = new Set(["Saldo inicial"]);
+  const NO_ES_GASTO = new Set(["Deuda que ya tenía"]);
   const INGRESO_PASIVO = new Set(["Arriendo cobrado", "Intereses o dividendos"]);
   const CATEGORIAS_DEUDA = new Set(["Tarjeta de crédito", "Préstamo"]);
 
   function resumenRango(desde, hasta = new Date(8.64e15)) {
-    const r = { entradas: 0, salidas: 0, guardado: 0, invertido: 0, liquidado: 0, rendimientos: 0, pasivo: 0, inicial: 0, categorias: {}, cantidad: 0 };
+    const r = { entradas: 0, salidas: 0, guardado: 0, invertido: 0, liquidado: 0, rendimientos: 0, pasivo: 0, inicial: 0, conTarjeta: 0, abonado: 0, intereses: 0, categorias: {}, cantidad: 0 };
     for (const m of estado.movimientos) {
       const f = new Date(m.fecha);
       if (f < desde || f > hasta) continue;
@@ -220,7 +231,16 @@
         if (NO_ES_INGRESO.has(m.categoria)) r.inicial += m.monto;
         else { r.entradas += m.monto; if (INGRESO_PASIVO.has(m.categoria)) r.pasivo += m.monto; }
       }
-      else if (g === "salida") { r.salidas += m.monto; r.categorias[m.categoria] = (r.categorias[m.categoria] || 0) + m.monto; }
+      else if (g === "salida") {
+        if (conTarjeta(m) && !NO_ES_GASTO.has(m.categoria)) r.conTarjeta += m.monto;
+        // La deuda que ya tenías no es un gasto de este periodo
+        if (!NO_ES_GASTO.has(m.categoria)) { r.salidas += m.monto; r.categorias[m.categoria] = (r.categorias[m.categoria] || 0) + m.monto; }
+      }
+      else if (m.tipo === "abonar") {
+        // Solo los intereses son gasto: lo comprado ya se contó al usar la tarjeta
+        r.abonado += m.monto; const i = interesesDe(m);
+        if (i) { r.intereses += i; r.salidas += i; r.categorias["Intereses de tarjeta"] = (r.categorias["Intereses de tarjeta"] || 0) + i; }
+      }
       else if (m.tipo === "guardar") r.guardado += m.monto;
       else if (m.tipo === "invertir") r.invertido += m.monto;
       else if (m.tipo === "liquidar") { r.liquidado += m.monto; r.rendimientos += rendimiento(m); }
@@ -240,6 +260,10 @@
     const pct = (a, b) => (b > 0 ? Math.round((a / b) * 100) : 0);
     const d = (n) => `{{${dinero(n)}}}`; // monto: se oculta con el ojo
     const periodo = meses === 1 ? "este mes" : `en estos ${meses} meses`;
+    // Días realmente cubiertos por los registros (el periodo puede empezar antes del primer movimiento)
+    const primero = Math.min(...estado.movimientos.map((m) => +new Date(m.fecha)));
+    const dias = Math.max(7, (Date.now() - Math.max(+desde, primero)) / 864e5);
+    const mesesReales = Math.max(1, Math.min(meses, dias / 30.44));
 
     // 1. Flujo de efectivo
     if (r.entradas === 0 && r.salidas > 0) {
@@ -283,25 +307,31 @@
     if (compras.length >= 6) {
       const ordenM = compras.map((m) => m.monto).sort((a, b) => a - b);
       const mediana = ordenM[Math.floor(ordenM.length / 2)];
-      const umbral = r.entradas > 0 ? Math.max((r.entradas / meses) * 0.015, mediana * 0.5) : mediana;
+      const umbral = r.entradas > 0 ? Math.max((r.entradas / mesesReales) * 0.01, mediana * 0.5) : mediana;
       const pequenas = compras.filter((m) => m.monto <= umbral);
       const suma = pequenas.reduce((a, m) => a + m.monto, 0);
       if (pequenas.length >= 6 && suma >= r.salidas * 0.05) {
         const porCat = {};
         pequenas.forEach((m) => (porCat[m.categoria] = (porCat[m.categoria] || 0) + 1));
-        // Días realmente cubiertos por los registros (el mes en curso aún no termina)
-        const primero = Math.min(...estado.movimientos.map((m) => +new Date(m.fecha)));
-        const dias = Math.max(7, (Date.now() - Math.max(+desde, primero)) / 864e5);
         const topCat = Object.entries(porCat).sort((a, b) => b[1] - a[1])[0][0];
         h.push({ nivel: "ojo", titulo: `Gastos hormiga: ${pequenas.length} compras pequeñas`, texto: `Ninguna parece grave sola, pero juntas sumaron ${d(suma)} (${pct(suma, r.salidas)}% de tus gastos), sobre todo en **${topCat}**. A ese ritmo serían unos ${d(Math.round((suma / dias) * 365 / 1000) * 1000)} al año.` });
       }
     }
 
     // 5. Deudas: dinero que trabajas para el banco
-    const deuda = movs.filter((m) => m.tipo === "pagar" && CATEGORIAS_DEUDA.has(m.categoria)).reduce((a, m) => a + m.monto, 0);
+    const deuda = movs.filter((m) => !conTarjeta(m) && m.tipo === "pagar" && CATEGORIAS_DEUDA.has(m.categoria)).reduce((a, m) => a + m.monto, 0) + r.abonado;
     if (deuda > 0 && r.entradas > 0) {
       const p = pct(deuda, r.entradas);
-      h.push({ nivel: p >= 30 ? "mal" : p >= 15 ? "ojo" : "info", titulo: `El ${p}% de tus ingresos se fue en deudas`, texto: `Pagaste ${d(deuda)} en tarjetas y préstamos. Ese dinero es ganancia para quien te prestó. ${p >= 15 ? "Paga el mínimo en todas y pon todo lo extra en una sola deuda hasta acabarla; luego suma esa cuota a la siguiente." : "Mantente así y evita sumar deudas nuevas para consumo."}` });
+      h.push({ nivel: p >= 30 ? "mal" : p >= 15 ? "ojo" : "info", titulo: `El ${p}% de tus ingresos se fue en pagar deudas`, texto: `Pagaste ${d(deuda)} a tarjetas y préstamos. Mientras debas, parte de tu trabajo es para quien te prestó. ${p >= 15 ? "Paga el mínimo en todas y pon todo lo extra en una sola deuda hasta acabarla; luego suma esa cuota a la siguiente." : "Mantente así y evita sumar deudas nuevas para consumo."}` });
+    }
+    if (r.intereses > 0) {
+      h.push({ nivel: "mal", titulo: `Pagaste ${dinero(r.intereses)} en intereses de tarjeta`, texto: `Ese dinero no compró nada: es el precio de deber. ${r.entradas > 0 ? `Equivale al ${pct(r.intereses, r.entradas)}% de lo que entró. ` : ""}Pagar el total de la tarjeta cada mes lo lleva a cero.` });
+    }
+    const sd = saldos();
+    if (sd.deuda > 0.5) {
+      const neto = r.conTarjeta - (r.abonado - r.intereses);
+      if (neto > 0.5) h.push({ nivel: "ojo", titulo: "Tu deuda de tarjeta está creciendo", texto: `Compraste ${d(r.conTarjeta)} con tarjeta y abonaste ${d(r.abonado - r.intereses)} a capital ${periodo}. Hoy debes ${d(sd.deuda)}. Si cada mes compras más de lo que abonas, la deuda no se acaba.` });
+      else h.push({ nivel: "info", titulo: `Debes ${dinero(sd.deuda)} en tarjeta`, texto: `Vas bajándola: abonaste a capital más de lo que compraste con tarjeta ${periodo}. Si puedes, concentra todo lo extra en terminarla.` });
     }
 
     // 6. Comparación con el mes anterior
@@ -555,7 +585,7 @@
       agregar("pagar", 230000 + azar() * 90000, "Servicios públicos", "Luz, agua y gas", dia(m, 6, 18));
       agregar("pagar", 89000, "Celular e internet", "Plan hogar", dia(m, 7, 8));
       agregar("pagar", 45000, "Suscripciones", "Música y películas", dia(m, 9, 21));
-      if (m % 2 === 0) agregar("pagar", 420000, "Tarjeta de crédito", "Cuota", dia(m, 12, 11));
+      if (m <= 1) agregar("abonar", 420000, "Tarjeta de crédito", "Pago del mes", dia(m, 12, 11), { intereses: v(38000) });
       for (let s = 0; s < 4; s++) {
         agregar("comprar", 160000 + azar() * 140000, "Mercado", "Mercado de la semana", dia(m, 2 + s * 7, 17));
         agregar("comprar", 40000 + azar() * 50000, "Transporte", "Gasolina y taxis", dia(m, 4 + s * 7, 8));
@@ -564,12 +594,12 @@
         for (let k = 0; k < 3; k++) agregar("comprar", 8000 + azar() * 22000, "Restaurantes", ["Café", "Antojo", "Domicilio"][k], dia(m, 1 + s * 7 + k * 2, 16));
       }
       if (azar() > 0.5) agregar("comprar", 60000 + azar() * 200000, "Entretenimiento", "Cine y salida", dia(m, 20, 20));
-      if (azar() > 0.6) agregar("comprar", 90000 + azar() * 250000, "Ropa", "", dia(m, 22, 16));
+      if (azar() > 0.6) agregar("comprar", 90000 + azar() * 250000, "Ropa", "", dia(m, 22, 16), { medio: "tarjeta" });
       if (azar() > 0.5) agregar("vender", 120000 + azar() * 400000, "Artículo usado", "Venta en línea", dia(m, 18, 15));
       agregar("guardar", 600000, "Fondo de emergencia", "Ahorro del mes", dia(m, 16, 10));
       agregar("invertir", 400000, m % 2 ? "CDT" : "Fondo de inversión", "", dia(m, 16, 11));
     }
-    agregar("comprar", 1250000, "Tecnología", "Computador portátil (abono)", dia(2, 25, 14));
+    agregar("comprar", 1250000, "Tecnología", "Computador portátil", dia(2, 25, 14), { medio: "tarjeta" });
     agregar("liquidar", 800000, "CDT", "CDT a 90 días", dia(1, 20, 10), { origen: "inversion", recibido: v(800000) + v(21000) });
     return movs;
   }
@@ -627,10 +657,12 @@
     $("#titulo-inicio").textContent = estado.nombre ? `${saludo}, ${estado.nombre}` : saludo;
 
     // Rojo cuando un saldo queda negativo
-    [["#saldo-total", s.total], ["#saldo-disponible", s.disponible], ["#saldo-ahorrado", s.ahorro], ["#saldo-invertido", s.inversion]].forEach(([sel, v]) => {
+    [["#saldo-total", s.total], ["#saldo-disponible", s.disponible], ["#saldo-ahorrado", s.ahorro], ["#saldo-invertido", s.inversion], ["#saldo-deuda", s.deuda ? -s.deuda : 0]].forEach(([sel, v]) => {
       $(sel).textContent = v < 0 ? "−" + dinero(Math.abs(v)) : dinero(v);
       $(sel).classList.toggle("negativo", v < 0);
     });
+    $("#fila-deuda").hidden = !(s.deuda > 0.5);
+    $("#titulo-saldo").textContent = s.deuda > 0.5 ? "Tu dinero total (ya restada la deuda)" : "Tu dinero total";
 
     const mes = resumenRango(inicioMes(0));
     const cambio = mes.balance;
@@ -673,6 +705,9 @@
     const g = TIPOS[m.tipo].grupo;
     if (g === "entrada") return `<span class="positivo">+${dinero(m.monto)}</span>`;
     if (g === "salida") return `<span class="negativo">−${dinero(m.monto)}</span>`;
+    if (m.tipo === "abonar" && interesesDe(m)) {
+      return `<span class="interno">${dinero(m.monto)}</span><small class="negativo">−${dinero(interesesDe(m))} intereses</small>`;
+    }
     if (m.tipo === "liquidar") {
       const r = rendimiento(m);
       return `<span class="interno">${dinero(m.recibido ?? m.monto)}</span>${r ? `<small class="${r > 0 ? "positivo" : "baja"}">${r > 0 ? "+" : "−"}${dinero(Math.abs(r))} ${r > 0 ? "ganado" : "perdido"}</small>` : ""}`;
@@ -683,6 +718,8 @@
     if (m.tipo === "guardar") return "Disponible → Ahorro";
     if (m.tipo === "invertir") return "Disponible → Inversión";
     if (m.tipo === "liquidar") return `${NOMBRE_CUENTA[m.origen]} → Disponible`;
+    if (m.tipo === "abonar") return "Disponible → Tarjeta";
+    if (conTarjeta(m)) return "Con tarjeta de crédito";
     return null;
   }
   function itemMovimiento(m) {
@@ -778,7 +815,12 @@
       const r = rendimiento(m);
       if (r) filas.push([r > 0 ? "Ganancia" : "Pérdida", (r > 0 ? "+" : "−") + dinero(Math.abs(r)), r > 0 ? "positivo" : "negativo"]);
     }
-    if (rutaMovimiento(m)) filas.push(["Movimiento", rutaMovimiento(m)]);
+    if (m.tipo === "abonar") {
+      filas.push(["Abono a la deuda", dinero(m.monto - interesesDe(m))]);
+      if (interesesDe(m)) filas.push(["Intereses y cobros", "−" + dinero(interesesDe(m)), "negativo"]);
+    }
+    if (conTarjeta(m)) filas.push(["Pagado con", "Tarjeta de crédito"]);
+    else if (rutaMovimiento(m)) filas.push(["Movimiento", rutaMovimiento(m)]);
     filas.push(["Fecha", f.toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long", year: "numeric" })], ["Hora", hora(f)]);
     if (m.nota) filas.push(["Nota", m.nota]);
     $("#titulo-detalle").textContent = TIPOS[m.tipo].nombre;
@@ -833,6 +875,13 @@
     ayudaMonto();
   }
   $("#mov-origen").addEventListener("click", (e) => { const b = e.target.closest("[data-origen]"); if (b) elegirOrigen(b.dataset.origen); });
+  let medioPago = "disponible";
+  function elegirMedio(medio) {
+    medioPago = medio;
+    $$("#mov-medio button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.medio === medio));
+    ayudaMonto();
+  }
+  $("#mov-medio").addEventListener("click", (e) => { const b = e.target.closest("[data-medio]"); if (b) elegirMedio(b.dataset.medio); });
 
   function abrirFormulario(tipoOMov) {
     const editando = typeof tipoOMov === "object" ? tipoOMov : null;
@@ -845,6 +894,10 @@
     $("#mov-monto-etiqueta").textContent = t.monto;
     $("#campo-origen").hidden = tipo !== "liquidar";
     $("#campo-recibido").hidden = tipo !== "liquidar";
+    $("#campo-medio").hidden = !(tipo === "comprar" || tipo === "pagar");
+    elegirMedio(editando?.medio === "tarjeta" ? "tarjeta" : "disponible");
+    $("#campo-intereses").hidden = tipo !== "abonar";
+    $("#mov-intereses").value = editando?.intereses ? formatoEntrada(editando.intereses) : "";
     if (tipo === "liquidar") elegirOrigen(editando?.origen || (saldos().inversion > 0 || saldos().ahorro <= 0 ? "inversion" : "ahorro"));
     llenarCategorias(tipo, editando?.categoria);
     $("#mov-monto").value = editando ? formatoEntrada(editando.monto) : "";
@@ -869,8 +922,11 @@
     const valor = leerMonto($("#mov-monto").value);
     const partes = [];
     if (valor > 0) partes.push(`= ${dinero(valor)}`);
+    const usaTarjeta = (tipo === "comprar" || tipo === "pagar") && medioPago === "tarjeta";
     const cuenta = tipo === "liquidar" ? origenLiquidar : TIPOS[tipo].grupo === "entrada" ? null : "disponible";
-    if (cuenta) partes.push(`${NOMBRE_CUENTA[cuenta]}: ${dinero(s[cuenta])}`);
+    if (usaTarjeta) partes.push(`Debes en tarjeta: ${dinero(s.deuda)}`);
+    else if (cuenta) partes.push(`${NOMBRE_CUENTA[cuenta]}: ${dinero(s[cuenta])}`);
+    if (tipo === "abonar") partes.push(`Debes: ${dinero(s.deuda)}`);
     $("#mov-monto-ayuda").textContent = partes.join(" · ");
     if (tipo === "liquidar") {
       const rec = leerMonto($("#mov-recibido").value);
@@ -880,7 +936,7 @@
   }
   $("#mov-monto").addEventListener("input", ayudaMonto);
   $("#mov-recibido").addEventListener("input", ayudaMonto);
-  ["#mov-monto", "#mov-recibido"].forEach((s) => $(s).addEventListener("blur", (e) => {
+  ["#mov-monto", "#mov-recibido", "#mov-intereses"].forEach((s) => $(s).addEventListener("blur", (e) => {
     const v = leerMonto(e.target.value);
     if (v > 0) e.target.value = formatoEntrada(v);
   }));
@@ -912,6 +968,14 @@
       fecha: fecha.toISOString(),
       creado: id ? estado.movimientos.find((m) => m.id === id)?.creado : new Date().toISOString(),
     };
+    if ((tipo === "comprar" || tipo === "pagar") && medioPago === "tarjeta") mov.medio = "tarjeta";
+    if (NO_ES_GASTO.has(mov.categoria) && mov.medio !== "tarjeta") return error("“Deuda que ya tenía” sirve para anotar lo que ya debías en tu tarjeta. Elige “Con tarjeta de crédito”.");
+    if (tipo === "abonar") {
+      const int = $("#mov-intereses").value.trim() ? leerMonto($("#mov-intereses").value) : 0;
+      if (!(int >= 0)) return error("Revisa el valor de los intereses.");
+      if (int > monto) return error("Los intereses no pueden ser más que el pago total.");
+      if (int > 0) mov.intereses = int;
+    }
     if (tipo === "liquidar") {
       mov.origen = origenLiquidar;
       const rec = leerMonto($("#mov-recibido").value);
@@ -925,6 +989,9 @@
       if (ef[k] < 0 && s[k] + ef[k] < -0.005) {
         return error(`No tienes suficiente en ${NOMBRE_CUENTA[k].toLowerCase()}: tienes ${dinero(Math.max(s[k], 0))}. Si recibiste dinero que no has registrado, regístralo primero.`);
       }
+    }
+    if (tipo === "abonar" && s.deuda + ef.deuda < -0.005) {
+      return error(`En la app solo debes ${dinero(Math.max(s.deuda, 0))} en tarjeta. Si ya debías antes de empezar a usarla, anótalo primero: Pagar → “Con tarjeta de crédito” → categoría “Deuda que ya tenía”. Si el pago incluye intereses, escríbelos abajo.`);
     }
 
     if (id) {
@@ -1239,10 +1306,10 @@
       return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
     const num = (n) => (n == null ? "" : String(n).replace(".", ","));
-    const filas = [["Fecha", "Hora", "Tipo", "Categoría", "Nota", "Valor", "Recibido", "Origen", "Efecto en total"]];
+    const filas = [["Fecha", "Hora", "Tipo", "Categoría", "Nota", "Valor", "Recibido", "Origen", "Medio de pago", "Intereses", "Efecto en total"]];
     for (const m of ordenados()) {
       const f = new Date(m.fecha);
-      filas.push([claveDia(f), hora(f), TIPOS[m.tipo].nombre, m.categoria, m.nota, num(m.monto), num(m.recibido), m.origen ? NOMBRE_CUENTA[m.origen] : "", num(redondear(cambioTotal(m)))]);
+      filas.push([claveDia(f), hora(f), TIPOS[m.tipo].nombre, m.categoria, m.nota, num(m.monto), num(m.recibido), m.origen ? NOMBRE_CUENTA[m.origen] : "", conTarjeta(m) ? "Tarjeta de crédito" : "", num(m.intereses), num(redondear(cambioTotal(m)))]);
     }
     descargar(`movimientos-${fechaArchivo()}.csv`, "\ufeff" + filas.map((f) => f.map(celda).join(";")).join("\r\n"), "text/csv;charset=utf-8");
   });
@@ -1462,10 +1529,10 @@
       moneda: estado.moneda,
       nombre: estado.nombre || null,
       saldos: s,
-      mes_actual: { entradas: mes.entradas, salidas: mes.salidas, guardado: mes.guardado, invertido: mes.invertido, rendimientos: mes.rendimientos, gastos_por_categoria: mes.categorias },
+      mes_actual: { entradas: mes.entradas, salidas: mes.salidas, guardado: mes.guardado, invertido: mes.invertido, rendimientos: mes.rendimientos, comprado_con_tarjeta: mes.conTarjeta, abonado_a_tarjeta: mes.abonado, intereses_tarjeta: mes.intereses, gastos_por_categoria: mes.categorias },
       diagnostico_mes: diagnosticar(inicioMes(0)).map(hallazgoParaTexto),
       mes_anterior: { entradas: ant.entradas, salidas: ant.salidas, gastos_por_categoria: ant.categorias },
-      ultimos_movimientos: ordenados().slice(0, 20).map((m) => ({ fecha: m.fecha.slice(0, 10), tipo: m.tipo, categoria: m.categoria, monto: m.monto, ...(m.tipo === "liquidar" ? { origen: m.origen, recibido: m.recibido } : {}) })),
+      ultimos_movimientos: ordenados().slice(0, 20).map((m) => ({ fecha: m.fecha.slice(0, 10), tipo: m.tipo, categoria: m.categoria, monto: m.monto, ...(m.tipo === "liquidar" ? { origen: m.origen, recibido: m.recibido } : {}), ...(m.medio ? { medio: m.medio } : {}), ...(m.intereses ? { intereses: m.intereses } : {}) })),
     };
   }
 
@@ -1809,7 +1876,7 @@
     // Saldo
     if (/saldo|cuanto (tengo|dinero|plata|hay)|disponible|mi dinero|total|plata/.test(t)) {
       ultimoTema = "saldo";
-      return `Tienes **${dinero(s.total)}** en total:\n\n- Disponible para usar: ${dinero(s.disponible)}\n- Ahorrado: ${dinero(s.ahorro)}\n- Invertido: ${dinero(s.inversion)}` +
+      return `Tienes **${dinero(s.total)}** en total:\n\n- Disponible para usar: ${dinero(s.disponible)}\n- Ahorrado: ${dinero(s.ahorro)}\n- Invertido: ${dinero(s.inversion)}${s.deuda > 0.5 ? `\n- Debes en tarjeta: −${dinero(s.deuda)} (ya restado del total)` : ""}` +
         (mes.cantidad ? `\n\nEste mes tu dinero ${mes.balance >= 0 ? "subió" : "bajó"} ${dinero(Math.abs(mes.balance))}.` : "");
     }
 

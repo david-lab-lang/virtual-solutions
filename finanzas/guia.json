@@ -61,7 +61,7 @@
         "apartados",
         "secciones"
       ],
-      "respuesta": "Hay siete tipos, según lo que hagas con tu dinero:\n- **Recibir**: te llega dinero (salario, pago de un cliente, transferencia).\n- **Vender**: vendiste un producto, servicio o algo usado.\n- **Comprar**: gastos del día a día (mercado, transporte, restaurantes).\n- **Pagar**: cuentas fijas y deudas (arriendo, servicios, tarjeta, préstamos, proveedores).\n- **Guardar**: pasas dinero de Disponible a Ahorrado.\n- **Invertir**: pasas dinero de Disponible a Invertido.\n- **Liquidar**: sacas dinero del ahorro o de una inversión y vuelve a Disponible.\n\nGuardar, Invertir y Liquidar no cambian tu total: solo mueven el dinero entre bolsillos (salvo la ganancia al liquidar)."
+      "respuesta": "Hay ocho tipos, según lo que hagas con tu dinero:\n- **Recibir**: te llega dinero (salario, pago de un cliente, transferencia).\n- **Vender**: vendiste un producto, servicio o algo usado.\n- **Comprar**: gastos del día a día (mercado, transporte, restaurantes), con tu dinero o con tarjeta de crédito.\n- **Pagar**: cuentas fijas (arriendo, servicios, préstamos, proveedores).\n- **Pagar tarjeta**: abonas a lo que debes en tu tarjeta de crédito; baja tu deuda.\n- **Guardar**: pasas dinero de Disponible a Ahorrado.\n- **Invertir**: pasas dinero de Disponible a Invertido.\n- **Liquidar**: sacas dinero del ahorro o de una inversión y vuelve a Disponible.\n\nGuardar, Invertir y Liquidar no cambian tu total: solo mueven el dinero entre bolsillos (salvo la ganancia al liquidar)."
     },
     {
       "id": "negocio",
@@ -291,13 +291,18 @@
       "titulo": "Tarjeta de crédito y deudas",
       "claves": [
         "tarjeta de credito",
+        "tarjeta",
         "deuda",
         "deudas",
         "prestamo",
         "credito",
-        "cuota"
+        "cuota",
+        "pagar la tarjeta",
+        "compre con tarjeta",
+        "intereses de la tarjeta",
+        "deuda que ya tenia"
       ],
-      "respuesta": "Registra con **Pagar** cada cuota o abono a tu tarjeta o préstamo (categorías *Tarjeta de crédito* o *Préstamo*). Así ves cuánto se va en deudas cada mes en **Análisis**.\n\nSi compras con tarjeta, lo más claro es registrar el **pago de la tarjeta** cuando salga de tu dinero, no cada compra, para no contarlo dos veces.\n\nPara salir más rápido de varias deudas, usa la **bola de nieve**: paga el mínimo en todas y pon todo lo extra en una sola hasta acabarla; luego suma esa cuota a la siguiente. Cuando termines, sigue apartando esa misma cuota, pero con **Invertir**."
+      "respuesta": "La app lleva lo que debes en tu tarjeta en dos pasos, para que nada se cuente dos veces:\n\n1. **Cuando compras con la tarjeta**: registra **Comprar** (o **Pagar**) y en *¿Cómo pagaste?* elige **Con tarjeta de crédito**. Cuenta como gasto en su categoría, no toca tu disponible y se suma a lo que debes.\n2. **Cuando pagas la tarjeta**: usa **Pagar tarjeta**. Sale de tu disponible y baja tu deuda. No es un gasto nuevo, salvo los **intereses y la cuota de manejo**, que escribes aparte.\n\nSi ya debías algo antes de empezar a usar la app, anótalo una sola vez: **Pagar** → *Con tarjeta de crédito* → categoría **Deuda que ya tenía**. No cuenta como gasto del mes.\n\nLo que debes aparece en **Inicio**, restado de tu total. Los préstamos se registran con **Pagar** y la categoría *Préstamo*.\n\nPara salir más rápido de varias deudas, usa la **bola de nieve**: paga el mínimo en todas y pon todo lo extra en una sola hasta acabarla; luego suma esa cuota a la siguiente. Cuando termines, sigue apartando esa misma cuota, pero con **Invertir**."
     },
     {
       "id": "metas",
