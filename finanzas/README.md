@@ -57,7 +57,7 @@ Privacidad: si el usuario lo permite (Ajustes → "Compartir resumen con el asis
 ```
 finanzas/
 ├── index.html      Pantallas de la app
-├── app.css         Estilos (mismos colores y tipografías de la web)
+├── app.css         Estilos (paleta de confianza y tipografías de la web)
 ├── app.js          Lógica: saldos, cifrado, gráficos, asistente
 ├── config.js       Dirección del servidor de IA
 ├── guia.json       Guía de uso que conoce el asistente (edítala para enseñarle cosas nuevas)
