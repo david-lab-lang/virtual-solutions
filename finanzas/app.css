@@ -346,6 +346,23 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .aviso-error { background: #fbe9e7; color: #8a2318; }
 .aviso-bien { background: #e2f3ec; color: #0b5a3c; }
 
+/* Diagnóstico */
+.hallazgos { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.hallazgo { display: flex; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--tenue); border-left: 4px solid var(--texto-suave); }
+.hallazgo > svg { flex: none; width: 20px; height: 20px; margin-top: 2px; }
+.hallazgo p { margin: 0; font-size: .9rem; line-height: 1.45; color: var(--texto-suave); }
+.hallazgo p.hallazgo-titulo { color: var(--texto); font-weight: 650; font-size: .95rem; margin-bottom: 2px; }
+.hallazgo strong { color: var(--texto); }
+.hallazgo-mal { background: #fbe9e7; border-left-color: var(--mal); }
+.hallazgo-mal > svg { color: var(--mal); }
+.hallazgo-ojo { background: #fdf3dc; border-left-color: #b7791f; }
+.hallazgo-ojo > svg { color: #946200; }
+.hallazgo-info { border-left-color: var(--primario); }
+.hallazgo-info > svg { color: var(--primario); }
+.hallazgo-bien { background: #e2f3ec; border-left-color: var(--bien); }
+.hallazgo-bien > svg { color: var(--bien); }
+#tarjeta-revisar { margin-top: 20px; }
+
 .segmentado { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; background: var(--tenue); border-radius: 999px; }
 .segmentado button { border: 0; background: transparent; border-radius: 999px; min-height: 38px; font-size: .875rem; font-weight: 600; color: var(--texto-suave); }
 .segmentado button[aria-pressed="true"] { background: var(--blanco); color: var(--texto); box-shadow: 0 1px 3px rgba(15, 34, 64, .12); }

@@ -166,6 +166,36 @@
       "respuesta": "En **Análisis** eliges el periodo (mes, 3 meses, 6 meses o año) y ves:\n- Entradas, salidas y cuánto te quedó.\n- Un gráfico de entradas y salidas por mes (toca una barra para ver el detalle).\n- Las categorías donde más gastas.\n- Cuánto ahorraste, invertiste y ganaste en rendimientos.\n\nEn Inicio también tienes el gráfico de cómo se mueve tu dinero en los últimos 30 días."
     },
     {
+      "id": "diagnostico",
+      "titulo": "Diagnóstico: qué estoy haciendo mal",
+      "claves": [
+        "que estoy haciendo mal",
+        "diagnostico",
+        "en que estoy fallando",
+        "donde se me va la plata",
+        "donde se me va el dinero",
+        "en que se me va",
+        "lo que debes revisar",
+        "mis errores",
+        "como voy con mi dinero"
+      ],
+      "respuesta": "En **Análisis → Diagnóstico** la app revisa tus movimientos y te dice en palabras simples qué estás haciendo bien y qué no:\n\n- Si **gastaste más de lo que entró**.\n- Si **te pagaste primero**: cuánto apartaste para ti y si lo hiciste al recibir el dinero o al final, con lo que sobró.\n- Qué **categoría se lleva más** de tus gastos.\n- Tus **gastos hormiga**: muchas compras pequeñas que juntas pesan.\n- Qué parte de tus ingresos se va en **deudas**.\n- Qué categoría **subió** frente al mes pasado.\n- Cuánto de tus gastos ya cubre tu **ingreso pasivo**.\n\nEn **Inicio** verás los dos puntos más urgentes del mes en la tarjeta **Lo que debes revisar**. Mientras más completos sean tus registros (incluidos los gastos pequeños), más preciso es el diagnóstico."
+    },
+    {
+      "id": "ingreso-pasivo",
+      "titulo": "Registrar ingreso pasivo",
+      "claves": [
+        "ingreso pasivo",
+        "arriendo cobrado",
+        "intereses",
+        "dividendos",
+        "renta",
+        "me pagan arriendo",
+        "rendimientos"
+      ],
+      "respuesta": "El ingreso pasivo es el que te llega sin trabajar por él cada día. Para que la app lo reconozca:\n\n1. Toca **Nuevo movimiento** → **Recibir**.\n2. Elige la categoría **Arriendo cobrado** o **Intereses o dividendos**.\n\nLas ganancias de una inversión que vendes se registran con **Liquidar** y también cuentan. En **Análisis → Diagnóstico** verás qué porcentaje de tus gastos cubre ese ingreso: la meta de largo plazo es llegar al 100%."
+    },
+    {
       "id": "pin",
       "titulo": "PIN y seguridad",
       "claves": [
@@ -267,7 +297,7 @@
         "credito",
         "cuota"
       ],
-      "respuesta": "Registra con **Pagar** cada cuota o abono a tu tarjeta o préstamo (categorías *Tarjeta de crédito* o *Préstamo*). Así ves cuánto se va en deudas cada mes en **Análisis**.\n\nSi compras con tarjeta, lo más claro es registrar el **pago de la tarjeta** cuando salga de tu dinero, no cada compra, para no contarlo dos veces."
+      "respuesta": "Registra con **Pagar** cada cuota o abono a tu tarjeta o préstamo (categorías *Tarjeta de crédito* o *Préstamo*). Así ves cuánto se va en deudas cada mes en **Análisis**.\n\nSi compras con tarjeta, lo más claro es registrar el **pago de la tarjeta** cuando salga de tu dinero, no cada compra, para no contarlo dos veces.\n\nPara salir más rápido de varias deudas, usa la **bola de nieve**: paga el mínimo en todas y pon todo lo extra en una sola hasta acabarla; luego suma esa cuota a la siguiente. Cuando termines, sigue apartando esa misma cuota, pero con **Invertir**."
     },
     {
       "id": "metas",

@@ -18,7 +18,7 @@
       nombre: "Recibir", sustantivo: "ingreso", corto: "Salario, pagos", grupo: "entrada",
       explica: "Dinero que llega a ti: salario, pagos de clientes, regalos. Aumenta tu dinero disponible.",
       monto: "¿Cuánto recibiste?",
-      categorias: ["Salario", "Pago de cliente", "Ingreso del negocio", "Transferencia", "Regalo", "Reembolso", "Saldo inicial", "Otro"],
+      categorias: ["Salario", "Pago de cliente", "Ingreso del negocio", "Arriendo cobrado", "Intereses o dividendos", "Transferencia", "Regalo", "Reembolso", "Saldo inicial", "Otro"],
     },
     vender: {
       nombre: "Vender", sustantivo: "venta", corto: "Productos o bienes", grupo: "entrada",
@@ -204,14 +204,22 @@
     return s;
   }
 
+  const NO_ES_INGRESO = new Set(["Saldo inicial"]);
+  const INGRESO_PASIVO = new Set(["Arriendo cobrado", "Intereses o dividendos"]);
+  const CATEGORIAS_DEUDA = new Set(["Tarjeta de crédito", "Préstamo"]);
+
   function resumenRango(desde, hasta = new Date(8.64e15)) {
-    const r = { entradas: 0, salidas: 0, guardado: 0, invertido: 0, liquidado: 0, rendimientos: 0, categorias: {}, cantidad: 0 };
+    const r = { entradas: 0, salidas: 0, guardado: 0, invertido: 0, liquidado: 0, rendimientos: 0, pasivo: 0, inicial: 0, categorias: {}, cantidad: 0 };
     for (const m of estado.movimientos) {
       const f = new Date(m.fecha);
       if (f < desde || f > hasta) continue;
       r.cantidad++;
       const g = TIPOS[m.tipo].grupo;
-      if (g === "entrada") r.entradas += m.monto;
+      if (g === "entrada") {
+        // El saldo inicial es dinero que ya tenías: no es un ingreso del mes
+        if (NO_ES_INGRESO.has(m.categoria)) r.inicial += m.monto;
+        else { r.entradas += m.monto; if (INGRESO_PASIVO.has(m.categoria)) r.pasivo += m.monto; }
+      }
       else if (g === "salida") { r.salidas += m.monto; r.categorias[m.categoria] = (r.categorias[m.categoria] || 0) + m.monto; }
       else if (m.tipo === "guardar") r.guardado += m.monto;
       else if (m.tipo === "invertir") r.invertido += m.monto;
@@ -220,6 +228,113 @@
     r.balance = r.entradas - r.salidas + r.rendimientos;
     return r;
   }
+  /* ---------------- Diagnóstico: qué estás haciendo mal y a dónde se va el dinero ---------------- */
+  // Devuelve hallazgos { nivel: "mal" | "ojo" | "info" | "bien", titulo, texto } ordenados por gravedad.
+  // Las ideas (págate primero, controla tu flujo de efectivo, deuda que pagas con tu trabajo,
+  // ingreso pasivo) vienen de la educación financiera clásica; los textos son propios.
+  function diagnosticar(desde, meses = 1) {
+    const r = resumenRango(desde);
+    const movs = estado.movimientos.filter((m) => new Date(m.fecha) >= desde);
+    if (!movs.some((m) => !NO_ES_INGRESO.has(m.categoria))) return [];
+    const h = [];
+    const pct = (a, b) => (b > 0 ? Math.round((a / b) * 100) : 0);
+    const d = (n) => `{{${dinero(n)}}}`; // monto: se oculta con el ojo
+    const periodo = meses === 1 ? "este mes" : `en estos ${meses} meses`;
+
+    // 1. Flujo de efectivo
+    if (r.entradas === 0 && r.salidas > 0) {
+      h.push({ nivel: "ojo", titulo: "No hay ingresos registrados", texto: `Salieron ${d(r.salidas)} ${periodo}, pero no registraste ninguna entrada. Sin tus ingresos no podemos decirte si estás gastando de más.` });
+    } else if (r.salidas > r.entradas) {
+      h.push({ nivel: "mal", titulo: "Gastaste más de lo que entró", texto: `Entraron ${d(r.entradas)} y salieron ${d(r.salidas)}: te faltaron ${d(r.salidas - r.entradas)}, que salieron de lo que ya tenías. Ganar más no lo arregla si los gastos crecen al mismo ritmo; primero ajusta las categorías más grandes.` });
+    }
+
+    // 2. Págate primero
+    if (r.entradas > 0) {
+      const apartado = r.guardado + r.invertido;
+      const p = pct(apartado, r.entradas);
+      if (apartado === 0) {
+        h.push({ nivel: "mal", titulo: "No te pagaste primero", texto: `Entraron ${d(r.entradas)} y no apartaste nada para ti. Todo se fue a pagarles a otros. Apenas recibas un ingreso, usa **Guardar** para apartar un porcentaje fijo, aunque sea el 10% (${d(redondear(r.entradas * 0.1))}).` });
+      } else {
+        // ¿Apartó al recibir o al final, con lo que sobró?
+        const ingresos = movs.filter((m) => TIPOS[m.tipo].grupo === "entrada" && !NO_ES_INGRESO.has(m.categoria));
+        const mayor = Math.max(...ingresos.map((m) => m.monto));
+        const grandes = ingresos.filter((m) => m.monto >= mayor * 0.25);
+        const aTiempo = grandes.filter((ing) => movs.some((m) => (m.tipo === "guardar" || m.tipo === "invertir") &&
+          new Date(m.fecha) - new Date(ing.fecha) >= 0 && new Date(m.fecha) - new Date(ing.fecha) <= 3 * 864e5)).length;
+        const alFinal = grandes.length > 0 && aTiempo < grandes.length / 2;
+        const cuando = alFinal ? " Eso sí: casi siempre apartaste días después de recibir, con lo que sobró. Hazlo el mismo día del pago para que no dependa de la suerte." : "";
+        if (p < 10) h.push({ nivel: "ojo", titulo: `Apartaste solo el ${p}% de lo que entró`, texto: `Guardaste o invertiste ${d(apartado)} de ${d(r.entradas)}. La meta mínima es el 10% y lo ideal el 20%.${cuando}` });
+        else if (alFinal) h.push({ nivel: "ojo", titulo: `Apartaste el ${p}%, pero al final`, texto: `Guardaste o invertiste ${d(apartado)} de ${d(r.entradas)}.${cuando}` });
+        else h.push({ nivel: "bien", titulo: `Te pagaste primero: ${p}% de tus ingresos`, texto: `Apartaste ${d(apartado)} de ${d(r.entradas)}${p >= 20 ? ". Estás por encima del 20% recomendado." : ". Sigue subiéndolo poco a poco hasta el 20%."}` });
+      }
+    }
+
+    // 3. La categoría que más se lleva
+    const cats = Object.entries(r.categorias).sort((a, b) => b[1] - a[1]);
+    if (cats.length && r.salidas > 0) {
+      const [nom, val] = cats[0];
+      const p = pct(val, r.salidas);
+      if (p >= 25) h.push({ nivel: p >= 40 && !["Arriendo", "Mercado", "Proveedores", "Mercancía para vender"].includes(nom) ? "ojo" : "info",
+        titulo: `${nom} se lleva el ${p}% de tus gastos`, texto: `Fueron ${d(val)} de ${d(r.salidas)} ${periodo}. Es el primer lugar donde mirar si necesitas recortar${r.entradas > 0 ? `: equivale al ${pct(val, r.entradas)}% de lo que entró` : ""}.` });
+    }
+
+    // 4. Gastos hormiga: muchas compras pequeñas que juntas pesan
+    const compras = movs.filter((m) => m.tipo === "comprar");
+    if (compras.length >= 6) {
+      const ordenM = compras.map((m) => m.monto).sort((a, b) => a - b);
+      const mediana = ordenM[Math.floor(ordenM.length / 2)];
+      const umbral = r.entradas > 0 ? Math.max((r.entradas / meses) * 0.015, mediana * 0.5) : mediana;
+      const pequenas = compras.filter((m) => m.monto <= umbral);
+      const suma = pequenas.reduce((a, m) => a + m.monto, 0);
+      if (pequenas.length >= 6 && suma >= r.salidas * 0.05) {
+        const porCat = {};
+        pequenas.forEach((m) => (porCat[m.categoria] = (porCat[m.categoria] || 0) + 1));
+        // Días realmente cubiertos por los registros (el mes en curso aún no termina)
+        const primero = Math.min(...estado.movimientos.map((m) => +new Date(m.fecha)));
+        const dias = Math.max(7, (Date.now() - Math.max(+desde, primero)) / 864e5);
+        const topCat = Object.entries(porCat).sort((a, b) => b[1] - a[1])[0][0];
+        h.push({ nivel: "ojo", titulo: `Gastos hormiga: ${pequenas.length} compras pequeñas`, texto: `Ninguna parece grave sola, pero juntas sumaron ${d(suma)} (${pct(suma, r.salidas)}% de tus gastos), sobre todo en **${topCat}**. A ese ritmo serían unos ${d(Math.round((suma / dias) * 365 / 1000) * 1000)} al año.` });
+      }
+    }
+
+    // 5. Deudas: dinero que trabajas para el banco
+    const deuda = movs.filter((m) => m.tipo === "pagar" && CATEGORIAS_DEUDA.has(m.categoria)).reduce((a, m) => a + m.monto, 0);
+    if (deuda > 0 && r.entradas > 0) {
+      const p = pct(deuda, r.entradas);
+      h.push({ nivel: p >= 30 ? "mal" : p >= 15 ? "ojo" : "info", titulo: `El ${p}% de tus ingresos se fue en deudas`, texto: `Pagaste ${d(deuda)} en tarjetas y préstamos. Ese dinero es ganancia para quien te prestó. ${p >= 15 ? "Paga el mínimo en todas y pon todo lo extra en una sola deuda hasta acabarla; luego suma esa cuota a la siguiente." : "Mantente así y evita sumar deudas nuevas para consumo."}` });
+    }
+
+    // 6. Comparación con el mes anterior
+    const act = resumenRango(inicioMes(0)), ant = resumenRango(inicioMes(1), new Date(inicioMes(0) - 1));
+    let peor = null;
+    for (const [c, v] of Object.entries(act.categorias)) {
+      const antes = ant.categorias[c] || 0;
+      if (antes > 0 && v - antes > (peor ? peor.dif : 0) && v >= antes * 1.25) peor = { c, dif: v - antes, p: pct(v - antes, antes) };
+    }
+    if (peor && peor.dif >= act.salidas * 0.05) h.push({ nivel: "ojo", titulo: `${peor.c} subió ${peor.p}% frente al mes pasado`, texto: `Este mes llevas ${d(peor.dif)} más que en todo el mes anterior en esta categoría. ¿Fue algo puntual o se está volviendo costumbre?` });
+
+    // 7. Ingreso pasivo: dinero que trabaja por ti
+    if (r.entradas > 0 && r.salidas > 0) {
+      const pasivo = r.pasivo + Math.max(0, r.rendimientos);
+      const p = pct(pasivo, r.salidas);
+      h.push(pasivo > 0
+        ? { nivel: p >= 100 ? "bien" : "info", titulo: `Tu dinero cubre ${p < 1 ? "menos del 1%" : `el ${p}%`} de tus gastos`, texto: `Recibiste ${d(pasivo)} sin trabajar por ellos (arriendos, intereses, ganancias de inversiones). La libertad financiera llega cuando este número pasa del 100%.` }
+        : { nivel: "info", titulo: "Todo tu ingreso depende de tu trabajo", texto: `Ningún ingreso ${periodo} vino de tu dinero trabajando por ti. Cuando tengas tu fondo de emergencia, empieza a construir activos que te paguen (un CDT, un arriendo, un negocio) y regístralos como **Intereses o dividendos** o **Arriendo cobrado**.` });
+    }
+
+    const orden = { mal: 0, ojo: 1, info: 2, bien: 3 };
+    return h.sort((a, b) => orden[a.nivel] - orden[b.nivel]);
+  }
+
+  const ICONO_NIVEL = { mal: "alerta", ojo: "alerta", info: "info", bien: "check" };
+  const NOMBRE_NIVEL = { mal: "Problema", ojo: "Atención", info: "Dato", bien: "Bien" };
+  const negritas = (t) => escapar(t).replace(/\{\{(.+?)\}\}/g, '<strong class="dinero">$1</strong>').replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  const hallazgoParaTexto = (x) => `${x.titulo}: ${x.texto.replace(/\{\{|\}\}/g, "**")}`;
+  function htmlHallazgo(x) {
+    return `<li class="hallazgo hallazgo-${x.nivel}"><svg class="i" aria-hidden="true"><use href="#i-${ICONO_NIVEL[x.nivel]}"/></svg>
+      <div><p class="hallazgo-titulo"><span class="sr-only">${NOMBRE_NIVEL[x.nivel]}: </span>${escapar(x.titulo)}</p><p>${negritas(x.texto)}</p></div></li>`;
+  }
+
   const inicioMes = (atras = 0) => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() - atras, 1); };
 
   const ordenados = () => [...estado.movimientos].sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
@@ -445,6 +560,8 @@
         agregar("comprar", 160000 + azar() * 140000, "Mercado", "Mercado de la semana", dia(m, 2 + s * 7, 17));
         agregar("comprar", 40000 + azar() * 50000, "Transporte", "Gasolina y taxis", dia(m, 4 + s * 7, 8));
         if (azar() > 0.4) agregar("comprar", 35000 + azar() * 90000, "Restaurantes", "Almuerzo fuera", dia(m, 5 + s * 7, 13));
+        // Gastos hormiga: café, antojos y domicilios
+        for (let k = 0; k < 3; k++) agregar("comprar", 8000 + azar() * 22000, "Restaurantes", ["Café", "Antojo", "Domicilio"][k], dia(m, 1 + s * 7 + k * 2, 16));
       }
       if (azar() > 0.5) agregar("comprar", 60000 + azar() * 200000, "Entretenimiento", "Cine y salida", dia(m, 20, 20));
       if (azar() > 0.6) agregar("comprar", 90000 + azar() * 250000, "Ropa", "", dia(m, 22, 16));
@@ -533,6 +650,10 @@
       ["Salidas", mes.salidas, "baja"],
       ["Apartado", mes.guardado + mes.invertido, ""],
     ]);
+
+    const revisar = diagnosticar(inicioMes(0)).filter((x) => x.nivel === "mal" || x.nivel === "ojo").slice(0, 2);
+    $("#tarjeta-revisar").hidden = !revisar.length;
+    $("#lista-revisar").innerHTML = revisar.map(htmlHallazgo).join("");
 
     const recientes = ordenados().slice(0, 5);
     $("#lista-recientes").innerHTML = recientes.length
@@ -990,20 +1111,18 @@
   function renderAnalisis() {
     if (!estado) return;
     const r = resumenRango(inicioMes(periodoMeses - 1));
-    const tasa = r.entradas > 0 ? Math.round(((r.entradas - r.salidas) / r.entradas) * 100) : null;
     $("#indicadores-analisis").innerHTML = indicadores([
       ["Entradas", r.entradas, "sube"],
       ["Salidas", r.salidas, "baja"],
       ["Te quedó", `${r.balance < 0 ? "−" : ""}${dinero(Math.abs(r.balance))}`, r.balance < 0 ? "neg" : ""],
     ]);
+    const hallazgos = diagnosticar(inicioMes(periodoMeses - 1), periodoMeses);
+    $("#lista-diagnostico").innerHTML = hallazgos.length
+      ? hallazgos.map(htmlHallazgo).join("")
+      : `<li class="vacio">Registra tus ingresos y gastos de este periodo y aquí verás qué estás haciendo bien y qué deberías corregir.</li>`;
     graficoFlujo($("#grafico-flujo"), Math.max(6, periodoMeses));
     graficoCategorias($("#grafico-categorias"), r);
     const s = saldos();
-    let consejo;
-    if (tasa === null) consejo = "Registra tus ingresos para ver qué porcentaje logras guardar.";
-    else if (tasa >= 20) consejo = `Te quedó el ${tasa}% de lo que entró. ¡Vas muy bien! Lo recomendado es al menos 20%.`;
-    else if (tasa >= 0) consejo = `Te quedó el ${tasa}% de lo que entró. Intenta llegar al 20% revisando tu categoría de mayor gasto.`;
-    else consejo = `Gastaste más de lo que entró (${-tasa}% más). Revisa tus gastos más grandes para equilibrar.`;
     $("#resumen-crecimiento").innerHTML = `
       <dl class="detalle">
         <div><dt>Ahorrado hoy</dt><dd class="dinero">${escapar(dinero(s.ahorro))}</dd></div>
@@ -1011,8 +1130,7 @@
         <div><dt>Apartaste en el periodo</dt><dd class="dinero">${escapar(dinero(r.guardado + r.invertido))}</dd></div>
         <div><dt>Liquidaste en el periodo</dt><dd class="dinero">${escapar(dinero(r.liquidado))}</dd></div>
         <div><dt>Rendimientos ganados</dt><dd class="dinero ${r.rendimientos > 0 ? "positivo" : r.rendimientos < 0 ? "negativo" : ""}">${escapar(dinero(r.rendimientos))}</dd></div>
-      </dl>
-      <p class="aviso ${tasa !== null && tasa < 0 ? "aviso-error" : tasa >= 20 ? "aviso-bien" : ""}" style="margin-top:16px"><svg class="i"><use href="#i-${tasa !== null && tasa < 0 ? "alerta" : "info"}"/></svg><span>${escapar(consejo)}</span></p>`;
+      </dl>`;
   }
 
   /* ---------------- Ajustes ---------------- */
@@ -1231,7 +1349,7 @@
 
   /* ---------------- Asistente ---------------- */
   const SUGERENCIAS = [
-    "¿Cómo funciona la app?", "Dame un consejo para ahorrar", "¿Cuánto es el 20% de 15 millones?",
+    "¿Qué estoy haciendo mal con mi dinero?", "¿Cómo funciona la app?", "Dame un consejo para ahorrar", "¿Cuánto es el 20% de 15 millones?",
     "Si invierto 5 millones al 11% anual, ¿cuánto tendré en 2 años?", "Quiero ahorrar 6 millones en 12 meses",
     "¿En qué gasto más?", "¿Puedo gastar 200 mil?", "¿Cómo llevo las cuentas de mi negocio?",
   ];
@@ -1345,6 +1463,7 @@
       nombre: estado.nombre || null,
       saldos: s,
       mes_actual: { entradas: mes.entradas, salidas: mes.salidas, guardado: mes.guardado, invertido: mes.invertido, rendimientos: mes.rendimientos, gastos_por_categoria: mes.categorias },
+      diagnostico_mes: diagnosticar(inicioMes(0)).map(hallazgoParaTexto),
       mes_anterior: { entradas: ant.entradas, salidas: ant.salidas, gastos_por_categoria: ant.categorias },
       ultimos_movimientos: ordenados().slice(0, 20).map((m) => ({ fecha: m.fecha.slice(0, 10), tipo: m.tipo, categoria: m.categoria, monto: m.monto, ...(m.tipo === "liquidar" ? { origen: m.origen, recibido: m.recibido } : {}) })),
     };
@@ -1488,6 +1607,14 @@
     "**Separa el dinero del negocio.** Si tienes un negocio, no mezcles: págate un \"sueldo\" fijo y deja el resto para el negocio.",
     "**Cuidado con las cuotas.** Una compra a muchas cuotas con tarjeta puede costarte bastante más que su precio. Si puedes, págala de contado o a una sola cuota.",
     "**Automatiza.** Si tu banco lo permite, programa una transferencia automática a tu cuenta de ahorro el día de pago.",
+    "**Ganar más no arregla un mal manejo.** Si cada aumento se va en gastos nuevos, seguirás igual de apretado. Primero controla lo que sale; después busca ganar más.",
+    "**¿Te paga o le pagas?** Antes de comprar algo grande pregúntate si te pondrá dinero en el bolsillo (un activo) o te lo sacará cada mes (un pasivo). Un carro a cuotas casi siempre es lo segundo.",
+    "**Bola de nieve con tus deudas.** Paga el mínimo en todas y pon todo lo extra en una sola. Cuando la termines, suma esa cuota a la siguiente: cada deuda saldada acelera la próxima.",
+    "**Quédate con una o dos tarjetas.** Y paga completo lo que uses cada mes. Así la tarjeta trabaja para ti y no tú para el banco.",
+    "**Cuando acabes una deuda, sigue pagando… a ti.** Esa cuota que ya no debes, mándala cada mes a **Invertir**. Tu bolsillo ya estaba acostumbrado a no tenerla.",
+    "**Metas a 12 meses y a 5 años.** Escribe cuánta deuda quieres bajar en un año y cuánto ingreso pasivo quieres tener en cinco. Lo que no se mide no mejora.",
+    "**Invierte con la cabeza, no con los ojos.** Antes de invertir pregunta cuánto te deja cada mes, qué pasa si sale mal y cuánto tiempo aguantas sin ese dinero. Si te presionan con \"es ahora o nunca\", desconfía.",
+    "**Busca un ingreso extra pequeño y constante.** Aunque sean $300.000 al mes, destinarlos solo a pagar deuda o a invertir cambia tu situación mucho más rápido que esperar un aumento.",
   ];
 
   // Convierte números escritos a la colombiana dentro de una expresión: "2.500.000 x 3" → "2500000*3"
@@ -1611,6 +1738,18 @@
         (s.ahorro + s.inversion >= falta ? `\n\nPodrías liquidar parte de tu ahorro o inversión, pero te recomiendo hacerlo solo si es algo necesario.` : `\n\nTe sugiero guardar un poco cada mes hasta completarlo. Pregúntame "quiero ahorrar ${fN(falta, 0)} en 6 meses" y te armo el plan.`);
     }
 
+    // Diagnóstico: qué estoy haciendo mal y en qué se me va el dinero
+    if (!/\b(app|aplicacion)\b|como (veo|uso|funciona)/.test(t) && /(estoy|hago|haciendo|voy) (haciendo )?mal|diagnostic|en que (se me va|se va|fallo|estoy fallando)|donde se (me )?va|mis errores|que (debo|deberia|puedo) (mejorar|corregir|cambiar)|como voy|como estoy/.test(t)) {
+      ultimoTema = "diagnostico";
+      const lista = diagnosticar(inicioMes(0));
+      if (!lista.length) return "Todavía no tengo suficientes movimientos de este mes para hacerte un diagnóstico. Registra tus ingresos y tus gastos (aunque sean pequeños) y vuelve a preguntarme.";
+      const malos = lista.filter((x) => x.nivel === "mal" || x.nivel === "ojo");
+      const buenos = lista.filter((x) => x.nivel === "bien");
+      let txt = malos.length ? `Revisé tus movimientos de este mes. Esto es lo que **deberías corregir**:\n\n${malos.map((x, i) => `${i + 1}. ${hallazgoParaTexto(x)}`).join("\n")}` : "Revisé tus movimientos de este mes y **no veo problemas importantes**.";
+      if (buenos.length) txt += `\n\nY esto lo estás haciendo bien:\n\n${buenos.map((x) => `- ${hallazgoParaTexto(x)}`).join("\n")}`;
+      return txt + "\n\nEl detalle completo está en **Análisis → Diagnóstico**.";
+    }
+
     // Preguntas sobre cómo usar la app → guía
     const guia = buscarGuia(t);
     const esDeUso = /\b(app|aplicacion)\b|como (puedo|hago|uso|se |funciona|registro|agrego|anoto|empiezo|llevo|separo|protejo|cambio|veo)|para que sirve|donde (veo|esta|encuentro)|se puede|olvid|que pasa si/.test(t);
@@ -1623,6 +1762,9 @@
       if (/interes compuesto/.test(t)) return "El **interés compuesto** es ganar intereses sobre los intereses.\n\nEjemplo: inviertes $1.000.000 al 10% anual.\n1. Año 1: 1.000.000 × 1,10 = $1.100.000\n2. Año 2: 1.100.000 × 1,10 = $1.210.000 (ganaste 110.000, no solo 100.000)\n\nMientras más tiempo, más se nota. Pregúntame \"si invierto 5 millones al 11% por 3 años\" y te muestro la cuenta.";
       if (/inflacion/.test(t)) return "La **inflación** es cuánto suben los precios en general. Si la inflación es 5%, lo que hoy cuesta $100.000 costará unos $105.000 en un año.\n\nPor eso el dinero guardado sin rendimiento pierde valor con el tiempo, y conviene que tus ahorros de largo plazo estén en algo que rinda al menos la inflación.";
       if (/cdt/.test(t)) return "Un **CDT** (Certificado de Depósito a Término) es una inversión en la que le prestas dinero al banco por un plazo fijo y al final te devuelve el dinero con intereses. Es de bajo riesgo, pero no puedes sacarlo antes del plazo.";
+      if (/activo|pasivo/.test(t) && !/ingreso pasivo/.test(t)) return "Una forma sencilla de verlo:\n\n- Un **activo** es algo que **pone dinero en tu bolsillo**: un CDT que paga intereses, un local que arriendas, un negocio que da ganancia.\n- Un **pasivo** es algo que **saca dinero de tu bolsillo** cada mes: la cuota del carro, la tarjeta de crédito, un préstamo.\n\nMucha gente llama \"activo\" a cosas que en realidad le cuestan plata cada mes. La pregunta clave es: **¿esto me paga a mí o yo le pago a él?** Y recuerda: cada deuda tuya es un activo para quien te prestó.";
+      if (/ingreso pasivo/.test(t)) return "El **ingreso pasivo** es dinero que recibes sin tener que trabajar por él cada día: intereses de un CDT, arriendos, dividendos o las ganancias de un negocio que funciona sin ti.\n\nLa meta de largo plazo es que tu ingreso pasivo **cubra todos tus gastos**; en ese momento trabajar se vuelve una opción y no una obligación.\n\nEn la app regístralo con **Recibir** y la categoría **Intereses o dividendos** o **Arriendo cobrado**. En **Análisis → Diagnóstico** verás qué porcentaje de tus gastos ya cubre.";
+      if (/flujo de (efectivo|caja)/.test(t)) return "El **flujo de efectivo** es el camino que recorre tu dinero: **cuánto entra, cuánto sale y cuánto te queda**.\n\nEs más importante que cuánto ganas: si los gastos crecen cada vez que crece el ingreso, ganar más no resuelve nada. Por eso controlarlo es el primer paso.\n\nEn la app lo ves en **Análisis → Entradas y salidas por mes**.";
       if (/fondo de emergencia/.test(t)) return "Un **fondo de emergencia** es dinero guardado para imprevistos: una enfermedad, quedarte sin trabajo o un daño en casa. Lo ideal es que cubra de 3 a 6 meses de tus gastos.";
       for (const tipo of ORDEN_TIPOS) {
         if (t.includes(tipo) || t.includes(normalizar(TIPOS[tipo].nombre).slice(0, 5))) {

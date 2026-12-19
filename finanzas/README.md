@@ -17,6 +17,16 @@ App sencilla para administrar el dinero personal (o el de un negocio) en tiempo 
   | Liquidar | Ahorrado o Invertido → Disponible (la ganancia suma al total) |
 - **Movimientos**: historial agrupado por día, filtros por tipo y mes, búsqueda, edición y borrado con opción de deshacer.
 - **Análisis**: entradas y salidas por mes, en qué categorías se va el dinero, cuánto se ahorra e invierte.
+- **Diagnóstico**: revisa los movimientos y dice en palabras simples qué se está haciendo mal y qué bien:
+  - gastar más de lo que entra;
+  - no "pagarse primero", o apartar solo al final del mes;
+  - la categoría que más pesa;
+  - gastos hormiga, con su proyección al año;
+  - el porcentaje del ingreso que se va en deudas;
+  - las categorías que subieron frente al mes pasado;
+  - qué parte de los gastos cubre ya el ingreso pasivo.
+
+  Los dos puntos más urgentes aparecen en Inicio. Los principios vienen de la educación financiera clásica (por ejemplo, *El cuadrante del flujo de dinero*), con textos propios.
 - **Asistente con IA** (Claude) que responde con base en los datos del usuario y conoce cómo funciona la app (guía en `guia.json`). Si no hay servidor de IA, funciona un asistente básico sin conexión que usa la misma guía.
 - **Seguridad y control**:
   - Los datos se guardan solo en el dispositivo (no hay base de datos en un servidor).

@@ -157,6 +157,14 @@
               <h2 class="antetitulo" id="titulo-mes" style="margin-bottom:12px">Este mes</h2>
               <dl class="indicadores" id="indicadores-mes"></dl>
             </section>
+
+            <article class="tarjeta" id="tarjeta-revisar" aria-labelledby="titulo-revisar" hidden>
+              <div class="tarjeta-titulo">
+                <h2 id="titulo-revisar">Lo que debes revisar</h2>
+                <button type="button" class="enlace" data-ir="analisis">Ver diagnóstico</button>
+              </div>
+              <ul class="hallazgos" id="lista-revisar"></ul>
+            </article>
           </div>
 
           <div class="columna">
@@ -218,6 +226,10 @@
         </div>
         <dl class="indicadores" id="indicadores-analisis"></dl>
         <div class="grid-analisis">
+          <article class="tarjeta ancho-total" aria-labelledby="titulo-diagnostico">
+            <div class="tarjeta-titulo"><h2 id="titulo-diagnostico">Diagnóstico: qué estás haciendo bien y qué no</h2></div>
+            <ul class="hallazgos" id="lista-diagnostico"></ul>
+          </article>
           <article class="tarjeta ancho-total" aria-labelledby="titulo-flujo">
             <div class="tarjeta-titulo"><h2 id="titulo-flujo">Entradas y salidas por mes</h2></div>
             <div class="grafico" id="grafico-flujo"></div>
