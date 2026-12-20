@@ -9,6 +9,10 @@
   <meta name="theme-color" content="#f4f7fb">
   <meta name="robots" content="noindex">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f2240'/%3E%3Cpath d='M10 20.5l4-4.5 3 3 5-6.5' fill='none' stroke='%23faf9f5' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="iconos/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Cuentas Claras">
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -96,6 +100,7 @@
         </div>
         <button class="boton boton-bloque" type="submit">Empezar</button>
         <button class="boton boton-borde boton-bloque" type="button" id="boton-demo">Probar con datos de ejemplo</button>
+        <p class="suave legal-bienvenida">Al continuar aceptas los <a href="terminos.html" target="_blank" rel="noopener">términos y condiciones</a> y la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>. Para mayores de 18 años.</p>
       </form>
     </div>
   </section>
@@ -129,6 +134,13 @@
           <div>
             <p class="antetitulo" id="fecha-hoy"></p>
             <h1 id="titulo-inicio">Hola</h1>
+          </div>
+        </div>
+
+        <div class="aviso aviso-copia" id="aviso-copia" role="status" hidden>
+          <svg class="i"><use href="#i-alerta"/></svg>
+          <div><strong>Haz una copia de seguridad.</strong> <span id="aviso-copia-texto">Tus datos solo están en este dispositivo: si se pierde o se borra la app, la copia es la única forma de recuperarlos.</span>
+            <div class="aviso-copia-botones"><button type="button" class="boton" id="copia-ahora">Descargar copia</button><button type="button" class="boton-texto" id="copia-luego">Recordar en una semana</button></div>
           </div>
         </div>
 
@@ -359,7 +371,7 @@
 
           <article class="tarjeta ancho-total" aria-labelledby="titulo-datos">
             <div class="tarjeta-titulo"><h2 id="titulo-datos">Tus datos</h2></div>
-            <p class="suave" style="margin-bottom:16px">Descarga una copia de seguridad o llévate tus movimientos a una hoja de cálculo. Tus movimientos se guardan solo en este dispositivo. Únicamente salen si tú los descargas o, cuando usas el asistente con IA, el resumen que decidas compartirle. <a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a>.</p>
+            <p class="suave" style="margin-bottom:16px">Descarga una copia de seguridad o llévate tus movimientos a una hoja de cálculo. Tus movimientos se guardan solo en este dispositivo. Únicamente salen si tú los descargas o, cuando usas el asistente con IA, el resumen que decidas compartirle. <a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a href="terminos.html" target="_blank" rel="noopener">Términos y condiciones</a>.</p>
             <div class="dos-columnas">
               <button class="boton boton-borde" type="button" id="boton-exportar"><svg class="i"><use href="#i-descargar"/></svg>Copia de seguridad</button>
               <button class="boton boton-borde" type="button" id="boton-csv"><svg class="i"><use href="#i-descargar"/></svg>Excel (CSV)</button>

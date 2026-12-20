@@ -577,6 +577,7 @@
   });
   $("#boton-demo").addEventListener("click", () => {
     estado = estadoNuevo();
+    estado.ajustes.demo = true; // datos de ejemplo: no pedir copia de seguridad
     estado.nombre = $("#bienvenida-nombre").value.trim() || "Laura";
     estado.moneda = $("#bienvenida-moneda").value;
     estado.movimientos = datosDemo(estado.moneda);
@@ -672,6 +673,7 @@
 
   /* ---------- Inicio ---------- */
   function renderInicio() {
+    renderAvisoCopia();
     const s = saldos();
     const hoy = new Date();
     $("#fecha-hoy").textContent = hoy.toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
@@ -1459,7 +1461,30 @@
   const fechaArchivo = () => new Date().toISOString().slice(0, 10);
   $("#boton-exportar").addEventListener("click", async () => {
     const ok = await confirmar({ titulo: "Descargar copia de seguridad", texto: "El archivo incluye todos tus movimientos y la conversación con el asistente, y no está cifrado. Guárdalo en un lugar seguro y no lo compartas.", boton: "Descargar", peligro: false });
-    if (ok) descargar(`cuentas-claras-${fechaArchivo()}.json`, JSON.stringify(estado, null, 2), "application/json");
+    if (!ok) return;
+    estado.ajustes.ultimaCopia = new Date().toISOString();
+    descargar(`cuentas-claras-${fechaArchivo()}.json`, JSON.stringify(estado, null, 2), "application/json");
+    guardar(); renderAvisoCopia();
+  });
+  // Recordatorio de copia de seguridad: los datos solo viven en el dispositivo
+  function renderAvisoCopia() {
+    const el = $("#aviso-copia");
+    if (!estado || !el) return;
+    const a = estado.ajustes, ahora = Date.now(), DIA = 864e5;
+    const reales = estado.movimientos.filter((m) => m.categoria !== "Saldo inicial").length;
+    const ultima = a.ultimaCopia ? Date.parse(a.ultimaCopia) : 0;
+    const pospuesto = a.recordarCopia && Date.parse(a.recordarCopia) > ahora;
+    const usaDesde = Date.parse(estado.creado) || ahora;
+    const toca = !a.demo && reales >= 10 && ahora - usaDesde > 7 * DIA && ahora - ultima > 30 * DIA && !pospuesto;
+    el.hidden = !toca;
+    if (toca) $("#aviso-copia-texto").textContent = ultima
+      ? `Tu última copia es del ${new Date(ultima).toLocaleDateString("es-CO", { day: "numeric", month: "long" })}. Tus datos solo están en este dispositivo: si se pierde o se borra la app, la copia es la única forma de recuperarlos.`
+      : "Tus datos solo están en este dispositivo: si se pierde o se borra la app, la copia es la única forma de recuperarlos.";
+  }
+  $("#copia-ahora").addEventListener("click", () => $("#boton-exportar").click());
+  $("#copia-luego").addEventListener("click", () => {
+    estado.ajustes.recordarCopia = new Date(Date.now() + 7 * 864e5).toISOString();
+    guardar(); renderAvisoCopia();
   });
   $("#boton-csv").addEventListener("click", () => {
     const celda = (v) => {
@@ -2330,4 +2355,9 @@
     }
   }
   iniciar();
+
+  // App instalable y sin conexión (solo en un sitio propio con https, no dentro de otra página)
+  if ("serviceWorker" in navigator && window.top === window && !window.claude && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch((e) => console.warn("SW:", e)));
+  }
 })();

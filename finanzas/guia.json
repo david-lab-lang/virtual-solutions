@@ -247,7 +247,7 @@
         "otro celular",
         "nuevo celular"
       ],
-      "respuesta": "En **Ajustes → Tus datos** puedes:\n- **Copia de seguridad**: descarga un archivo con todos tus movimientos y la conversación con el asistente.\n- **Excel (CSV)**: descarga tus movimientos para abrirlos en una hoja de cálculo.\n- **Restaurar copia**: carga una copia, por ejemplo al cambiar de celular.\n\nLa copia no está cifrada: guárdala en un lugar seguro y no la compartas."
+      "respuesta": "En **Ajustes → Tus datos** puedes:\n- **Copia de seguridad**: descarga un archivo con todos tus movimientos y la conversación con el asistente.\n- **Excel (CSV)**: descarga tus movimientos para abrirlos en una hoja de cálculo.\n- **Restaurar copia**: carga una copia, por ejemplo al cambiar de celular.\n\nLa copia no está cifrada: guárdala en un lugar seguro y no la compartas. Si llevas más de 30 días sin hacer una, la app te lo recuerda en Inicio."
     },
     {
       "id": "dispositivos",

@@ -17,6 +17,9 @@ App sencilla para administrar el dinero personal (o el de un negocio) en tiempo 
   | Invertir | Disponible → Invertido |
   | Liquidar | Ahorrado o Invertido → Disponible (la ganancia suma al total) |
 - **Guía de bienvenida** de 4 pasos la primera vez (se puede repetir desde Ajustes → Ayuda o desde el asistente).
+- **Recordatorio de copia de seguridad** cada 30 días (los datos solo viven en el dispositivo).
+- **Instalable y sin conexión** (manifiesto, ícono y service worker) y lista para empaquetar como app de tiendas con Capacitor: ver `movil/README.md`.
+- **Términos y condiciones** (`terminos.html`) y política de privacidad (`privacidad.html`), enlazados desde la bienvenida y Ajustes.
 - **Gráfico circular por mes** en Análisis: lo que entró en el mes repartido en gastos, guardado, invertido y lo que queda disponible, con flechas para pasar de mes.
 - **Asistente a la vista desde Inicio**: una tarjeta para preguntar con sugerencias. A quien empieza le aparece arriba de todo, con preguntas de uso de la app.
 - **Movimientos**: historial agrupado por día, filtros por tipo y mes, búsqueda, edición y borrado con opción de deshacer.
@@ -63,7 +66,7 @@ Variables opcionales:
 |---|---|
 | `PORT` | Puerto (por defecto 3000) |
 | `MODELO_IA` | Modelo de Claude (por defecto `claude-opus-5-5`) |
-| `ORIGEN_PERMITIDO` | Si la app vive en otro dominio, su origen (ej. `https://misitio.com`); además cambia `iaUrl` en `config.js` a la URL completa del servidor |
+| `ORIGEN_PERMITIDO` | Si la app vive en otro dominio, sus orígenes separados por coma (ej. `https://misitio.com,https://localhost,capacitor://localhost` para la web y la app de las tiendas); además cambia `iaUrl` en `config.js` a la URL completa del servidor |
 
 Privacidad: si el usuario lo permite (Ajustes → "Compartir resumen con el asistente"), la IA recibe sus saldos, totales del mes y los últimos 20 movimientos **sin las notas**. Si lo desactiva, solo recibe la pregunta.
 

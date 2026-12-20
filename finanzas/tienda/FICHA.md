@@ -17,6 +17,7 @@ Los campos entre corchetes `[ ]` hay que completarlos antes de enviar la app. **
 | Precio | Gratis |
 | Clasificación | Apple: 4+ · Google: "Para todos", con público objetivo de 18 años o más |
 | URL de la política de privacidad | [https://tu-dominio.com/cuentas-claras/privacidad.html] (publicar `privacidad.html`) |
+| URL de los términos (EULA) | [https://tu-dominio.com/cuentas-claras/terminos.html] (publicar `terminos.html`; en App Store Connect va en "Contrato de licencia" o en la descripción) |
 | URL de soporte | [https://tu-dominio.com/cuentas-claras] o el WhatsApp 301 663 1593 en una página |
 | Correo de contacto | [correo de contacto] |
 

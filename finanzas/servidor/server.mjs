@@ -17,7 +17,9 @@ import Anthropic from "@anthropic-ai/sdk";
 const PUERTO = Number(process.env.PORT) || 3000;
 const MODELO = process.env.MODELO_IA || "claude-opus-5-5";
 // Si la app está en otro dominio, pon aquí su origen (ej. https://misitio.com).
-const ORIGEN_PERMITIDO = process.env.ORIGEN_PERMITIDO || "";
+// Orígenes que pueden llamar a /api/chat desde otro dominio, separados por coma.
+// Para la app de las tiendas (Capacitor): https://localhost (Android) y capacitor://localhost (iPhone).
+const ORIGENES_PERMITIDOS = (process.env.ORIGEN_PERMITIDO || "").split(",").map((o) => o.trim()).filter(Boolean);
 
 const aqui = path.dirname(fileURLToPath(import.meta.url));
 const carpetaApp = path.resolve(aqui, "..");
@@ -31,6 +33,13 @@ const ARCHIVOS = {
   "/calculo.js": ["calculo.js", "text/javascript; charset=utf-8"],
   "/instrucciones-ia.md": ["instrucciones-ia.md", "text/markdown; charset=utf-8"],
   "/privacidad.html": ["privacidad.html", "text/html; charset=utf-8"],
+  "/terminos.html": ["terminos.html", "text/html; charset=utf-8"],
+  "/manifest.webmanifest": ["manifest.webmanifest", "application/manifest+json"],
+  "/sw.js": ["sw.js", "text/javascript; charset=utf-8"],
+  "/iconos/icono-192.png": ["iconos/icono-192.png", "image/png"],
+  "/iconos/icono-512.png": ["iconos/icono-512.png", "image/png"],
+  "/iconos/icono-maskable-512.png": ["iconos/icono-maskable-512.png", "image/png"],
+  "/iconos/apple-touch-icon.png": ["iconos/apple-touch-icon.png", "image/png"],
   "/fuentes/fraunces.woff2": ["fuentes/fraunces.woff2", "font/woff2"],
   "/fuentes/inter.woff2": ["fuentes/inter.woff2", "font/woff2"],
 };
@@ -89,7 +98,7 @@ function responder(res, estado, cuerpo, tipo = "application/json; charset=utf-8"
     "Content-Type": tipo,
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
-    ...(ORIGEN_PERMITIDO ? { "Access-Control-Allow-Origin": ORIGEN_PERMITIDO, "Access-Control-Allow-Headers": "Content-Type", "Vary": "Origin" } : {}),
+    ...(res.origenCors ? { "Access-Control-Allow-Origin": res.origenCors, "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Vary": "Origin" } : {}),
   });
   res.end(typeof cuerpo === "string" || Buffer.isBuffer(cuerpo) ? cuerpo : JSON.stringify(cuerpo));
 }
@@ -166,6 +175,8 @@ async function chat(req, res) {
 
 const servidor = http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
+  const origen = req.headers.origin;
+  if (origen && (ORIGENES_PERMITIDOS.includes(origen) || ORIGENES_PERMITIDOS.includes("*"))) res.origenCors = origen;
   if (url.pathname === "/api/chat") {
     if (req.method === "OPTIONS") return responder(res, 204, "");
     // La app usa esto para saber si mostrar "IA conectada" o "Modo básico".

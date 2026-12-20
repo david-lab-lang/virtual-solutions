@@ -1,0 +1,8 @@
+{
+  "appId": "co.virtualsolutions.cuentasclaras",
+  "appName": "Cuentas Claras",
+  "webDir": "www",
+  "backgroundColor": "#f4f7fb",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "always" }
+}

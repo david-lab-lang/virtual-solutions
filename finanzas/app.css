@@ -605,3 +605,7 @@ details.tabla-datos summary { cursor: pointer; font-weight: 600; color: var(--te
 .tarjeta-asistente .chip { white-space: normal; text-align: left; max-width: 100%; }
 @media (max-width: 360px) { .dos-columnas { grid-template-columns: minmax(0, 1fr); } }
 .tabla-datos { overflow-x: auto; max-width: 100%; }
+.legal-bienvenida { margin-top: 14px; font-size: .8rem; text-align: center; line-height: 1.5; }
+.aviso-copia { margin-bottom: 20px; align-items: flex-start; }
+.aviso-copia-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 10px; }
+.aviso-copia-botones .boton { min-height: 40px; padding: 8px 16px; }
