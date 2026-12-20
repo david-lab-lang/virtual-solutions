@@ -247,7 +247,7 @@
         "otro celular",
         "nuevo celular"
       ],
-      "respuesta": "En **Ajustes → Tus datos** puedes:\n- **Copia de seguridad**: descarga un archivo con todos tus movimientos.\n- **Excel (CSV)**: descarga tus movimientos para abrirlos en una hoja de cálculo.\n- **Restaurar copia**: carga una copia, por ejemplo al cambiar de celular.\n\nLa copia no está cifrada: guárdala en un lugar seguro y no la compartas."
+      "respuesta": "En **Ajustes → Tus datos** puedes:\n- **Copia de seguridad**: descarga un archivo con todos tus movimientos y la conversación con el asistente.\n- **Excel (CSV)**: descarga tus movimientos para abrirlos en una hoja de cálculo.\n- **Restaurar copia**: carga una copia, por ejemplo al cambiar de celular.\n\nLa copia no está cifrada: guárdala en un lugar seguro y no la compartas."
     },
     {
       "id": "dispositivos",
@@ -325,9 +325,12 @@
         "quien eres",
         "asistente",
         "como me ayudas",
-        "en que me ayudas"
+        "en que me ayudas",
+        "historial",
+        "borrar conversacion",
+        "nueva conversacion"
       ],
-      "respuesta": "Soy tu asistente financiero. Me encuentras arriba en **Inicio** (escribe tu pregunta o toca una sugerencia) y en la pestaña **Asistente**. Puedo:\n- Decirte cuánto tienes y en qué gastas más.\n- Ayudarte a decidir si te alcanza para algo (\"¿puedo gastar 200 mil?\").\n- Explicarte cómo usar cada parte de la app.\n- Decirte qué estás haciendo mal con tu dinero y cómo corregirlo.\n- Explicarte cálculos paso a paso.\n- Darte ideas para ahorrar y organizar tu dinero o el de tu negocio.\n\nMis respuestas son orientativas y no reemplazan a un asesor financiero."
+      "respuesta": "Soy tu asistente financiero. Me encuentras arriba en **Inicio** (escribe tu pregunta o toca una sugerencia) y en la pestaña **Asistente**. Puedo:\n- Decirte cuánto tienes y en qué gastas más.\n- Ayudarte a decidir si te alcanza para algo (\"¿puedo gastar 200 mil?\").\n- Explicarte cómo usar cada parte de la app.\n- Decirte qué estás haciendo mal con tu dinero y cómo corregirlo.\n- Explicarte cálculos paso a paso.\n- Darte ideas para ahorrar y organizar tu dinero o el de tu negocio.\n\nLa conversación queda guardada solo en este dispositivo (cifrada si usas PIN) y entra en la copia de seguridad. Para empezar de cero toca **Nueva conversación**, arriba del chat.\n\nMis respuestas son orientativas y no reemplazan a un asesor financiero."
     }
   ]
 }

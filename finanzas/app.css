@@ -281,7 +281,7 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .tipo-boton small { display: block; font-weight: 400; color: var(--texto-suave); font-size: .6875rem; line-height: 1.3; }
 
 /* Indicadores */
-.indicadores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.indicadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
 .indicador { background: var(--blanco); border: 1px solid var(--linea); border-radius: var(--radio); padding: 14px; min-width: 0; }
 .indicador dt { font-size: .75rem; color: var(--texto-suave); display: flex; gap: 6px; align-items: center; }
 .indicador dd { margin: 6px 0 0; font-weight: 600; font-size: 1rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -314,6 +314,9 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .tarjeta-oscura .negativo, .tooltip .negativo { color: #ff9b8f; }
 .tarjeta-oscura .positivo, .tooltip .positivo { color: #6fe0b0; }
 .interno { color: var(--texto-suave); }
+/* Dinero apartado: se muestra como lo que es (ahorro o inversión), no como disponible */
+.a-ahorro { color: #00756a; }
+.a-inversion { color: #8f5f00; }
 
 .vacio { text-align: center; padding: 32px 16px; color: var(--texto-suave); }
 .vacio svg { width: 32px; height: 32px; margin: 0 auto 12px; display: block; color: var(--texto); }
@@ -562,3 +565,8 @@ details.tabla-datos summary { cursor: pointer; font-weight: 600; color: var(--te
   .indicador dt { font-size: .875rem; }
   .indicador dd { margin: 0; white-space: nowrap; overflow-wrap: normal; }
 }
+
+/* Acciones de la cabecera del chat */
+.chat-acciones { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.boton-texto { background: none; border: 0; padding: 4px 2px; font: inherit; font-size: .82rem; color: var(--texto-suave); text-decoration: underline; cursor: pointer; }
+.boton-texto:hover { color: inherit; }

@@ -91,6 +91,7 @@
       moneda: "COP",
       movimientos: [],
       ajustes: { ocultar: false, compartirIA: false, permisoIA: null, bloqueoMin: 5 }, // permisoIA: null = aún no se ha preguntado
+      chat: [], // historial del asistente: solo en este dispositivo (cifrado con el PIN si hay PIN)
       creado: new Date().toISOString(),
     };
   }
@@ -105,6 +106,7 @@
       moneda: ["COP", "MXN", "USD", "EUR"].includes(d.moneda) ? d.moneda : "COP",
       ajustes: { ...base.ajustes, ...(d.ajustes || {}), ...(d.ajustes && "permisoIA" in d.ajustes ? {} : { permisoIA: null, compartirIA: false }) },
       creado: d.creado || base.creado,
+      chat: limpiarChat(d.chat),
       movimientos: movs
         .filter((m) => m && TIPOS[m.tipo] && Number.isFinite(+m.monto) && +m.monto > 0 && !isNaN(new Date(m.fecha)))
         .map((m) => ({
@@ -121,6 +123,21 @@
           creado: m.creado || new Date().toISOString(),
         })),
     };
+  }
+
+  const MAX_CHAT = 60;
+  function limpiarChat(lista) {
+    if (!Array.isArray(lista)) return [];
+    return lista
+      .filter((m) => m && (m.rol === "yo" || m.rol === "ia") && typeof m.texto === "string" && m.texto.trim())
+      .slice(-MAX_CHAT)
+      .map((m) => {
+        const x = { rol: m.rol, texto: m.texto.slice(0, 8000) };
+        if (m.ia === true) x.ia = true;
+        if (m.aviso === true) x.aviso = true;
+        if (Array.isArray(m.opciones)) x.opciones = m.opciones.filter((o) => typeof o === "string").slice(0, 6).map((o) => o.slice(0, 120));
+        return x;
+      });
   }
 
   const nuevoId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
@@ -432,7 +449,7 @@
     document.body.classList.toggle("oculto-dinero", !!estado.ajustes.ocultar);
     actualizarBotonOcultar();
     ultimaActividad = Date.now();
-    if (!chat.length) iniciarChat(); // antes de irA: si se abre en el asistente, el saludo debe verse
+    if (!chat.length) cargarChat(); // antes de irA: si se abre en el asistente, el saludo debe verse
     const desdeHash = location.hash.slice(1);
     irA(["inicio", "movimientos", "analisis", "asistente", "ajustes"].includes(desdeHash) ? desdeHash : "inicio", false);
     renderTodo();
@@ -687,7 +704,8 @@
     $("#indicadores-mes").innerHTML = indicadores([
       ["Entradas", mes.entradas, "sube"],
       ["Salidas", mes.salidas, "baja"],
-      ["Apartado", mes.guardado + mes.invertido, ""],
+      ["Guardado", mes.guardado, "ahorro"],
+      ["Invertido", mes.invertido, "inversion"],
     ]);
 
     // Asistente siempre a la vista: arriba de todo para quien empieza, debajo del saldo después
@@ -717,7 +735,7 @@
   function indicadores(lista) {
     return lista.map(([nombre, valor, clase]) => `
       <div class="indicador"><dt>${clase === "sube" ? `<svg class="i sube"><use href="#i-arriba"/></svg>` : clase === "baja" ? `<svg class="i baja"><use href="#i-abajo"/></svg>` : ""}${nombre}</dt>
-      <dd class="dinero ${clase === "baja" || clase === "neg" ? "negativo" : clase === "sube" ? "positivo" : ""}">${typeof valor === "number" ? dinero(valor) : valor}</dd></div>`).join("");
+      <dd class="dinero ${clase === "baja" || clase === "neg" ? "negativo" : clase === "sube" ? "positivo" : clase === "ahorro" ? "a-ahorro" : clase === "inversion" ? "a-inversion" : ""}">${typeof valor === "number" ? dinero(valor) : valor}</dd></div>`).join("");
   }
 
   function textoMonto(m) {
@@ -731,12 +749,14 @@
       const r = rendimiento(m);
       return `<span class="interno">${dinero(m.recibido ?? m.monto)}</span>${r ? `<small class="${r > 0 ? "positivo" : "baja"}">${r > 0 ? "+" : "−"}${dinero(Math.abs(r))} ${r > 0 ? "ganado" : "perdido"}</small>` : ""}`;
     }
+    if (m.tipo === "guardar") return `<span class="a-ahorro">${dinero(m.monto)}</span><small class="a-ahorro">ahorrado</small>`;
+    if (m.tipo === "invertir") return `<span class="a-inversion">${dinero(m.monto)}</span><small class="a-inversion">invertido</small>`;
     return `<span class="interno">${dinero(m.monto)}</span>`;
   }
   function rutaMovimiento(m) {
-    if (m.tipo === "guardar") return "Disponible → Ahorro";
-    if (m.tipo === "invertir") return "Disponible → Inversión";
-    if (m.tipo === "liquidar") return `${NOMBRE_CUENTA[m.origen]} → Disponible`;
+    if (m.tipo === "guardar") return "Pasa a tu ahorro";
+    if (m.tipo === "invertir") return "Pasa a tu inversión";
+    if (m.tipo === "liquidar") return m.origen === "ahorro" ? "Sale de tu ahorro" : "Sale de tu inversión";
     if (m.tipo === "abonar") return "Disponible → Tarjeta";
     if (conTarjeta(m)) return "Con tarjeta de crédito";
     return null;
@@ -786,11 +806,12 @@
 
     let entradas = 0, salidas = 0;
     lista.forEach((m) => { const g = TIPOS[m.tipo].grupo; if (g === "entrada") entradas += m.monto; if (g === "salida") salidas += m.monto; });
-    $("#indicadores-filtro").innerHTML = indicadores([
-      ["Movimientos", String(lista.length), ""],
-      ["Entradas", entradas, "sube"],
-      ["Salidas", salidas, "baja"],
-    ]);
+    const suma = (t) => lista.filter((m) => m.tipo === t).reduce((a, m) => a + m.monto, 0);
+    const sAct = saldos();
+    $("#indicadores-filtro").innerHTML = indicadores(
+      filtros.tipo === "guardar" ? [["Movimientos", String(lista.length), ""], ["Guardado", suma("guardar"), "ahorro"], ["Tu ahorro hoy", sAct.ahorro, "ahorro"]]
+      : filtros.tipo === "invertir" ? [["Movimientos", String(lista.length), ""], ["Invertido", suma("invertir"), "inversion"], ["Tu inversión hoy", sAct.inversion, "inversion"]]
+      : [["Movimientos", String(lista.length), ""], ["Entradas", entradas, "sube"], ["Salidas", salidas, "baja"]]);
 
     if (!lista.length) {
       $("#lista-movimientos").innerHTML = `<li class="vacio">${iconoTipo("comprar")}${estado.movimientos.length ? "No hay movimientos con estos filtros." : "Aún no registras movimientos."}</li>`;
@@ -825,7 +846,7 @@
     const filas = [
       ["Tipo", TIPOS[m.tipo].nombre],
       ["Categoría", m.categoria],
-      [m.tipo === "liquidar" ? "Valor retirado" : "Valor",
+      [m.tipo === "liquidar" ? "Valor retirado" : m.tipo === "guardar" ? "Guardado" : m.tipo === "invertir" ? "Invertido" : "Valor",
         TIPOS[m.tipo].grupo === "salida" ? "−" + dinero(m.monto) : TIPOS[m.tipo].grupo === "entrada" ? "+" + dinero(m.monto) : dinero(m.monto),
         TIPOS[m.tipo].grupo === "salida" ? "negativo" : TIPOS[m.tipo].grupo === "entrada" ? "positivo" : ""],
     ];
@@ -839,6 +860,11 @@
       if (interesesDe(m)) filas.push(["Intereses y cobros", "−" + dinero(interesesDe(m)), "negativo"]);
     }
     if (conTarjeta(m)) filas.push(["Pagado con", "Tarjeta de crédito"]);
+    else if (m.tipo === "guardar" || m.tipo === "invertir") {
+      const s = saldos(), ah = m.tipo === "guardar";
+      filas.push(["Dónde está este dinero", ah ? "En tu ahorro (no en disponible)" : "En tu inversión (no en disponible)", ah ? "a-ahorro" : "a-inversion"]);
+      filas.push([ah ? "Tu ahorro hoy" : "Tu inversión hoy", dinero(ah ? s.ahorro : s.inversion)]);
+    }
     else if (rutaMovimiento(m)) filas.push(["Movimiento", rutaMovimiento(m)]);
     filas.push(["Fecha", f.toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long", year: "numeric" })], ["Hora", hora(f)]);
     if (m.nota) filas.push(["Nota", m.nota]);
@@ -944,6 +970,10 @@
     const usaTarjeta = (tipo === "comprar" || tipo === "pagar") && medioPago === "tarjeta";
     const cuenta = tipo === "liquidar" ? origenLiquidar : TIPOS[tipo].grupo === "entrada" ? null : "disponible";
     if (usaTarjeta) partes.push(`Debes en tarjeta: ${dinero(s.deuda)}`);
+    else if (tipo === "guardar" || tipo === "invertir") {
+      const destino = tipo === "guardar" ? "ahorro" : "inversion", nombre = tipo === "guardar" ? "ahorro" : "inversión";
+      partes.push(`Sale de tu disponible (${dinero(s.disponible)}) y queda en tu ${nombre}: ${dinero(s[destino])}${valor > 0 ? ` → ${dinero(s[destino] + valor)}` : ""}`);
+    }
     else if (cuenta) partes.push(`${NOMBRE_CUENTA[cuenta]}: ${dinero(s[cuenta])}`);
     if (tipo === "abonar") partes.push(`Debes: ${dinero(s.deuda)}`);
     $("#mov-monto-ayuda").textContent = partes.join(" · ");
@@ -1022,7 +1052,10 @@
     guardar(); renderTodo();
     dlgMov.close();
     const n = saldos();
-    mostrarToast(id ? "Cambios guardados." : `Listo: ${TIPOS[tipo].sustantivo} de ${dinero(monto)}. Tu total: ${dinero(n.total)}`);
+    mostrarToast(id ? "Cambios guardados."
+      : tipo === "guardar" ? `Listo: guardaste ${dinero(monto)}. Tu ahorro ahora es ${dinero(n.ahorro)}.`
+      : tipo === "invertir" ? `Listo: invertiste ${dinero(monto)}. Tu inversión ahora es ${dinero(n.inversion)}.`
+      : `Listo: ${TIPOS[tipo].sustantivo} de ${dinero(monto)}. Tu total: ${dinero(n.total)}`);
   });
 
   /* ---------------- Gráficos ---------------- */
@@ -1211,9 +1244,10 @@
     const s = saldos();
     $("#resumen-crecimiento").innerHTML = `
       <dl class="detalle">
-        <div><dt>Ahorrado hoy</dt><dd class="dinero">${escapar(dinero(s.ahorro))}</dd></div>
-        <div><dt>Invertido hoy</dt><dd class="dinero">${escapar(dinero(s.inversion))}</dd></div>
-        <div><dt>Apartaste en el periodo</dt><dd class="dinero">${escapar(dinero(r.guardado + r.invertido))}</dd></div>
+        <div><dt>Ahorrado hoy</dt><dd class="dinero a-ahorro">${escapar(dinero(s.ahorro))}</dd></div>
+        <div><dt>Invertido hoy</dt><dd class="dinero a-inversion">${escapar(dinero(s.inversion))}</dd></div>
+        <div><dt>Guardaste en el periodo</dt><dd class="dinero a-ahorro">${escapar(dinero(r.guardado))}</dd></div>
+        <div><dt>Invertiste en el periodo</dt><dd class="dinero a-inversion">${escapar(dinero(r.invertido))}</dd></div>
         <div><dt>Liquidaste en el periodo</dt><dd class="dinero">${escapar(dinero(r.liquidado))}</dd></div>
         <div><dt>Rendimientos ganados</dt><dd class="dinero ${r.rendimientos > 0 ? "positivo" : r.rendimientos < 0 ? "negativo" : ""}">${escapar(dinero(r.rendimientos))}</dd></div>
       </dl>`;
@@ -1322,7 +1356,7 @@
   }
   const fechaArchivo = () => new Date().toISOString().slice(0, 10);
   $("#boton-exportar").addEventListener("click", async () => {
-    const ok = await confirmar({ titulo: "Descargar copia de seguridad", texto: "El archivo incluye todos tus movimientos y no está cifrado. Guárdalo en un lugar seguro y no lo compartas.", boton: "Descargar", peligro: false });
+    const ok = await confirmar({ titulo: "Descargar copia de seguridad", texto: "El archivo incluye todos tus movimientos y la conversación con el asistente, y no está cifrado. Guárdalo en un lugar seguro y no lo compartas.", boton: "Descargar", peligro: false });
     if (ok) descargar(`cuentas-claras-${fechaArchivo()}.json`, JSON.stringify(estado, null, 2), "application/json");
   });
   $("#boton-csv").addEventListener("click", () => {
@@ -1351,12 +1385,15 @@
       if (!ok) return;
       nuevo.ajustes = { ...nuevo.ajustes };
       estado = nuevo;
-      guardar(); renderTodo();
+      if (controlIA) controlIA.abort();
+      chat = []; cargarChat(); // el asistente toma la conversación y los datos de la copia
+      guardar(); renderTodo(); renderChat();
       mostrarToast("Copia restaurada.");
     } catch {
       mostrarToast("Ese archivo no es una copia válida de Cuentas Claras.");
     }
   });
+  $("#boton-nueva-conversacion").addEventListener("click", nuevaConversacion);
   $("#boton-borrar").addEventListener("click", async () => {
     const txt = await confirmar({ titulo: "¿Borrar todo?", texto: "Se eliminarán todos tus movimientos, tu PIN y tus ajustes de este dispositivo. No se puede deshacer. Te sugerimos descargar una copia antes.", boton: "Borrar todo", pedir: { etiqueta: "Escribe BORRAR para confirmar", esperado: "BORRAR" } });
     if (!txt) return;
@@ -1436,6 +1473,7 @@
       }
       ultimoCambio = Date.now();
       actualizarEnVivo();
+      if (!pensando) { chat = []; cargarChat(); renderChat(); }
       renderTodo();
       mostrarToast("Actualizado con cambios de otra ventana.");
     } catch (err) { console.error(err); }
@@ -1460,12 +1498,33 @@
   let pensando = false;
   let controlIA = null;
 
+  function guardarChat() {
+    if (!estado) return;
+    estado.chat = limpiarChat(chat);
+    colaGuardado = colaGuardado.then(persistir).catch((e) => console.error(e));
+  }
+  // Carga la conversación guardada en el dispositivo; si no hay, saluda
+  function cargarChat() {
+    const guardado = estado && estado.chat && estado.chat.length ? estado.chat.map((m) => ({ ...m })) : null;
+    if (guardado) { chat = guardado; prepararSugerencias(); renderNotaIA(); }
+    else iniciarChat();
+  }
+  function prepararSugerencias() {
+    $("#sugerencias").innerHTML = (esNuevo() ? [...SUGERENCIAS_NUEVO, ...SUGERENCIAS.filter((x) => x !== "¿Cómo funciona la app?")] : SUGERENCIAS).map((s) => `<button type="button" class="chip" data-sugerencia="${escapar(s)}">${escapar(s)}</button>`).join("");
+  }
+  async function nuevaConversacion() {
+    if (pensando) return;
+    const ok = await confirmar({ titulo: "¿Empezar una conversación nueva?", texto: "Se borrará el historial del asistente de este dispositivo. Tus movimientos no se tocan.", boton: "Borrar conversación" });
+    if (!ok || !estado) return;
+    iniciarChat(); renderChat(); guardarChat();
+    mostrarToast("Conversación borrada.");
+  }
   function iniciarChat() {
     const nombre = estado.nombre ? `, ${estado.nombre}` : "";
     chat = [{ rol: "ia", opciones: opcionesPara("menu"), texto: esNuevo()
       ? `¡Hola${nombre}! Soy tu asistente. Si es tu primera vez, empieza por aquí: toca una opción y te explico paso a paso. También puedes escribirme con tus palabras.`
       : `¡Hola${nombre}! Soy tu asistente financiero. Puedo revisar tus números contigo, explicarte cálculos paso a paso, darte ideas para ahorrar y enseñarte a usar la app. ¿Por dónde empezamos?` }];
-    $("#sugerencias").innerHTML = (esNuevo() ? [...SUGERENCIAS_NUEVO, ...SUGERENCIAS.filter((x) => x !== "¿Cómo funciona la app?")] : SUGERENCIAS).map((s) => `<button type="button" class="chip" data-sugerencia="${escapar(s)}">${escapar(s)}</button>`).join("");
+    prepararSugerencias();
     renderNotaIA();
   }
   // ¿Hay IA disponible y el usuario no la rechazó?
@@ -1528,15 +1587,34 @@
   }
 
   /* ---------- Conexión con la IA ---------- */
-  function comprobarIA() {
-    if (modoIA) { actualizarInsignia(); return Promise.resolve(); }
+  // La conexión con la IA nunca queda descartada para siempre: si falla o tarda, se vuelve a intentar.
+  let promesaSample = null;      // una sola petición de "sample" a la vez (puede estar esperando el permiso)
+  let ultimaComprobacion = 0;
+  let samplePendiente = false;
+  const REINTENTO_IA_MS = 20000;
+  function pedirSample() {
+    if (!promesaSample) {
+      promesaSample = Promise.resolve(window.claude.use("sample")).catch((e) => { promesaSample = null; throw e; });
+    }
+    return promesaSample;
+  }
+  function comprobarIA(forzar = false) {
+    if (modoIA && modoIA !== "basico") { actualizarInsignia(); return Promise.resolve(); }
+    if (modoIA === "basico" && !forzar && Date.now() - ultimaComprobacion < REINTENTO_IA_MS) return comprobandoIA || Promise.resolve();
     if (!comprobandoIA) {
       comprobandoIA = (async () => {
+        ultimaComprobacion = Date.now();
         // 1) Dentro de claude.ai: Claude directamente
-        if (window.claude && typeof window.claude.use === "function") {
+        // (si ya estamos esperando el permiso, no se vuelve a hacer esperar al usuario)
+        if (window.claude && typeof window.claude.use === "function" && !samplePendiente) {
           try {
-            const s = await Promise.race([window.claude.use("sample"), new Promise((r) => setTimeout(() => r(null), 6000))]);
+            const promesa = pedirSample();
+            const s = await Promise.race([promesa, new Promise((r) => setTimeout(() => r(null), 6000))]);
             if (s) { sampleIA = s; modoIA = "claude"; return; }
+            // Tarda (p. ej., la persona aún no acepta el permiso): cuando llegue, se activa sola
+            samplePendiente = true;
+            promesa.then((tarde) => { if (tarde) { sampleIA = tarde; modoIA = "claude"; actualizarInsignia(); } })
+              .catch(() => {}).finally(() => { samplePendiente = false; });
           } catch { /* sigue */ }
         }
         // 2) El servidor propio (finanzas/servidor)
@@ -1551,7 +1629,7 @@
           } catch { /* sigue */ }
         }
         modoIA = "basico";
-      })().then(actualizarInsignia);
+      })().then(actualizarInsignia).finally(() => { comprobandoIA = null; });
     }
     return comprobandoIA;
   }
@@ -1788,25 +1866,36 @@
     const modo = iaActiva() ? modoIA : "basico";
     try {
       if (modo === "claude") {
+        const escribir = (parcial) => { respuesta.texto = parcial; actualizarUltimaBurbuja(); };
         try {
-          respuesta.texto = await preguntarClaude((parcial) => { respuesta.texto = parcial; actualizarUltimaBurbuja(); });
+          try { respuesta.texto = await preguntarClaude(escribir); }
+          catch (e1) {
+            // Un corte pasajero: un reintento automático antes de rendirse
+            if (!e1 || ["not_granted", "rate_limited"].includes(e1.code) || e1.name === "AbortError") throw e1;
+            respuesta.texto = ""; actualizarUltimaBurbuja();
+            await new Promise((r) => setTimeout(r, 1500));
+            respuesta.texto = await preguntarClaude(escribir);
+          }
           respuesta.ia = true;
         } catch (err) {
           console.warn("Claude:", err);
           if (err && err.code === "not_granted") {
-            sampleIA = null; modoIA = "basico"; actualizarInsignia();
-            respuesta.texto = responderLocal(texto) + "\n\n*Para conversar con la IA, acepta el permiso cuando la app lo pida. Mientras tanto te respondo con el asistente guiado.*";
+            sampleIA = null; promesaSample = null; modoIA = "basico"; ultimaComprobacion = Date.now(); actualizarInsignia();
+            respuesta.texto = responderLocal(texto) + "\n\n*Para conversar con la IA, acepta el permiso cuando la app lo pida. Mientras tanto te respondo con el asistente guiado y lo vuelvo a intentar en tu próxima pregunta.*";
           } else if (err && err.code === "rate_limited") {
-            respuesta.texto = responderLocal(texto) + "\n\n*La IA está recibiendo muchas preguntas; te respondí con el asistente guiado. Intenta de nuevo en un momento.*";
+            respuesta.texto = responderLocal(texto) + "\n\n*Se alcanzó el límite de uso de la IA por ahora, así que te respondí con el asistente guiado. Vuelvo a intentarlo con tu próxima pregunta.*";
           } else {
-            respuesta.texto = (err && err.text) || responderLocal(texto) + "\n\n*No pude conectarme a la IA, así que te respondí con el asistente guiado.*";
+            respuesta.texto = responderLocal(texto) + "\n\n*Se perdió la conexión con la IA, así que te respondí con el asistente guiado. Vuelvo a intentarlo con tu próxima pregunta.*";
           }
         }
       } else if (modo === "servidor") {
-        try { respuesta.texto = await preguntarServidor(); respuesta.ia = true; }
-        catch (err) {
+        try {
+          try { respuesta.texto = await preguntarServidor(); }
+          catch (e1) { await new Promise((r) => setTimeout(r, 1500)); respuesta.texto = await preguntarServidor(); }
+          respuesta.ia = true;
+        } catch (err) {
           console.warn("Servidor IA:", err);
-          respuesta.texto = responderLocal(texto) + "\n\n*No pude conectarme a la IA, así que te respondí con el asistente guiado.*";
+          respuesta.texto = responderLocal(texto) + "\n\n*Se perdió la conexión con la IA, así que te respondí con el asistente guiado. Vuelvo a intentarlo con tu próxima pregunta.*";
         }
       } else {
         await new Promise((r) => setTimeout(r, 400));
@@ -1817,7 +1906,7 @@
       if (!respuesta.ia) respuesta.opciones = opcionesPara(ultimoTema);
       pensando = false;
       controlIA = null;
-      if (estado) renderChat();
+      if (estado) { renderChat(); guardarChat(); }
     }
   }
 

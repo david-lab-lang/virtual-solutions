@@ -35,7 +35,8 @@ App sencilla para administrar el dinero personal (o el de un negocio) en tiempo 
   - Los datos se guardan solo en el dispositivo (no hay base de datos en un servidor).
   - PIN de 6 dígitos: cifra todo con AES-256 (clave derivada con PBKDF2) y bloquea la app por inactividad. Tras 5 intentos fallidos hay esperas crecientes.
   - Botón para ocultar saldos, no permite mover más dinero del que hay, confirma antes de borrar.
-  - Copia de seguridad (JSON), exportación a Excel (CSV) y restauración.
+  - Copia de seguridad (JSON, incluye la conversación del asistente), exportación a Excel (CSV) y restauración.
+  - Historial del asistente guardado en el dispositivo (últimos 60 mensajes, cifrado con el PIN si hay PIN), sin nube. "Nueva conversación" lo borra.
   - Se sincroniza al instante entre pestañas abiertas.
 
 ## Cómo usarla
