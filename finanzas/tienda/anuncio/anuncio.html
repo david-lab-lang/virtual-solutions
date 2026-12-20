@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cuentas Claras · Anuncio 9:16</title>
+<style>
+  @font-face { font-family: "Fraunces"; src: url("../../fuentes/fraunces.woff2") format("woff2"); font-weight: 100 900; }
+  @font-face { font-family: "Inter"; src: url("../../fuentes/inter.woff2") format("woff2"); font-weight: 100 900; }
+  :root { --azul: #5aa2ff; --azul-2: #2f7cf6; --agua: #35d6ae; --rojo: #ff5b5f; --oro: #ffc24a; --texto: #eef4ff; --suave: #8a9bb6; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 540px; height: 960px; overflow: hidden; background: #050c18; }
+  body { font-family: "Inter", system-ui, sans-serif; color: var(--texto); }
+  #lienzo { position: relative; width: 540px; height: 960px; overflow: hidden;
+    background: radial-gradient(120% 70% at 50% 42%, #0f2448 0%, #081428 45%, #040a15 100%); }
+  .capa { position: absolute; inset: 0; }
+  .glow { filter: drop-shadow(0 0 6px rgba(90,162,255,.9)) drop-shadow(0 0 18px rgba(90,162,255,.45)); }
+  .glow-agua { filter: drop-shadow(0 0 6px rgba(53,214,174,.9)) drop-shadow(0 0 18px rgba(53,214,174,.45)); }
+  .glow-rojo { filter: drop-shadow(0 0 6px rgba(255,91,95,.9)) drop-shadow(0 0 18px rgba(255,91,95,.45)); }
+
+  /* Subtítulo */
+  #subtitulo { position: absolute; top: 118px; left: 30px; right: 30px; text-align: center; font-weight: 700; font-size: 31px; line-height: 1.22; letter-spacing: -.01em; }
+  #subtitulo span { display: inline-block; margin: 0 .13em; transition: none; }
+  #subtitulo .hl { color: var(--azul); text-shadow: 0 0 18px rgba(90,162,255,.7); }
+  #subtitulo .hl.rojo { color: var(--rojo); text-shadow: 0 0 18px rgba(255,91,95,.7); }
+  #subtitulo .hl.agua { color: var(--agua); text-shadow: 0 0 18px rgba(53,214,174,.7); }
+
+  /* Piso */
+  #piso { position: absolute; left: 40px; right: 40px; top: 742px; height: 2px; background: linear-gradient(90deg, transparent, rgba(90,162,255,.55), transparent); box-shadow: 0 0 22px rgba(90,162,255,.5); }
+
+  /* Tarjetas tipo app */
+  .panel { position: absolute; border: 1.5px solid rgba(90,162,255,.75); border-radius: 16px; background: rgba(10,26,54,.82);
+    box-shadow: 0 0 22px rgba(90,162,255,.35), inset 0 0 18px rgba(90,162,255,.12); }
+  .etq { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--suave); text-transform: uppercase; }
+  .cifra { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+
+  #calendario { left: 262px; top: 370px; width: 220px; padding: 14px; }
+  #calendario .rejilla { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 10px; }
+  #calendario .dia { aspect-ratio: 1; border-radius: 6px; border: 1px solid rgba(90,162,255,.35); }
+  #calendario .dia.ok { background: var(--azul-2); border-color: var(--azul); box-shadow: 0 0 8px rgba(90,162,255,.8); }
+
+  #pago { left: 222px; top: 330px; width: 270px; padding: 14px 16px; display: flex; gap: 12px; align-items: center; }
+  #pago .ico { width: 40px; height: 40px; border-radius: 12px; background: #13305f; display: grid; place-items: center; color: var(--agua); font-weight: 800; font-size: 20px; }
+
+  #saldo { left: 232px; top: 380px; width: 260px; padding: 16px 18px; text-align: center; }
+  #saldo .cifra { font-size: 38px; margin-top: 6px; }
+  #saldo .dias { margin-top: 8px; color: var(--suave); font-size: 14px; font-weight: 600; }
+  #saldo .barra { height: 8px; border-radius: 99px; background: rgba(255,255,255,.08); margin-top: 12px; overflow: hidden; }
+  #saldo .barra i { display: block; height: 100%; border-radius: 99px; background: var(--azul); }
+
+  #canecas { position: absolute; left: 26px; right: 26px; top: 330px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .caneca { padding: 10px 6px 12px; text-align: center; border-radius: 14px; border: 1.5px solid rgba(255,91,95,.7); background: rgba(40,12,22,.7); box-shadow: 0 0 16px rgba(255,91,95,.3); }
+  .caneca b { display: block; font-size: 12px; color: #ffd2d3; font-weight: 700; }
+  .caneca .cifra { display: block; font-size: 15px; margin-top: 4px; color: var(--rojo); }
+
+  #hormiga { position: absolute; left: 40px; right: 40px; top: 300px; text-align: center; }
+  #hormiga .rejilla { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 14px auto 0; width: 330px; }
+  #hormiga .item { height: 40px; border-radius: 10px; border: 1px solid rgba(90,162,255,.25); display: grid; place-items: center; font-size: 11px; font-weight: 700; color: transparent; }
+  #hormiga .item.on { border-color: rgba(255,91,95,.8); background: rgba(255,91,95,.14); color: #ffb3b5; box-shadow: 0 0 8px rgba(255,91,95,.45); }
+  #hormiga .total { margin-top: 18px; font-size: 44px; color: var(--rojo); text-shadow: 0 0 22px rgba(255,91,95,.6); }
+
+  #telefono { left: 50%; top: 250px; width: 262px; height: 568px; margin-left: -131px; border-radius: 38px; padding: 9px; background: #0b1426;
+    border: 2px solid rgba(140,190,255,.9); box-shadow: 0 0 30px rgba(90,162,255,.55), 0 0 90px rgba(90,162,255,.25); }
+  #telefono .pantalla { position: relative; width: 100%; height: 100%; border-radius: 30px; overflow: hidden; background: #f4f7fb; }
+  #telefono img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+
+  #candado { position: absolute; left: 50%; top: 330px; width: 300px; margin-left: -150px; text-align: center; }
+  #candado .chips { display: flex; flex-direction: column; gap: 10px; margin-top: 26px; align-items: center; }
+  #candado .chip { padding: 10px 16px; border-radius: 99px; border: 1.5px solid rgba(53,214,174,.75); color: #c9fff0; font-weight: 600; font-size: 15px; background: rgba(8,40,40,.6); box-shadow: 0 0 14px rgba(53,214,174,.3); }
+
+  #ahorro { left: 236px; top: 400px; width: 250px; padding: 16px 18px; border-color: rgba(53,214,174,.8); box-shadow: 0 0 22px rgba(53,214,174,.35); }
+  #ahorro .cifra { font-size: 34px; color: var(--agua); margin-top: 6px; text-shadow: 0 0 18px rgba(53,214,174,.5); }
+
+  #cierre { left: 34px; right: 34px; top: 300px; padding: 34px 26px 30px; text-align: center; border-radius: 22px; }
+  #cierre .marca { display: flex; align-items: center; justify-content: center; gap: 12px; }
+  #cierre .logo { width: 52px; height: 52px; border-radius: 14px; background: #0f2240; border: 1.5px solid rgba(140,190,255,.8); display: grid; place-items: center; }
+  #cierre h1 { font-family: "Fraunces", serif; font-weight: 500; font-size: 38px; letter-spacing: -.01em; }
+  #cierre p { margin-top: 18px; font-size: 19px; line-height: 1.4; color: #c6d3ea; }
+  #cierre p em { font-family: "Fraunces", serif; font-style: italic; color: var(--agua); font-size: 22px; }
+  #cierre .boton { display: inline-flex; align-items: center; gap: 8px; margin-top: 26px; padding: 14px 26px; border-radius: 99px; background: var(--azul-2); color: #fff; font-weight: 700; font-size: 18px; box-shadow: 0 0 26px rgba(47,124,246,.7); }
+  #cierre small { display: block; margin-top: 16px; color: var(--suave); font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="lienzo">
+  <div id="piso"></div>
+  <svg id="figura" class="capa glow" viewBox="0 0 540 960" width="540" height="960">
+    <g id="fig" stroke="#bcd8ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <circle id="cabeza" r="17" fill="#0b1a33"/>
+      <path id="cuerpo"/><path id="brazoI"/><path id="brazoD"/><path id="piernaI"/><path id="piernaD"/>
+    </g>
+    <g id="monedas" fill="#ffc24a" stroke="none"></g>
+  </svg>
+
+  <div id="calendario" class="panel"><div class="etq" id="cal-etq">Día 1 de 30</div><div class="rejilla"></div></div>
+  <div id="pago" class="panel"><div class="ico">$</div><div><div class="etq">Te llegó el pago</div><div class="cifra" style="font-size:26px;color:var(--agua)">+$ 2.500.000</div></div></div>
+  <div id="saldo" class="panel"><div class="etq">Tu saldo</div><div class="cifra" id="saldo-cifra">$ 2.500.000</div><div class="barra"><i id="saldo-barra"></i></div><div class="dias" id="saldo-dia">Día 1</div></div>
+  <div id="canecas">
+    <div class="caneca"><b>Domicilios</b><span class="cifra" data-max="420000">$ 0</span></div>
+    <div class="caneca"><b>Antojos</b><span class="cifra" data-max="310000">$ 0</span></div>
+    <div class="caneca"><b>Suscripciones</b><span class="cifra" data-max="95000">$ 0</span></div>
+    <div class="caneca"><b>Tarjeta</b><span class="cifra" data-max="680000">$ 0</span></div>
+  </div>
+  <div id="hormiga"><div class="etq">Gastos pequeños del mes</div><div class="rejilla"></div><div class="cifra total" id="hormiga-total">$ 0</div></div>
+  <div id="telefono" class="panel"><div class="pantalla">
+    <img id="s1" src="7-torta.png" alt=""><img id="s2" src="2-diagnostico.png" alt=""><img id="s3" src="4-asistente.png" alt="">
+  </div></div>
+  <div id="candado">
+    <svg class="glow-agua" width="110" height="130" viewBox="0 0 110 130" fill="none" stroke="#35d6ae" stroke-width="7" stroke-linecap="round"><path d="M28 58V40a27 27 0 0 1 54 0v18"/><rect x="14" y="58" width="82" height="62" rx="14"/><path d="M55 82v14"/></svg>
+    <div class="chips"><span class="chip">Sin conectar tu banco</span><span class="chip">Sin crear cuenta</span><span class="chip">Tus datos se quedan en tu celular</span></div>
+  </div>
+  <div id="ahorro" class="panel"><div class="etq">Ahorrado</div><div class="cifra" id="ahorro-cifra">$ 0</div></div>
+  <div id="cierre" class="panel">
+    <div class="marca"><div class="logo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l5-5 4 4 7-8"/><path d="M15 7h5v5"/></svg></div><h1>Cuentas Claras</h1></div>
+    <p>Ve en qué se va tu dinero<br>y qué hacer para que <em>te alcance.</em></p>
+    <div class="boton">Pruébala gratis <span aria-hidden="true">→</span></div>
+    <small>Sin datos bancarios · Tu información se queda en tu celular</small>
+  </div>
+  <div id="subtitulo"></div>
+</div>
+
+<script>
+// ---------- Utilidades ----------
+const $ = (s) => document.querySelector(s);
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, b) => clamp((t - a) / (b - a));
+const easeOut = (x) => 1 - Math.pow(1 - x, 3);
+const easeInOut = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const lerp = (a, b, x) => a + (b - a) * x;
+const pesos = (n) => "$ " + Math.round(n).toLocaleString("es-CO").replace(/,/g, ".");
+// Aparece en [a, a+e] y desaparece en [b-e, b]
+const visible = (t, a, b, e = .35) => Math.min(prog(t, a, a + e), 1 - prog(t, b - e, b));
+
+// ---------- Guion (tiempos en segundos) ----------
+// Cada frase: [inicio, fin, texto]; *palabra* = resaltada azul, !palabra! = roja, ~palabra~ = verde
+const FRASES = [
+  [0.3, 4.4, "Trabajas *todo* el mes."],
+  [4.5, 7.9, "Por fin llega el ~pago~..."],
+  [8.0, 12.4, "y a los *10 días* ya no queda !nada!."],
+  [12.5, 15.9, "No es que *ganes poco*."],
+  [16.0, 20.9, "Es que !no ves! a dónde se va."],
+  [21.0, 25.4, "Un tinto aquí, un domicilio allá... !$ 380.000! al mes."],
+  [25.5, 29.4, "Imagina verlo *todo claro*."],
+  [29.5, 33.4, "Qué estás haciendo !mal! y cómo ~corregirlo~."],
+  [33.5, 37.0, "Con un asistente que te explica *paso a paso*."],
+  [37.1, 40.4, "Sin conectar tu banco. Tus datos, ~en tu celular~."],
+  [40.5, 44.4, "Y por fin, que la plata ~te alcance~."],
+];
+const DURACION = 49;
+
+// Une palabras resaltadas de varias palabras (ej. *10 días*)
+function partir(txt) {
+  const out = []; let buf = null, mark = null;
+  for (const w of txt.split(" ")) {
+    if (buf) { buf.push(w); if (w.replace(/[.,]+$/, "").endsWith(mark)) { out.push(buf.join(" ")); buf = null; } continue; }
+    const c = w[0];
+    if ("*!~".includes(c) && !w.slice(1).replace(/[.,]+$/, "").endsWith(c)) { buf = [w]; mark = c; continue; }
+    out.push(w);
+  }
+  if (buf) out.push(buf.join(" "));
+  return out;
+}
+function claseDe(w) { const c = w[0]; return c === "*" ? "hl" : c === "!" ? "hl rojo" : c === "~" ? "hl agua" : ""; }
+function limpiar(w) { return w.replace(/^[*!~]/, "").replace(/[*!~]([.,]*)$/, "$1"); }
+
+const sub = $("#subtitulo");
+let fraseActual = -1;
+function pintarSubtitulo(t) {
+  const i = FRASES.findIndex(([a, b]) => t >= a && t < b);
+  if (i !== fraseActual) {
+    fraseActual = i;
+    sub.innerHTML = i < 0 ? "" : partir(FRASES[i][2]).map((w) => `<span class="${claseDe(w)}">${limpiar(w)}</span>`).join(" ");
+  }
+  if (i < 0) return;
+  const [a, b] = FRASES[i];
+  const spans = sub.children, n = spans.length, dur = Math.min(1.6, (b - a) * .5);
+  for (let k = 0; k < n; k++) {
+    const x = easeOut(prog(t, a + (dur * k) / n, a + (dur * k) / n + .22));
+    const salida = 1 - prog(t, b - .2, b);
+    spans[k].style.opacity = x * salida;
+    spans[k].style.transform = `translateY(${(1 - x) * 14}px)`;
+  }
+}
+
+// ---------- Figura ----------
+const POSES = {
+  parado:   { cab: [0,-172], cue: [0,-152], cad: [0,-82], ci: [-20,-118], mi: [-26,-84], cd: [20,-118], md: [26,-84], ri: [-10,-42], pi: [-16,0], rd: [10,-42], pd: [16,0] },
+  trabajo:  { cab: [6,-168], cue: [2,-150], cad: [0,-82], ci: [-18,-118], mi: [-20,-86], cd: [26,-122], md: [44,-128], ri: [-10,-42], pi: [-16,0], rd: [10,-42], pd: [16,0] },
+  recibe:   { cab: [2,-174], cue: [0,-152], cad: [0,-82], ci: [-22,-120], mi: [-28,-88], cd: [30,-150], md: [44,-178], ri: [-10,-42], pi: [-16,0], rd: [10,-42], pd: [16,0] },
+  triste:   { cab: [14,-148], cue: [6,-142], cad: [0,-82], ci: [-8,-110], mi: [-6,-76], cd: [14,-110], md: [16,-76], ri: [-8,-42], pi: [-12,0], rd: [8,-42], pd: [12,0] },
+  piensa:   { cab: [0,-170], cue: [0,-150], cad: [0,-82], ci: [-20,-116], mi: [-24,-84], cd: [26,-126], md: [12,-160], ri: [-10,-42], pi: [-16,0], rd: [10,-42], pd: [16,0] },
+  celebra:  { cab: [0,-176], cue: [0,-154], cad: [0,-84], ci: [-32,-176], mi: [-48,-206], cd: [32,-176], md: [48,-206], ri: [-16,-42], pi: [-26,0], rd: [16,-42], pd: [26,0] },
+};
+// [tiempo, pose, x]
+const GUION_FIG = [
+  [0, "trabajo", 150], [4.3, "trabajo", 150], [5.0, "recibe", 150], [7.8, "recibe", 150], [8.6, "parado", 150], [10.6, "triste", 150],
+  [12.6, "triste", 150], [13.6, "piensa", 150], [16.0, "parado", 270], [20.9, "parado", 270], [21.4, "triste", 270], [25.4, "triste", 270],
+  [40.2, "parado", 150], [40.6, "parado", 150], [41.3, "celebra", 150], [44.5, "celebra", 150],
+];
+function poseEn(t) {
+  let k = GUION_FIG.findIndex(([tt]) => tt > t);
+  if (k === -1) k = GUION_FIG.length;
+  const A = GUION_FIG[Math.max(0, k - 1)], B = GUION_FIG[Math.min(GUION_FIG.length - 1, k)];
+  const x = A === B ? 0 : easeInOut(prog(t, A[0], B[0]));
+  const pa = POSES[A[1]], pb = POSES[B[1]], p = {};
+  for (const j in pa) p[j] = [lerp(pa[j][0], pb[j][0], x), lerp(pa[j][1], pb[j][1], x)];
+  return { p, x: lerp(A[2], B[2], x) };
+}
+const SUELO = 740;
+function pintarFigura(t) {
+  const { p, x: ox } = poseEn(t);
+  // respiración y paso
+  const resp = Math.sin(t * 2.4) * 1.6;
+  const caminando = t > 15.6 && t < 16.4;
+  if (caminando) { const f = Math.sin(t * 22) * 10; p.pi[0] += f; p.pd[0] -= f; p.ri[0] += f / 2; p.rd[0] -= f / 2; }
+  if (t < 4.3) { const tecla = Math.sin(t * 16) * 3; p.md[1] += tecla; }
+  const P = (k) => `${(ox + p[k][0]).toFixed(1)} ${(SUELO + p[k][1] + (["cab","cue","ci","mi","cd","md"].includes(k) ? resp : 0)).toFixed(1)}`;
+  $("#cabeza").setAttribute("cx", ox + p.cab[0]); $("#cabeza").setAttribute("cy", SUELO + p.cab[1] + resp);
+  $("#cuerpo").setAttribute("d", `M${P("cue")}L${P("cad")}`);
+  $("#brazoI").setAttribute("d", `M${P("cue")}L${P("ci")}L${P("mi")}`);
+  $("#brazoD").setAttribute("d", `M${P("cue")}L${P("cd")}L${P("md")}`);
+  $("#piernaI").setAttribute("d", `M${P("cad")}L${P("ri")}L${P("pi")}`);
+  $("#piernaD").setAttribute("d", `M${P("cad")}L${P("rd")}L${P("pd")}`);
+  const op = Math.max(visible(t, 0, 21.2, .4), visible(t, 40.2, 45.2, .5));
+  $("#fig").style.opacity = op;
+  const feliz = prog(t, 40.6, 41.4), triste = Math.max(visible(t, 9.6, 16.0, .8), visible(t, 21.0, 25.6, .6));
+  $("#fig").setAttribute("stroke", triste > .5 ? "#ffc9cb" : feliz > .5 ? "#c8fff0" : "#bcd8ff");
+  $("#figura").setAttribute("class", "capa " + (triste > .5 ? "glow-rojo" : feliz > .5 ? "glow-agua" : "glow"));
+}
+
+// ---------- Escenas ----------
+const cal = $("#calendario .rejilla");
+for (let i = 0; i < 30; i++) cal.insertAdjacentHTML("beforeend", '<div class="dia"></div>');
+const horm = $("#hormiga .rejilla");
+const GASTOS = ["Tinto", "Domi", "Snack", "App", "Taxi", "Tinto", "Pan", "Domi", "Gaseo", "Tinto", "Domi", "Dulce", "Taxi", "Tinto", "Snack", "Domi", "App", "Tinto", "Pan", "Domi", "Tinto", "Taxi", "Snack", "Domi"];
+GASTOS.forEach((g) => horm.insertAdjacentHTML("beforeend", `<div class="item">${g}</div>`));
+
+function mostrar(el, o, dy = 0, esc = 1) {
+  el.style.opacity = o;
+  el.style.visibility = o < .01 ? "hidden" : "visible";
+  el.style.transform = `translateY(${dy}px) scale(${esc})`;
+}
+
+function render(t) {
+  pintarSubtitulo(t);
+  pintarFigura(t);
+  $("#piso").style.opacity = Math.max(visible(t, 0, 21.2, .4), visible(t, 40.2, 45.2, .5));
+
+  // 1. Calendario: 30 días de trabajo
+  let o = visible(t, .2, 4.5);
+  mostrar($("#calendario"), o, (1 - easeOut(prog(t, .2, .8))) * 20);
+  const dias = Math.max(1, Math.round(lerp(1, 30, easeInOut(prog(t, .6, 4.0)))));
+  $("#cal-etq").textContent = `Día ${dias} de 30`;
+  [...cal.children].forEach((d, i) => d.classList.toggle("ok", i < dias));
+
+  // 2. Llega el pago
+  o = visible(t, 4.8, 8.1);
+  mostrar($("#pago"), o, (1 - easeOut(prog(t, 4.8, 5.4))) * -30, lerp(.9, 1, easeOut(prog(t, 4.8, 5.4))));
+
+  // 3. Saldo que se derrite
+  o = visible(t, 8.0, 15.8, .4);
+  mostrar($("#saldo"), o);
+  const caida = easeInOut(prog(t, 8.6, 11.6));
+  const saldo = 2500000 * (1 - caida);
+  $("#saldo-cifra").textContent = pesos(saldo);
+  $("#saldo-cifra").style.color = caida > .97 ? "var(--rojo)" : "var(--texto)";
+  $("#saldo-cifra").style.textShadow = caida > .97 ? "0 0 22px rgba(255,91,95,.7)" : "none";
+  $("#saldo-barra").style.width = (100 * (1 - caida)) + "%";
+  $("#saldo-barra").style.background = caida > .7 ? "var(--rojo)" : "var(--azul)";
+  $("#saldo-dia").textContent = `Día ${Math.max(1, Math.round(lerp(1, 10, caida)))}`;
+
+  // 4. Canecas: a dónde se fue
+  o = visible(t, 16.2, 21.0);
+  mostrar($("#canecas"), o, (1 - easeOut(prog(t, 16.2, 16.8))) * 20);
+  [...document.querySelectorAll("#canecas .cifra")].forEach((c, i) => {
+    c.textContent = pesos(+c.dataset.max * easeOut(prog(t, 16.8 + i * .35, 19.8 + i * .2)));
+  });
+  // monedas que salen de la mano hacia las canecas
+  const g = $("#monedas"); let html = "";
+  if (t > 16.6 && t < 20.4) {
+    for (let k = 0; k < 16; k++) {
+      const t0 = 16.6 + k * .2, x = prog(t, t0, t0 + .8);
+      if (x <= 0 || x >= 1) continue;
+      const dest = [80, 205, 330, 455][k % 4];
+      const sx = 296, sy = 616, ex = dest, ey = 400;
+      const px = lerp(sx, ex, x), py = lerp(sy, ey, x) - Math.sin(Math.PI * x) * 60;
+      html += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="7" opacity="${(1 - x * .3).toFixed(2)}"/>`;
+    }
+  }
+  g.innerHTML = html;
+
+  // 5. Gastos hormiga
+  o = visible(t, 21.0, 25.4);
+  mostrar($("#hormiga"), o);
+  const nItems = Math.round(lerp(0, GASTOS.length, easeInOut(prog(t, 21.4, 24.4))));
+  [...horm.children].forEach((d, i) => d.classList.toggle("on", i < nItems));
+  $("#hormiga-total").textContent = pesos(380000 * easeInOut(prog(t, 21.4, 24.6)));
+
+  // 6. El teléfono con la app
+  o = visible(t, 25.5, 37.1, .5);
+  mostrar($("#telefono"), o, (1 - easeOut(prog(t, 25.5, 26.4))) * 120, lerp(.92, 1, easeOut(prog(t, 25.5, 26.4))));
+  $("#s1").style.opacity = 1;
+  $("#s2").style.opacity = prog(t, 29.4, 29.8);
+  $("#s3").style.opacity = prog(t, 33.4, 33.8);
+  // pequeño desplazamiento dentro de la pantalla, como si se usara
+  $("#s2").style.transform = `translateY(${-easeInOut(prog(t, 30.6, 33.0)) * 60}px)`;
+
+  // 7. Candado y privacidad
+  o = visible(t, 37.2, 40.5);
+  mostrar($("#candado"), o, (1 - easeOut(prog(t, 37.2, 37.8))) * 20);
+  [...document.querySelectorAll("#candado .chip")].forEach((c, i) => {
+    const x = easeOut(prog(t, 37.6 + i * .35, 38.0 + i * .35));
+    c.style.opacity = x; c.style.transform = `translateY(${(1 - x) * 12}px)`;
+  });
+
+  // 8. Ahorro que sube
+  o = visible(t, 40.6, 45.0);
+  mostrar($("#ahorro"), o, (1 - easeOut(prog(t, 40.6, 41.2))) * 20);
+  $("#ahorro-cifra").textContent = pesos(1200000 * easeOut(prog(t, 41.0, 44.0)));
+
+  // 9. Cierre
+  o = prog(t, 45.0, 45.6);
+  mostrar($("#cierre"), o, (1 - easeOut(prog(t, 45.0, 45.8))) * 24, lerp(.96, 1, easeOut(prog(t, 45.0, 45.8))));
+  const pulso = 1 + Math.sin(Math.max(0, t - 46.2) * 5) * .025 * prog(t, 46.2, 46.6);
+  $("#cierre .boton").style.transform = `scale(${pulso})`;
+}
+
+window.render = render;
+window.DURACION = DURACION;
+// Vista previa en vivo si se abre en el navegador (?vivo)
+if (location.search.includes("vivo")) {
+  const t0 = performance.now();
+  const loop = () => { render(((performance.now() - t0) / 1000) % DURACION); requestAnimationFrame(loop); };
+  loop();
+} else render(0);
+</script>
+</body>
+</html>
