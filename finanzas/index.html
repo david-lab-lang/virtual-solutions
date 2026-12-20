@@ -115,9 +115,9 @@
 
     <nav class="navegacion" aria-label="Secciones">
       <button type="button" data-ir="inicio" aria-current="page"><svg class="i"><use href="#i-inicio"/></svg>Inicio</button>
+      <button type="button" data-ir="asistente"><span class="nav-icono"><svg class="i"><use href="#i-chat"/></svg><span class="punto-nuevo" id="punto-asistente" hidden></span></span>Asistente</button>
       <button type="button" data-ir="movimientos"><svg class="i"><use href="#i-lista"/></svg>Movimientos</button>
       <button type="button" data-ir="analisis"><svg class="i"><use href="#i-grafico"/></svg>Análisis</button>
-      <button type="button" data-ir="asistente"><span class="nav-icono"><svg class="i"><use href="#i-chat"/></svg><span class="punto-nuevo" id="punto-asistente" hidden></span></span>Asistente</button>
       <button type="button" data-ir="ajustes"><svg class="i"><use href="#i-ajustes"/></svg>Ajustes</button>
     </nav>
 
@@ -338,13 +338,19 @@
               </div>
             </div>
             <div class="interruptor" style="margin-top:8px">
-              <span>Usar el asistente con IA<small>Tus preguntas se envían a nuestro proveedor de IA (Anthropic) solo para responderte. Si lo desactivas, el asistente responde en modo básico sin enviar nada.</small></span>
+              <span>Usar el asistente con IA<small>Tus preguntas se envían a nuestro proveedor de IA (Anthropic) solo para responderte. Si lo desactivas, el asistente guiado responde sin enviar nada.</small></span>
               <input type="checkbox" id="ajuste-ia" aria-label="Usar el asistente con IA">
             </div>
             <div class="interruptor" style="margin-top:8px">
               <span>Compartir resumen con el asistente<small>Para respuestas personalizadas, la IA recibe tus saldos y tus últimos movimientos (sin tu nombre ni tus notas). Desactívalo y solo recibirá tu pregunta.</small></span>
               <input type="checkbox" id="ajuste-compartir" aria-label="Compartir resumen con el asistente">
             </div>
+          </article>
+
+          <article class="tarjeta" aria-labelledby="titulo-ayuda">
+            <div class="tarjeta-titulo"><h2 id="titulo-ayuda">Ayuda</h2></div>
+            <p class="suave" style="margin-bottom:16px">Repasa en un minuto cómo funciona la app y cómo sacarle provecho al asistente.</p>
+            <button class="boton boton-borde boton-bloque" type="button" data-guia>Ver la guía de la app</button>
           </article>
 
           <article class="tarjeta ancho-total" aria-labelledby="titulo-datos">
@@ -455,6 +461,22 @@
   </dialog>
 
   <!-- ================= DIÁLOGO: PIN ================= -->
+  <dialog id="dialogo-guia" class="dialogo-guia" aria-labelledby="guia-titulo">
+    <div class="dialogo-cabecera">
+      <span class="antetitulo" id="guia-paso">1 de 4</span>
+    </div>
+    <div class="dialogo-cuerpo guia-cuerpo">
+      <span class="guia-icono" aria-hidden="true"><svg class="i"><use id="guia-icono-uso" href="#i-chat"/></svg></span>
+      <h2 id="guia-titulo"></h2>
+      <div id="guia-texto"></div>
+      <div class="guia-puntos" id="guia-puntos" aria-hidden="true"></div>
+      <div class="dos-columnas">
+        <button class="boton boton-borde" type="button" id="guia-atras">Atrás</button>
+        <button class="boton" type="button" id="guia-siguiente">Siguiente</button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog id="dialogo-pin" aria-labelledby="pin-titulo">
     <div class="dialogo-cabecera">
       <h2 id="pin-titulo">Crea tu PIN</h2>

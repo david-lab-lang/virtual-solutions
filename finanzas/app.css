@@ -452,6 +452,29 @@ details.tabla-datos summary { cursor: pointer; font-weight: 600; color: var(--te
 .avatar-ia { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--marino); color: var(--fondo); }
 .insignia { font-size: .6875rem; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--tenue); color: var(--texto-suave); white-space: nowrap; }
 .chat-mensajes { overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+/* Guía de bienvenida */
+.dialogo-guia .dialogo-cabecera { justify-content: space-between; }
+.guia-cuerpo { text-align: center; display: grid; gap: 14px; justify-items: center; }
+.guia-icono { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 20px; background: var(--primario); }
+.guia-icono svg { width: 30px; height: 30px; stroke: #fff; }
+.guia-cuerpo h2 { font-size: 1.5rem; margin: 0; }
+#guia-texto { color: var(--texto-suave); line-height: 1.55; text-align: left; }
+#guia-texto p + p, #guia-texto p + ul, #guia-texto ul + p { margin-top: 10px; }
+#guia-texto ul { margin: 0; padding-left: 20px; }
+#guia-texto li + li { margin-top: 4px; }
+#guia-texto strong { color: var(--texto); }
+.guia-puntos { display: flex; gap: 6px; }
+.guia-puntos span { width: 8px; height: 8px; border-radius: 50%; background: var(--linea); }
+.guia-puntos span.activo { background: var(--primario); width: 22px; border-radius: 4px; }
+.guia-cuerpo .dos-columnas { width: 100%; }
+
+/* Opciones del asistente guiado (botones debajo de la respuesta) */
+.opciones { align-self: flex-start; display: flex; flex-wrap: wrap; gap: 8px; max-width: 100%; }
+.opcion { border: 1px solid var(--primario); background: var(--blanco); color: var(--primario); border-radius: 999px; padding: 8px 14px; font-size: .8125rem; font-weight: 600; text-align: left; cursor: pointer; }
+.opcion:hover { background: var(--tenue); }
+.opcion-accion { background: var(--primario); color: #fff; }
+.opcion-accion:hover { background: var(--primario-hover); }
+
 /* Asistente en Inicio */
 .tarjeta-asistente { display: grid; gap: 14px; border: 1px solid var(--linea); }
 .tarjeta-asistente.destacada { border: 2px solid var(--primario); box-shadow: 0 6px 24px rgba(29, 78, 216, .12); }

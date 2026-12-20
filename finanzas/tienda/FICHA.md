@@ -84,7 +84,7 @@ Cuentas Claras is a personal budgeting tool. It does not connect to banks, move 
 
 To review quickly: on the welcome screen tap "Usar datos de ejemplo" to load sample data. All screens (Inicio, Movimientos, Análisis with Diagnóstico, Asistente, Ajustes) are then filled.
 
-Data is stored only on the device (encrypted with AES-GCM when the user sets a PIN). The optional AI assistant (Asistente tab) asks for explicit permission before sending anything; it sends the question and, only if the user agrees in a second prompt, a summary without name or notes, to our server and to Anthropic (Claude) to generate the answer. Declining keeps the assistant in an offline "Modo básico". AI answers have a "Reportar respuesta" button.
+Data is stored only on the device (encrypted with AES-GCM when the user sets a PIN). The optional AI assistant (Asistente tab) asks for explicit permission before sending anything; it sends the question and, only if the user agrees in a second prompt, a summary without name or notes, to our server and to Anthropic (Claude) to generate the answer. Declining keeps the assistant in an offline guided mode ("Guiado") with tappable options. AI answers have a "Reportar respuesta" button.
 
 Contact: [nombre] · [teléfono] · [correo]
 ```

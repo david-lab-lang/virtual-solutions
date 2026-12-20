@@ -16,6 +16,7 @@ App sencilla para administrar el dinero personal (o el de un negocio) en tiempo 
   | Guardar | Disponible → Ahorrado |
   | Invertir | Disponible → Invertido |
   | Liquidar | Ahorrado o Invertido → Disponible (la ganancia suma al total) |
+- **Guía de bienvenida** de 4 pasos la primera vez (se puede repetir desde Ajustes → Ayuda o desde el asistente).
 - **Asistente a la vista desde Inicio**: una tarjeta para preguntar con sugerencias. A quien empieza le aparece arriba de todo, con preguntas de uso de la app.
 - **Movimientos**: historial agrupado por día, filtros por tipo y mes, búsqueda, edición y borrado con opción de deshacer.
 - **Análisis**: entradas y salidas por mes, en qué categorías se va el dinero, cuánto se ahorra e invierte.
@@ -29,7 +30,7 @@ App sencilla para administrar el dinero personal (o el de un negocio) en tiempo 
   - qué parte de los gastos cubre ya el ingreso pasivo.
 
   Los dos puntos más urgentes aparecen en Inicio. Los principios vienen de la educación financiera clásica (por ejemplo, *El cuadrante del flujo de dinero*), con textos propios.
-- **Asistente con IA** (Claude) que responde con base en los datos del usuario y conoce cómo funciona la app (guía en `guia.json`). Si no hay servidor de IA, funciona un asistente básico sin conexión que usa la misma guía.
+- **Asistente con IA** (Claude) que responde con base en los datos del usuario y conoce cómo funciona la app (guía en `guia.json`). Si no hay IA (por ejemplo, usuarios sin plan premium), funciona un asistente guiado sin conexión: usa la misma guía y, después de cada respuesta, muestra botones con los siguientes pasos.
 - **Seguridad y control**:
   - Los datos se guardan solo en el dispositivo (no hay base de datos en un servidor).
   - PIN de 6 dígitos: cifra todo con AES-256 (clave derivada con PBKDF2) y bloquea la app por inactividad. Tras 5 intentos fallidos hay esperas crecientes.
@@ -40,7 +41,7 @@ App sencilla para administrar el dinero personal (o el de un negocio) en tiempo 
 ## Cómo usarla
 
 ### Solo la app (sin IA)
-Sube la carpeta `finanzas/` a cualquier hosting (por ejemplo, Hostinger) y abre `https://tu-dominio.com/finanzas/`. El asistente funcionará en **modo básico**.
+Sube la carpeta `finanzas/` a cualquier hosting (por ejemplo, Hostinger) y abre `https://tu-dominio.com/finanzas/`. El asistente funcionará en **modo guiado** (sin IA).
 
 > El PIN necesita que la página se abra con **https** (o en `localhost`).
 
@@ -84,14 +85,14 @@ El asistente elige solo el mejor modo disponible:
 
 1. **Dentro de claude.ai** (vista previa): conversa con Claude directamente. La primera vez pide permiso al usuario.
 2. **Con el servidor** (`finanzas/servidor`): conversa con Claude usando tu clave de la API.
-3. **Modo básico**: sin IA. Responde a preguntas frecuentes, da consejos distintos y explica cálculos (porcentajes, regla 50/30/20, metas de ahorro, interés compuesto, operaciones) paso a paso.
+3. **Asistente guiado**: sin IA. Después de cada respuesta muestra botones con los siguientes pasos, para que nadie quede sin saber qué hacer. Responde a preguntas frecuentes, da consejos distintos y explica cálculos (porcentajes, regla 50/30/20, metas de ahorro, interés compuesto, operaciones) paso a paso.
 
 En los modos con IA, Claude recibe `instrucciones-ia.md` + `guia.json` y una herramienta `calcular` (de `calculo.js`): hace cada operación con la herramienta para que los números sean exactos y explica el proceso como un profesor.
 
 ## Enseñarle al asistente
 
 Todo lo que el asistente sabe sobre la app está en `guia.json`. Cada tema tiene:
-- `claves`: frases (en minúsculas y sin tildes) con las que el modo básico reconoce la pregunta.
+- `claves`: frases (en minúsculas y sin tildes) con las que el asistente guiado reconoce la pregunta.
 - `respuesta`: el texto que se muestra. Admite `**negrita**`, `*cursiva*` y listas con `- `.
 
 El asistente con IA recibe la guía completa en sus instrucciones, así que al editar este archivo ambos modos aprenden lo mismo. Para cambiar su personalidad, temas o límites, edita `instrucciones-ia.md`. Reinicia el servidor después de cambiar cualquiera de los dos.

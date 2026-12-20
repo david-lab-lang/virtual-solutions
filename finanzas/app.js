@@ -437,6 +437,7 @@
     irA(["inicio", "movimientos", "analisis", "asistente", "ajustes"].includes(desdeHash) ? desdeHash : "inicio", false);
     renderTodo();
     setTimeout(comprobarIA, 0);
+    if (!estado.ajustes.vioGuia) setTimeout(() => { if (estado && !document.querySelector("dialog[open]")) abrirGuia(); }, 500);
   }
 
   /* ---------- Bloqueo con PIN ---------- */
@@ -1454,14 +1455,16 @@
   let sampleIA = null;          // Claude dentro de claude.ai
   let comprobandoIA = null;
   let contextoIA = null;        // instrucciones + guía, para la IA
-  let ultimoTema = null;        // memoria corta del modo básico
+  let ultimoTema = null;        // memoria corta del asistente guiado
   let indiceConsejo = 0;
   let pensando = false;
   let controlIA = null;
 
   function iniciarChat() {
     const nombre = estado.nombre ? `, ${estado.nombre}` : "";
-    chat = [{ rol: "ia", texto: `¡Hola${nombre}! Soy tu asistente financiero. Puedo revisar tus números contigo, explicarte cálculos paso a paso (porcentajes, intereses, metas de ahorro, cuotas), darte ideas para ahorrar y enseñarte a usar la app. ¿Por dónde empezamos?` }];
+    chat = [{ rol: "ia", opciones: opcionesPara("menu"), texto: esNuevo()
+      ? `¡Hola${nombre}! Soy tu asistente. Si es tu primera vez, empieza por aquí: toca una opción y te explico paso a paso. También puedes escribirme con tus palabras.`
+      : `¡Hola${nombre}! Soy tu asistente financiero. Puedo revisar tus números contigo, explicarte cálculos paso a paso, darte ideas para ahorrar y enseñarte a usar la app. ¿Por dónde empezamos?` }];
     $("#sugerencias").innerHTML = (esNuevo() ? [...SUGERENCIAS_NUEVO, ...SUGERENCIAS.filter((x) => x !== "¿Cómo funciona la app?")] : SUGERENCIAS).map((s) => `<button type="button" class="chip" data-sugerencia="${escapar(s)}">${escapar(s)}</button>`).join("");
     renderNotaIA();
   }
@@ -1474,7 +1477,7 @@
       ? (estado.ajustes.compartirIA
         ? "Para personalizar sus respuestas, la IA recibe un resumen de tus saldos y movimientos recientes (sin tus notas). Puedes desactivarlo en Ajustes. Sus respuestas son orientativas y no reemplazan la asesoría de un profesional."
         : "No estás compartiendo tu resumen con la IA: solo recibe tus preguntas. Sus respuestas son orientativas y no reemplazan la asesoría de un profesional.")
-      : "Modo básico: respuestas automáticas a partir de tus datos, sin IA. Son orientativas y no reemplazan la asesoría de un profesional financiero.";
+      : "Asistente guiado: responde con tus datos y con la guía de la app, sin IA. Toca las opciones o escribe tu pregunta. Sus respuestas son orientativas y no reemplazan la asesoría de un profesional financiero.";
   }
   function formatearRespuesta(texto) {
     const bloques = escapar(texto)
@@ -1493,7 +1496,9 @@
   function htmlBurbuja(m, i) {
     const burbuja = `<div class="burbuja ${m.rol === "yo" ? "burbuja-yo" : "burbuja-ia"}">${m.texto ? formatearRespuesta(m.texto) : PUNTOS}</div>`;
     // Las respuestas generadas por IA se pueden reportar (requisito de las tiendas para IA generativa)
-    return m.ia && m.texto ? burbuja + `<button type="button" class="reportar" data-reportar="${i}">Reportar respuesta</button>` : burbuja;
+    const reporte = m.ia && m.texto ? `<button type="button" class="reportar" data-reportar="${i}">Reportar respuesta</button>` : "";
+    const opciones = m.opciones && m.texto && i === chat.length - 1 && !pensando ? htmlOpciones(m.opciones) : "";
+    return burbuja + reporte + opciones;
   }
   $("#chat-mensajes").addEventListener("click", async (e) => {
     const b = e.target.closest("[data-reportar]");
@@ -1507,6 +1512,9 @@
   function renderChat() {
     const c = $("#chat-mensajes");
     c.innerHTML = chat.map((m, i) => htmlBurbuja(m, i)).join("");
+    // Si la última respuesta ya trae opciones, no repetir sugerencias al pie
+    const ultima = chat[chat.length - 1];
+    $("#sugerencias").hidden = !!(ultima && ultima.opciones && ultima.texto && !pensando);
     c.scrollTop = c.scrollHeight;
   }
   function actualizarUltimaBurbuja() {
@@ -1549,7 +1557,7 @@
   }
   function actualizarInsignia() {
     const conIA = iaActiva();
-    $("#modo-ia").textContent = modoIA ? (conIA ? "IA conectada" : "Modo básico") : "Conectando…";
+    $("#modo-ia").textContent = modoIA ? (conIA ? "Con IA" : "Guiado") : "Conectando…";
     $("#modo-ia").title = conIA ? "Respuestas generadas con inteligencia artificial (Claude)" : "Respuestas automáticas a partir de tus datos, sin IA";
     renderNotaIA();
   }
@@ -1647,7 +1655,7 @@
   async function pedirPermisoIA() {
     const usar = await confirmar({
       titulo: "¿Usar el asistente con IA?",
-      texto: "Para responderte con inteligencia artificial, tu pregunta y la conversación se envían a nuestro servidor y a Anthropic, el proveedor de la IA (Claude), solo para generar la respuesta. No se envían tu nombre ni tus notas. Si prefieres no hacerlo, te respondo en modo básico sin enviar nada. Puedes cambiarlo en Ajustes.",
+      texto: "Para responderte con inteligencia artificial, tu pregunta y la conversación se envían a nuestro servidor y a Anthropic, el proveedor de la IA (Claude), solo para generar la respuesta. No se envían tu nombre ni tus notas. Si prefieres no hacerlo, te respondo con el asistente guiado sin enviar nada. Puedes cambiarlo en Ajustes.",
       boton: "Sí, usar IA", peligro: false,
     });
     estado.ajustes.permisoIA = usar;
@@ -1660,6 +1668,45 @@
     }
     guardar(); renderAjustes(); actualizarInsignia();
   }
+
+  /* ---------- Guía de bienvenida ---------- */
+  const PASOS_GUIA = [
+    { icono: "i-chat", titulo: "Tu asistente te acompaña",
+      texto: "No necesitas saber de finanzas ni conocer la app. Abre el **Asistente** (arriba en Inicio o en la pestaña) y:\n\n- **Toca una opción**: después de cada respuesta te muestra los siguientes pasos.\n- O **escribe tu pregunta** con tus palabras: \"¿cómo registro un gasto?\", \"¿cuánto es el 20% de 2 millones?\"." },
+    { icono: "i-mas", titulo: "Anota cada movimiento",
+      texto: "Toca **Nuevo movimiento** y elige qué pasó: recibiste, compraste, pagaste, guardaste… Cada tipo te explica qué hace con tu dinero.\n\nEscribe el valor como lo dirías: \"200 mil\" o \"1,5 millones\". Entre más completo anotes, mejor te ayuda la app." },
+    { icono: "i-grafico", titulo: "Mira en qué se te va el dinero",
+      texto: "Pregúntale al asistente **\"¿Cómo voy este mes?\"** y te dirá qué estás haciendo bien y qué deberías corregir, con tus propias cifras.\n\nSi te gustan los gráficos, están en **Análisis**." },
+    { icono: "i-escudo", titulo: "Tus datos se quedan contigo",
+      texto: "Todo se guarda solo en tu teléfono: no hay cuentas ni datos de tu banco.\n\nEn **Ajustes** puedes activar un **PIN** para cifrarlo y descargar una copia de seguridad." },
+  ];
+  let pasoGuia = 0;
+  const dlgGuia = $("#dialogo-guia");
+  function pintarGuia() {
+    const p = PASOS_GUIA[pasoGuia], ultimo = pasoGuia === PASOS_GUIA.length - 1;
+    $("#guia-paso").textContent = `${pasoGuia + 1} de ${PASOS_GUIA.length}`;
+    $("#guia-icono-uso").setAttribute("href", "#" + p.icono);
+    $("#guia-titulo").textContent = p.titulo;
+    $("#guia-texto").innerHTML = formatearRespuesta(p.texto);
+    $("#guia-puntos").innerHTML = PASOS_GUIA.map((_, i) => `<span class="${i === pasoGuia ? "activo" : ""}"></span>`).join("");
+    $("#guia-atras").textContent = pasoGuia === 0 ? "Saltar" : "Atrás";
+    $("#guia-siguiente").textContent = ultimo ? "Preguntar al asistente" : "Siguiente";
+  }
+  function abrirGuia() {
+    pasoGuia = 0; pintarGuia();
+    if (!dlgGuia.open) dlgGuia.showModal();
+  }
+  function cerrarGuia(irAlAsistente = false) {
+    dlgGuia.close();
+    if (estado && !estado.ajustes.vioGuia) { estado.ajustes.vioGuia = true; guardar(); }
+    if (irAlAsistente) { irA("asistente"); setTimeout(() => $("#chat-entrada").focus(), 50); }
+  }
+  $("#guia-siguiente").addEventListener("click", () => {
+    if (pasoGuia < PASOS_GUIA.length - 1) { pasoGuia++; pintarGuia(); } else cerrarGuia(true);
+  });
+  $("#guia-atras").addEventListener("click", () => { if (pasoGuia === 0) cerrarGuia(); else { pasoGuia--; pintarGuia(); } });
+  dlgGuia.addEventListener("cancel", () => { if (estado && !estado.ajustes.vioGuia) { estado.ajustes.vioGuia = true; guardar(); } });
+  document.addEventListener("click", (e) => { if (e.target.closest("[data-guia]")) abrirGuia(); });
 
   // Preguntar desde Inicio: abre el asistente y envía la pregunta
   function preguntarDesdeInicio(texto) {
@@ -1677,6 +1724,54 @@
   $("#sugerencias-inicio").addEventListener("click", (e) => {
     const b = e.target.closest("[data-preguntar]");
     if (b) preguntarDesdeInicio(b.dataset.preguntar);
+  });
+
+  // Botones que siguen a cada respuesta del asistente guiado: nunca queda en un callejón sin salida
+  const ACCIONES = {
+    guia: { texto: "Ver la guía de la app", hacer: () => abrirGuia() },
+    analisis: { texto: "Ver mis gráficos", hacer: () => irA("analisis") },
+    registrar: { texto: "Registrar un movimiento", hacer: () => abrirSelectorTipo() },
+    movimientos: { texto: "Ver mis movimientos", hacer: () => irA("movimientos") },
+    pin: { texto: "Ir a Ajustes", hacer: () => irA("ajustes") },
+  };
+  const MENU_ASISTENTE = ["¿Cómo voy este mes?", "¿En qué gasto más?", "¿Cuánto dinero tengo?", "Dame un consejo para ahorrar", "Hacer un cálculo", "@guia"];
+  const MENU_NUEVO = ["¿Cómo empiezo?", "¿Cómo registro un gasto?", "¿Qué es Guardar e Invertir?", "¿Qué puedes hacer?", "@guia"];
+  const OPCIONES_TEMA = {
+    diagnostico: ["¿En qué gasto más?", "Dame un consejo para ahorrar", "@analisis"],
+    gastos: ["¿Qué estoy haciendo mal con mi dinero?", "Dame un consejo para ahorrar", "@movimientos"],
+    saldo: ["¿En qué gasto más?", "¿Cómo voy este mes?", "¿Puedo gastar 200 mil?"],
+    ingresos: ["¿En qué gasto más?", "¿Cómo voy este mes?"],
+    consejo: ["Otro consejo", "¿Qué estoy haciendo mal con mi dinero?"],
+    gastar: ["¿Cuánto dinero tengo?", "¿En qué gasto más?"],
+    ahorro: ["Quiero ahorrar 6 millones en 12 meses", "Dame un consejo para ahorrar"],
+    inversion: ["Si invierto 5 millones al 11% anual, ¿cuánto tendré en 2 años?", "¿Qué es el interés compuesto?"],
+    meta: ["Si invierto 5 millones al 11% anual, ¿cuánto tendré en 2 años?", "Dame un consejo para ahorrar"],
+    interes: ["Quiero ahorrar 6 millones en 12 meses", "¿Qué es la inflación?"],
+    porcentaje: ["Aplica la regla 50/30/20 a un salario de 3 millones", "Quiero ahorrar 6 millones en 12 meses"],
+    reparto: ["¿En qué gasto más?", "Dame un consejo para ahorrar"],
+    operacion: ["¿Cuánto es el 20% de 1,5 millones?", "Quiero ahorrar 6 millones en 12 meses"],
+    calculos: ["¿Cuánto es el 20% de 1,5 millones?", "Quiero ahorrar 6 millones en 12 meses", "Si invierto 5 millones al 11% anual, ¿cuánto tendré en 2 años?", "Aplica la regla 50/30/20 a un salario de 3 millones"],
+    concepto: ["¿Qué es un activo y un pasivo?", "¿Qué es el interés compuesto?", "¿Cómo voy este mes?"],
+    seguridad: ["¿Qué pasa si olvido mi PIN?", "@pin"],
+    movimientos: ["¿En qué gasto más?", "@movimientos"],
+    guia: ["¿Qué más puedo preguntarte?", "@registrar", "@guia"],
+  };
+  function opcionesPara(tema) {
+    if (tema === "menu" || !tema) return esNuevo() ? MENU_NUEVO : MENU_ASISTENTE;
+    // Sin movimientos todavía, lo útil es empezar a registrar
+    if (esNuevo() && ["diagnostico", "gastos", "saldo", "ingresos", "movimientos"].includes(tema)) return ["@registrar", "¿Cómo registro un gasto?", "Dame un consejo para ahorrar"];
+    return OPCIONES_TEMA[tema] || MENU_ASISTENTE;
+  }
+  function htmlOpciones(lista) {
+    return `<div class="opciones" role="group" aria-label="Siguientes pasos">${lista.map((o) => o.startsWith("@")
+      ? `<button type="button" class="opcion opcion-accion" data-accion="${o.slice(1)}">${escapar(ACCIONES[o.slice(1)].texto)}</button>`
+      : `<button type="button" class="opcion" data-sugerencia="${escapar(o)}">${escapar(o)}</button>`).join("")}</div>`;
+  }
+  $("#chat-mensajes").addEventListener("click", (e) => {
+    const s = e.target.closest("[data-sugerencia]");
+    if (s) return enviarPregunta(s.dataset.sugerencia);
+    const a = e.target.closest("[data-accion]");
+    if (a && ACCIONES[a.dataset.accion]) ACCIONES[a.dataset.accion].hacer();
   });
 
   async function enviarPregunta(texto) {
@@ -1700,25 +1795,26 @@
           console.warn("Claude:", err);
           if (err && err.code === "not_granted") {
             sampleIA = null; modoIA = "basico"; actualizarInsignia();
-            respuesta.texto = responderLocal(texto) + "\n\n*Para conversar con la IA, acepta el permiso cuando la app lo pida. Mientras tanto te respondo en modo básico.*";
+            respuesta.texto = responderLocal(texto) + "\n\n*Para conversar con la IA, acepta el permiso cuando la app lo pida. Mientras tanto te respondo con el asistente guiado.*";
           } else if (err && err.code === "rate_limited") {
-            respuesta.texto = responderLocal(texto) + "\n\n*La IA está recibiendo muchas preguntas; te respondí en modo básico. Intenta de nuevo en un momento.*";
+            respuesta.texto = responderLocal(texto) + "\n\n*La IA está recibiendo muchas preguntas; te respondí con el asistente guiado. Intenta de nuevo en un momento.*";
           } else {
-            respuesta.texto = (err && err.text) || responderLocal(texto) + "\n\n*No pude conectarme a la IA, así que te respondí en modo básico.*";
+            respuesta.texto = (err && err.text) || responderLocal(texto) + "\n\n*No pude conectarme a la IA, así que te respondí con el asistente guiado.*";
           }
         }
       } else if (modo === "servidor") {
         try { respuesta.texto = await preguntarServidor(); respuesta.ia = true; }
         catch (err) {
           console.warn("Servidor IA:", err);
-          respuesta.texto = responderLocal(texto) + "\n\n*No pude conectarme a la IA, así que te respondí en modo básico.*";
+          respuesta.texto = responderLocal(texto) + "\n\n*No pude conectarme a la IA, así que te respondí con el asistente guiado.*";
         }
       } else {
         await new Promise((r) => setTimeout(r, 400));
         respuesta.texto = responderLocal(texto);
       }
     } finally {
-      if (!respuesta.texto) respuesta.texto = "No tengo una respuesta para eso. ¿Puedes decirlo de otra forma?";
+      if (!respuesta.texto) { respuesta.texto = "No tengo una respuesta para eso. ¿Puedes decirlo de otra forma?"; ultimoTema = "menu"; }
+      if (!respuesta.ia) respuesta.opciones = opcionesPara(ultimoTema);
       pensando = false;
       controlIA = null;
       if (estado) renderChat();
@@ -1869,6 +1965,16 @@
     const monto = numero ? leerMonto(numero) : NaN;
     const topCat = Object.entries(mes.categorias).sort((a, b) => b[1] - a[1]);
 
+    // Menú de capacidades y de cálculos
+    if (/^[¿¡\s]*(que (mas )?puedes hacer|que (mas )?puedo preguntar(te)?|en que me (puedes )?ayudar|ayuda|menu|opciones)\b/.test(t)) {
+      ultimoTema = "menu";
+      return "Puedo ayudarte con:\n\n- **Tu dinero**: cuánto tienes, en qué gastas más y qué estás haciendo mal este mes.\n- **Cálculos paso a paso**: porcentajes, metas de ahorro, interés compuesto, regla 50/30/20 o cualquier operación.\n- **Consejos** para ahorrar y salir de deudas.\n- **La app**: cómo registrar, qué es cada tipo de movimiento, cómo proteger tus datos.\n\nToca una opción o escríbeme con tus palabras.";
+    }
+    if (/^[¿¡\s]*(hacer un calculo|calculos?[?!]*$|quiero calcular)/.test(t)) {
+      ultimoTema = "calculos";
+      return "Te explico cualquier cálculo paso a paso, como un profesor. Escríbelo con tus palabras, por ejemplo:\n\n- \"¿Cuánto es el 15% de 2 millones?\"\n- \"Quiero ahorrar 4 millones en 8 meses\"\n- \"Si invierto 5 millones al 11% anual, ¿cuánto tendré en 2 años?\"\n- \"2.500.000 − 800.000 × 2\"\n\nO toca uno de estos ejemplos:";
+    }
+
     // Cálculos explicados paso a paso
     const calculo = responderCalculo(t);
     if (calculo) return calculo;
@@ -1955,14 +2061,14 @@
     }
 
     // Saldo
-    if (/saldo|cuanto (tengo|dinero|plata|hay)|disponible|mi dinero|total|plata/.test(t)) {
+    if (/saldo|cuanto (tengo|dinero|plata|hay)|disponible|mi dinero|total|plata/.test(t) && !/invert|invers|ahorr|guard|debo|deuda/.test(t)) {
       ultimoTema = "saldo";
       return `Tienes **${dinero(s.total)}** en total:\n\n- Disponible para usar: ${dinero(s.disponible)}\n- Ahorrado: ${dinero(s.ahorro)}\n- Invertido: ${dinero(s.inversion)}${s.deuda > 0.5 ? `\n- Debes en tarjeta: −${dinero(s.deuda)} (ya restado del total)` : ""}` +
         (mes.cantidad ? `\n\nEste mes tu dinero ${mes.balance >= 0 ? "subió" : "bajó"} ${dinero(Math.abs(mes.balance))}.` : "");
     }
 
     // Ingresos
-    if (/ingres|gane|recibi|entr(o|ada)|vend|cuanto gano/.test(t)) {
+    if (/ingres|gane|ganad|recibi|entr(o|ada)|vend|cuanto gano/.test(t)) {
       ultimoTema = "ingresos";
       return `Este mes han entrado **${dinero(mes.entradas)}** (lo que recibiste y vendiste).` + (ant.entradas ? ` El mes pasado fueron ${dinero(ant.entradas)}.` : "");
     }
@@ -1991,10 +2097,11 @@
     }
 
     if (guia) { ultimoTema = "guia"; return guia.tema.respuesta; }
-    if (/^(hola|buen|hey|que tal)/.test(t)) return "¡Hola! ¿En qué te ayudo? Puedo revisar tus números, explicarte un cálculo o darte ideas para ahorrar.";
-    if (/gracias/.test(t)) return "¡Con gusto! Aquí estoy cuando lo necesites.";
+    ultimoTema = "menu";
+    if (/^[¿¡\s]*(hola|buen|hey|que tal)/.test(t)) return "¡Hola! ¿En qué te ayudo? Elige una opción o escríbeme tu pregunta.";
+    if (/gracias/.test(t)) return "¡Con gusto! ¿Te ayudo con algo más?";
 
-    return "En modo básico entiendo preguntas como estas:\n\n- ¿Cuánto es el 15% de 2 millones?\n- Si invierto 5 millones al 11% anual, ¿cuánto tendré en 2 años?\n- Quiero ahorrar 6 millones en 12 meses\n- Aplica la regla 50/30/20 a un salario de 3 millones\n- ¿Puedo gastar 150 mil?\n- Dame otro consejo\n- ¿Cómo llevo las cuentas de mi negocio?\n\nPara conversar libremente, el asistente necesita estar conectado a la IA.";
+    return "No estoy seguro de haber entendido. Elige una de las opciones de abajo o pregúntame de otra forma. Por ejemplo:\n\n- ¿Cuánto es el 15% de 2 millones?\n- Si invierto 5 millones al 11% anual, ¿cuánto tendré en 2 años?\n- Quiero ahorrar 6 millones en 12 meses\n- Aplica la regla 50/30/20 a un salario de 3 millones\n- ¿Puedo gastar 150 mil?\n- Dame otro consejo\n- ¿Cómo llevo las cuentas de mi negocio?";
   }
 
   // Los gráficos se dibujan al ancho real para que el texto se lea bien
