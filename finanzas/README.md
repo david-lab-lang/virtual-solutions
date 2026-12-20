@@ -17,7 +17,7 @@ App sencilla para administrar el dinero personal (o el de un negocio) en tiempo 
   | Invertir | Disponible → Invertido |
   | Liquidar | Ahorrado o Invertido → Disponible (la ganancia suma al total) |
 - **Guía de bienvenida** de 4 pasos la primera vez (se puede repetir desde Ajustes → Ayuda o desde el asistente).
-- **Gráfico circular por mes** en Análisis: todos los movimientos del mes por tipo, con un color fijo por tipo y flechas para pasar de mes.
+- **Gráfico circular por mes** en Análisis: lo que entró en el mes repartido en gastos, guardado, invertido y lo que queda disponible, con flechas para pasar de mes.
 - **Asistente a la vista desde Inicio**: una tarjeta para preguntar con sugerencias. A quien empieza le aparece arriba de todo, con preguntas de uso de la app.
 - **Movimientos**: historial agrupado por día, filtros por tipo y mes, búsqueda, edición y borrado con opción de deshacer.
 - **Análisis**: entradas y salidas por mes, en qué categorías se va el dinero, cuánto se ahorra e invierte.

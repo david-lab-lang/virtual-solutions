@@ -595,3 +595,5 @@ details.tabla-datos summary { cursor: pointer; font-weight: 600; color: var(--te
 .torta-nombre small, .torta-valor small { font-size: .75rem; }
 .nota-grafico { font-size: .8125rem; margin: 12px 0 0; }
 @media (max-width: 560px) { .torta { grid-template-columns: 1fr; gap: 16px; } .torta-figura { max-width: 220px; } }
+.torta-total { display: grid; grid-template-columns: 12px 1fr auto; gap: 10px; padding: 12px 8px 4px; margin-top: 4px; border-top: 1px solid var(--linea); font-weight: 600; }
+.torta-aviso { margin: 16px auto 0; max-width: 760px; }
