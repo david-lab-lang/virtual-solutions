@@ -597,3 +597,11 @@ details.tabla-datos summary { cursor: pointer; font-weight: 600; color: var(--te
 @media (max-width: 560px) { .torta { grid-template-columns: 1fr; gap: 16px; } .torta-figura { max-width: 220px; } }
 .torta-total { display: grid; grid-template-columns: 12px 1fr auto; gap: 10px; padding: 12px 8px 4px; margin-top: 4px; border-top: 1px solid var(--linea); font-weight: 600; }
 .torta-aviso { margin: 16px auto 0; max-width: 760px; }
+
+/* Pantallas angostas (320px): que ningún contenido ensanche la vista */
+.vista { grid-template-columns: minmax(0, 1fr); }
+.vista > *, .grid-analisis > *, .tarjeta { min-width: 0; }
+.dos-columnas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tarjeta-asistente .chip { white-space: normal; text-align: left; max-width: 100%; }
+@media (max-width: 360px) { .dos-columnas { grid-template-columns: minmax(0, 1fr); } }
+.tabla-datos { overflow-x: auto; max-width: 100%; }

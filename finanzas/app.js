@@ -79,6 +79,7 @@
   const filtros = { tipo: "todos", texto: "", mes: "todos" };
   let periodoMeses = 1;
   let chat = [];
+  let fechaSinTocar = null; // fecha del formulario de movimiento al abrirlo
   let pinEscrito = "";
 
   const $ = (sel, raiz = document) => raiz.querySelector(sel);
@@ -385,7 +386,7 @@
 
   const inicioMes = (atras = 0) => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth() - atras, 1); };
 
-  const ordenados = () => [...estado.movimientos].sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+  const ordenados = () => [...estado.movimientos].sort((a, b) => new Date(b.fecha) - new Date(a.fecha) || String(b.creado).localeCompare(String(a.creado)));
 
   /* ---------------- Cifrado ---------------- */
   const hayCripto = !!(window.crypto && crypto.subtle && window.isSecureContext);
@@ -949,6 +950,8 @@
     $("#mov-recibido").value = editando && editando.recibido != null && editando.recibido !== editando.monto ? formatoEntrada(editando.recibido) : "";
     $("#mov-nota").value = editando?.nota || "";
     $("#mov-fecha").value = aInputFecha(editando ? new Date(editando.fecha) : new Date());
+    // Si no se toca la fecha, se guarda la hora exacta (con segundos) para que el orden de la lista sea el real
+    fechaSinTocar = { valor: $("#mov-fecha").value, fecha: editando ? new Date(editando.fecha) : null };
     $("#mov-error").hidden = true;
     $("#mov-guardar").textContent = editando ? "Guardar cambios" : `Registrar ${t.sustantivo}`;
     $("#mov-paso-tipo").hidden = true;
@@ -1003,7 +1006,9 @@
     const tipo = $("#mov-tipo").value;
     const id = $("#mov-id").value || null;
     const monto = leerMonto($("#mov-monto").value);
-    const fecha = new Date($("#mov-fecha").value);
+    const fecha = fechaSinTocar && $("#mov-fecha").value === fechaSinTocar.valor
+      ? (fechaSinTocar.fecha || new Date())
+      : new Date($("#mov-fecha").value);
     const error = (txt) => { $("#mov-error span").textContent = txt; $("#mov-error").hidden = false; };
 
     if (!(monto > 0)) return error("Escribe un valor mayor que cero.");

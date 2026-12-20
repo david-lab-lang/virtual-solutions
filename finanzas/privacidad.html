@@ -24,6 +24,8 @@
     table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; font-size: .9rem; }
     th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--linea); vertical-align: top; }
     th { background: var(--tenue); font-weight: 600; }
+    td, th { overflow-wrap: anywhere; hyphens: auto; }
+    @media (max-width: 480px) { table { table-layout: fixed; font-size: .8rem; } th, td { padding: 8px 6px; } }
     a { color: var(--primario); }
     footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--linea); }
   </style>
