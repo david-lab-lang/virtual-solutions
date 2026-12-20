@@ -1219,6 +1219,90 @@
       <div class="pista" aria-hidden="true"><div class="relleno" style="width:${Math.max(2, (v / max) * 100)}%"></div></div></li>`).join("")}</ul>`;
   }
 
+  /* ---------- Gráfico circular: movimientos de un mes ---------- */
+  // Color fijo por tipo (paleta categórica validada para daltonismo); el orden de las porciones deja vecinos distinguibles
+  const COLOR_TIPO = { guardar: "#257de0", comprar: "#f47230", recibir: "#00b894", invertir: "#f2a600", abonar: "#ee7fac", vender: "#008a17", liquidar: "#6a4ce2", pagar: "#ec4647" };
+  const ORDEN_TORTA = ["guardar", "comprar", "recibir", "invertir", "abonar", "vender", "liquidar", "pagar"];
+  let mesTorta = null;
+  function mesesConMovimientos() {
+    const set = new Set(estado.movimientos.filter((m) => m.categoria !== "Saldo inicial").map((m) => claveMes(new Date(m.fecha))));
+    set.add(claveMes(new Date()));
+    return [...set].sort();
+  }
+  function arco(cx, cy, rExt, rInt, a0, a1) {
+    const p = (r, a) => `${(cx + r * Math.sin(a)).toFixed(2)} ${(cy - r * Math.cos(a)).toFixed(2)}`;
+    const grande = a1 - a0 > Math.PI ? 1 : 0;
+    return `M${p(rExt, a0)}A${rExt} ${rExt} 0 ${grande} 1 ${p(rExt, a1)}L${p(rInt, a1)}A${rInt} ${rInt} 0 ${grande} 0 ${p(rInt, a0)}Z`;
+  }
+  function graficoTorta(cont) {
+    const meses = mesesConMovimientos();
+    if (!mesTorta || !meses.includes(mesTorta)) mesTorta = meses[meses.length - 1];
+    const i = meses.indexOf(mesTorta);
+    const movs = estado.movimientos.filter((m) => m.categoria !== "Saldo inicial" && claveMes(new Date(m.fecha)) === mesTorta);
+    const porTipo = {};
+    for (const m of movs) { porTipo[m.tipo] ??= { valor: 0, n: 0 }; porTipo[m.tipo].valor += m.monto; porTipo[m.tipo].n++; }
+    const partes = ORDEN_TORTA.filter((t) => porTipo[t]).map((t) => ({ tipo: t, ...porTipo[t] }));
+    const total = partes.reduce((s, x) => s + x.valor, 0);
+    const pct = (v) => { const x = (v / total) * 100; return x > 0 && x < 1 ? "<1%" : Math.round(x) + "%"; };
+    const nombre = nombreMes(mesTorta, true);
+    const navegar = `<div class="torta-mes">
+        <button type="button" class="torta-flecha" data-torta="-1" aria-label="Mes anterior" ${i <= 0 ? "disabled" : ""}>‹</button>
+        <strong aria-live="polite">${escapar(nombre)}</strong>
+        <button type="button" class="torta-flecha" data-torta="1" aria-label="Mes siguiente" ${i >= meses.length - 1 ? "disabled" : ""}>›</button>
+      </div>`;
+    if (!partes.length) {
+      cont.innerHTML = navegar + `<p class="vacio">No registraste movimientos en ${escapar(nombre.toLowerCase())}.</p>`;
+      return;
+    }
+    const S = 220, c = S / 2, rE = 106, rI = 68;
+    let a = 0;
+    const porciones = partes.map((x) => {
+      const a0 = a, a1 = a + (x.valor / total) * Math.PI * 2; a = a1;
+      return partes.length === 1
+        ? `<circle class="porcion" data-tipo="${x.tipo}" cx="${c}" cy="${c}" r="${(rE + rI) / 2}" fill="none" style="stroke:${COLOR_TIPO[x.tipo]}"/>`
+        : `<path class="porcion" data-tipo="${x.tipo}" d="${arco(c, c, rE, rI, a0, a1)}" fill="${COLOR_TIPO[x.tipo]}"/>`;
+    }).join("");
+    const conInicial = estado.movimientos.some((m) => m.categoria === "Saldo inicial" && claveMes(new Date(m.fecha)) === mesTorta);
+    cont.innerHTML = navegar + `
+      <div class="torta">
+        <div class="torta-figura">
+          <svg viewBox="0 0 ${S} ${S}" role="img" aria-label="Movimientos de ${escapar(nombre)} por tipo">${porciones}</svg>
+          <div class="torta-centro" aria-hidden="true"></div>
+        </div>
+        <ul class="torta-lista">${partes.map((x) => `
+          <li><button type="button" data-tipo="${x.tipo}" aria-pressed="false">
+            <span class="punto" style="background:${COLOR_TIPO[x.tipo]}"></span>
+            <span class="torta-nombre">${escapar(TIPOS[x.tipo].nombre)}<small class="suave">${x.n} ${x.n === 1 ? "movimiento" : "movimientos"}</small></span>
+            <span class="torta-valor"><span class="dinero">${escapar(dinero(x.valor))}</span><small class="suave">${pct(x.valor)}</small></span>
+          </button></li>`).join("")}
+        </ul>
+      </div>
+      <p class="nota-grafico suave">Cada porción es el total de ese tipo de movimiento en el mes. Toca una para verla.${conInicial ? " No incluye el saldo inicial." : ""}</p>`;
+    const centro = $(".torta-centro", cont);
+    let fijo = null;
+    const pintar = (tipo) => {
+      const x = partes.find((p) => p.tipo === tipo);
+      centro.innerHTML = x
+        ? `<small class="suave">${escapar(TIPOS[x.tipo].nombre)}</small><strong class="dinero">${escapar(dineroCorto(x.valor))}</strong><small class="suave">${pct(x.valor)} del mes</small>`
+        : `<small class="suave">Movido en el mes</small><strong class="dinero">${escapar(dineroCorto(total))}</strong><small class="suave">${movs.length} ${movs.length === 1 ? "movimiento" : "movimientos"}</small>`;
+      $$(".porcion", cont).forEach((el) => el.classList.toggle("apagada", !!x && el.dataset.tipo !== tipo));
+      $$(".torta-lista button", cont).forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tipo === fijo)));
+    };
+    pintar(null);
+    $$(".porcion, .torta-lista button", cont).forEach((el) => {
+      el.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") pintar(el.dataset.tipo); });
+      el.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") pintar(fijo); });
+      el.addEventListener("click", () => { fijo = fijo === el.dataset.tipo ? null : el.dataset.tipo; pintar(fijo); });
+    });
+  }
+  $("#grafico-torta").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-torta]");
+    if (!b || b.disabled) return;
+    const meses = mesesConMovimientos();
+    mesTorta = meses[Math.min(meses.length - 1, Math.max(0, meses.indexOf(mesTorta) + +b.dataset.torta))];
+    graficoTorta($("#grafico-torta"));
+  });
+
   /* ---------- Análisis ---------- */
   $("#periodo").addEventListener("click", (e) => {
     const b = e.target.closest("[data-meses]");
@@ -1241,6 +1325,7 @@
       : `<li class="vacio">Registra tus ingresos y gastos de este periodo y aquí verás qué estás haciendo bien y qué deberías corregir.</li>`;
     graficoFlujo($("#grafico-flujo"), Math.max(6, periodoMeses));
     graficoCategorias($("#grafico-categorias"), r);
+    graficoTorta($("#grafico-torta"));
     const s = saldos();
     $("#resumen-crecimiento").innerHTML = `
       <dl class="detalle">

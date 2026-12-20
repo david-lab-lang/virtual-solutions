@@ -163,7 +163,7 @@
         "como voy",
         "en que se va"
       ],
-      "respuesta": "En **Análisis** eliges el periodo (mes, 3 meses, 6 meses o año) y ves:\n- Entradas, salidas y cuánto te quedó.\n- Un gráfico de entradas y salidas por mes (toca una barra para ver el detalle).\n- Las categorías donde más gastas.\n- Cuánto ahorraste, invertiste y ganaste en rendimientos.\n\nEn Inicio también tienes el gráfico de cómo se mueve tu dinero en los últimos 30 días."
+      "respuesta": "En **Análisis** eliges el periodo (mes, 3 meses, 6 meses o año) y ves:\n- Entradas, salidas y cuánto te quedó.\n- Un gráfico de entradas y salidas por mes (toca una barra para ver el detalle).\n- Un gráfico circular con todos tus movimientos de un mes, cada tipo de un color. Cambia de mes con las flechas ‹ › y toca una porción para ver cuánto fue.\n- Las categorías donde más gastas.\n- Cuánto ahorraste, invertiste y ganaste en rendimientos.\n\nEn Inicio también tienes el gráfico de cómo se mueve tu dinero en los últimos 30 días."
     },
     {
       "id": "diagnostico",

@@ -570,3 +570,28 @@ details.tabla-datos summary { cursor: pointer; font-weight: 600; color: var(--te
 .chat-acciones { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
 .boton-texto { background: none; border: 0; padding: 4px 2px; font: inherit; font-size: .82rem; color: var(--texto-suave); text-decoration: underline; cursor: pointer; }
 .boton-texto:hover { color: inherit; }
+
+/* Gráfico circular: movimientos del mes */
+.torta-mes { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 16px; }
+.torta-mes strong { min-width: 170px; text-align: center; font-weight: 600; }
+.torta-flecha { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--linea); background: var(--blanco); color: var(--texto); font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.torta-flecha:hover:not(:disabled) { background: var(--tenue); }
+.torta-flecha:disabled { opacity: .35; cursor: default; }
+.torta { display: grid; grid-template-columns: minmax(180px, 240px) 1fr; gap: 32px; align-items: center; max-width: 760px; margin: 0 auto; }
+.torta-figura { position: relative; width: 100%; max-width: 240px; margin: 0 auto; }
+.torta-figura svg { display: block; width: 100%; height: auto; }
+.torta .porcion { stroke: var(--blanco); stroke-width: 2; stroke-linejoin: round; cursor: pointer; transition: opacity .15s; }
+.torta circle.porcion { stroke-width: 38; }
+.torta .porcion.apagada { opacity: .25; }
+.torta-centro { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; pointer-events: none; gap: 2px; }
+.torta-centro strong { font-size: 1.25rem; font-weight: 600; color: var(--texto); }
+.torta-centro small { font-size: .75rem; }
+.torta-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.torta-lista button { width: 100%; display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 10px; padding: 10px 8px; border: 0; border-radius: 10px; background: none; font: inherit; color: var(--texto); text-align: left; cursor: pointer; }
+.torta-lista button:hover, .torta-lista button[aria-pressed="true"] { background: var(--tenue); }
+.torta-lista .punto { width: 12px; height: 12px; border-radius: 4px; }
+.torta-nombre, .torta-valor { display: flex; flex-direction: column; min-width: 0; }
+.torta-valor { align-items: flex-end; font-variant-numeric: tabular-nums; }
+.torta-nombre small, .torta-valor small { font-size: .75rem; }
+.nota-grafico { font-size: .8125rem; margin: 12px 0 0; }
+@media (max-width: 560px) { .torta { grid-template-columns: 1fr; gap: 16px; } .torta-figura { max-width: 220px; } }
