@@ -6,6 +6,19 @@
   - `anuncio.html`: la fuente del video. Se puede cambiar un texto o una cifra y volver a generarlo.
 - **Público:** personas de 22 a 40 años con ingreso fijo o independientes, a quienes "no les alcanza" la plata aunque trabajan todo el mes.
 
+## Versión final con voz (35 s)
+
+`cuentas-claras-anuncio-9x16.mp4` ya trae la voz de ElevenLabs (Alberto Rodríguez, *Serious Narrative*), sincronizada frase por frase:
+- La voz termina en "Pruébala gratis" (32,9 s). Lo que venía después en el audio se quitó.
+- El volumen está normalizado para redes (−14 LUFS).
+- La tarjeta final se queda en pantalla hasta el segundo 35.
+
+**Falta solo la música.** Agréguenla en CapCut o en la plataforma, bajita (−18 a −22 dB bajo la voz), con el cambio de triste a optimista hacia el segundo 16 ("Ahora imagina verlo todo claro").
+
+Si graban otra voz, en `anuncio.html` solo hay que cambiar la lista `MAPA`: el segundo en que empieza y termina cada frase.
+
+La tabla de abajo es la versión original de 49 segundos y sirve de guía para el ritmo y la emoción.
+
 ## La emoción que buscamos
 
 El anuncio sigue un arco de tres partes. Así es como un anuncio genera emoción y no solo informa.

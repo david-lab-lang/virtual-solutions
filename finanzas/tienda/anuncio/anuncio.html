@@ -136,16 +136,33 @@ const FRASES = [
   [0.3, 4.4, "Trabajas *todo* el mes."],
   [4.5, 7.9, "Por fin llega el ~pago~..."],
   [8.0, 12.4, "y a los *10 días* ya no queda !nada!."],
-  [12.5, 15.9, "No es que *ganes poco*."],
+  [12.5, 15.9, "Y no es que *ganes poco*."],
   [16.0, 20.9, "Es que !no ves! a dónde se va."],
-  [21.0, 25.4, "Un tinto aquí, un domicilio allá... !$ 380.000! al mes."],
-  [25.5, 29.4, "Imagina verlo *todo claro*."],
+  [21.0, 23.2, "Un tinto aquí, un domicilio allá..."],
+  [23.25, 25.4, "!$ 380.000! al mes."],
+  [25.5, 29.4, "Ahora imagina verlo *todo claro*."],
   [29.5, 33.4, "Qué estás haciendo !mal! y cómo ~corregirlo~."],
-  [33.5, 37.0, "Con un asistente que te explica *paso a paso*."],
-  [37.1, 40.4, "Sin conectar tu banco. Tus datos, ~en tu celular~."],
+  [33.5, 37.0, "Con un asistente que te lo explica *paso a paso*."],
+  [37.1, 40.4, "Sin conectar tu banco. Tus datos se quedan ~en tu celular~."],
   [40.5, 44.4, "Y por fin, que la plata ~te alcance~."],
 ];
-const DURACION = 49;
+// La animación se diseñó en una línea de tiempo de 49 s ("tiempo base").
+// MAPA ajusta esa línea a la voz grabada: [segundo del video, segundo base].
+// Para otra voz, cambia solo estos puntos (inicio y fin de cada frase).
+const MAPA = [
+  [0, 0], [2.0, 4.4], [2.05, 4.5], [4.4, 7.9], [4.45, 8.0], [7.2, 12.4], [7.25, 12.5],
+  [8.9, 15.9], [8.95, 16.0], [10.75, 20.9], [10.8, 21.0], [13.4, 23.2], [13.45, 23.25], [16.3, 25.4], [16.35, 25.5],
+  [18.8, 29.4], [18.85, 29.5], [21.9, 33.4], [21.95, 33.5], [24.75, 37.0], [24.8, 37.1],
+  [28.1, 40.4], [28.15, 40.5], [30.6, 44.4], [30.7, 45.0], [31.9, 46.2], [35, 49],
+];
+function tiempoBase(t) {
+  for (let i = 1; i < MAPA.length; i++) {
+    const [a, x] = MAPA[i - 1], [b, y] = MAPA[i];
+    if (t <= b) return x + (y - x) * ((t - a) / (b - a));
+  }
+  return MAPA[MAPA.length - 1][1];
+}
+const DURACION = MAPA[MAPA.length - 1][0];
 
 // Une palabras resaltadas de varias palabras (ej. *10 días*)
 function partir(txt) {
@@ -240,7 +257,7 @@ function mostrar(el, o, dy = 0, esc = 1) {
   el.style.transform = `translateY(${dy}px) scale(${esc})`;
 }
 
-function render(t) {
+function renderBase(t) {
   pintarSubtitulo(t);
   pintarFigura(t);
   $("#piso").style.opacity = Math.max(visible(t, 0, 21.2, .4), visible(t, 40.2, 45.2, .5));
@@ -324,14 +341,14 @@ function render(t) {
   $("#cierre .boton").style.transform = `scale(${pulso})`;
 }
 
-window.render = render;
+window.render = (t) => renderBase(tiempoBase(t));
 window.DURACION = DURACION;
 // Vista previa en vivo si se abre en el navegador (?vivo)
 if (location.search.includes("vivo")) {
   const t0 = performance.now();
-  const loop = () => { render(((performance.now() - t0) / 1000) % DURACION); requestAnimationFrame(loop); };
+  const loop = () => { window.render(((performance.now() - t0) / 1000) % DURACION); requestAnimationFrame(loop); };
   loop();
-} else render(0);
+} else window.render(0);
 </script>
 </body>
 </html>
