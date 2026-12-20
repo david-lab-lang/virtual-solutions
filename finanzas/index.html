@@ -117,7 +117,7 @@
       <button type="button" data-ir="inicio" aria-current="page"><svg class="i"><use href="#i-inicio"/></svg>Inicio</button>
       <button type="button" data-ir="movimientos"><svg class="i"><use href="#i-lista"/></svg>Movimientos</button>
       <button type="button" data-ir="analisis"><svg class="i"><use href="#i-grafico"/></svg>Análisis</button>
-      <button type="button" data-ir="asistente"><svg class="i"><use href="#i-chat"/></svg>Asistente</button>
+      <button type="button" data-ir="asistente"><span class="nav-icono"><svg class="i"><use href="#i-chat"/></svg><span class="punto-nuevo" id="punto-asistente" hidden></span></span>Asistente</button>
       <button type="button" data-ir="ajustes"><svg class="i"><use href="#i-ajustes"/></svg>Ajustes</button>
     </nav>
 
@@ -134,7 +134,23 @@
 
         <div class="grid-inicio">
           <div class="columna">
-            <article class="tarjeta tarjeta-oscura saldo" aria-labelledby="titulo-saldo">
+            <article class="tarjeta tarjeta-asistente" id="tarjeta-asistente" aria-labelledby="titulo-pregunta">
+              <div class="asistente-cabeza">
+                <span class="asistente-avatar" aria-hidden="true"><svg class="i"><use href="#i-chat"/></svg></span>
+                <div>
+                  <h2 id="titulo-pregunta">¿Tienes dudas? Pregúntame</h2>
+                  <p id="asistente-intro">Soy tu asistente. Te explico cómo usar la app y te ayudo con tu dinero.</p>
+                </div>
+              </div>
+              <form class="chat-form" id="form-pregunta-inicio">
+                <label class="sr-only" for="pregunta-inicio">Escribe tu pregunta al asistente</label>
+                <input class="entrada" id="pregunta-inicio" autocomplete="off" maxlength="600" placeholder="Escribe tu pregunta…">
+                <button class="boton" type="submit" aria-label="Preguntar"><svg class="i"><use href="#i-enviar"/></svg></button>
+              </form>
+              <div class="chips" id="sugerencias-inicio" role="group" aria-label="Preguntas sugeridas"></div>
+            </article>
+
+            <article class="tarjeta tarjeta-oscura saldo" id="tarjeta-saldo" aria-labelledby="titulo-saldo">
               <p class="antetitulo" id="titulo-saldo">Tu dinero total</p>
               <p class="saldo-total dinero" id="saldo-total">$0</p>
               <p class="saldo-sub" id="saldo-sub"></p>

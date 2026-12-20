@@ -452,6 +452,18 @@ details.tabla-datos summary { cursor: pointer; font-weight: 600; color: var(--te
 .avatar-ia { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--marino); color: var(--fondo); }
 .insignia { font-size: .6875rem; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--tenue); color: var(--texto-suave); white-space: nowrap; }
 .chat-mensajes { overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+/* Asistente en Inicio */
+.tarjeta-asistente { display: grid; gap: 14px; border: 1px solid var(--linea); }
+.tarjeta-asistente.destacada { border: 2px solid var(--primario); box-shadow: 0 6px 24px rgba(29, 78, 216, .12); }
+.asistente-cabeza { display: flex; gap: 12px; align-items: flex-start; }
+.asistente-avatar { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--primario); color: #fff; }
+.asistente-avatar svg { width: 22px; height: 22px; stroke: #fff; }
+.asistente-cabeza h2 { font-size: 1.125rem; margin: 0; }
+.asistente-cabeza p { margin: 2px 0 0; color: var(--texto-suave); font-size: .875rem; line-height: 1.4; }
+.tarjeta-asistente .chips { margin-top: -2px; flex-wrap: wrap; overflow: visible; }
+.nav-icono { position: relative; display: inline-grid; }
+.punto-nuevo { position: absolute; top: -2px; right: -4px; width: 9px; height: 9px; border-radius: 50%; background: var(--mal); box-shadow: 0 0 0 2px var(--blanco); }
+
 .burbuja { max-width: 85%; padding: 12px 14px; border-radius: 16px; font-size: .9375rem; line-height: 1.5; overflow-wrap: anywhere; }
 .burbuja > * + * { margin-top: 8px; }
 .burbuja ul, .burbuja ol { margin: 0; padding-left: 20px; }

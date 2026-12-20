@@ -46,7 +46,7 @@
         "anotar un ingreso",
         "como pongo"
       ],
-      "respuesta": "Para registrar un movimiento:\n- Toca **Nuevo movimiento** (o uno de los botones de *¿Qué quieres hacer?* en Inicio).\n- Elige el tipo: Recibir, Vender, Comprar, Pagar, Guardar, Invertir o Liquidar.\n- Escribe el valor, elige una categoría y, si quieres, una nota.\n- Toca **Registrar**. Tus saldos se actualizan al momento.\n\nLa app no te deja mover más dinero del que tienes en el bolsillo de origen, así tus cuentas siempre cuadran."
+      "respuesta": "Para registrar un movimiento:\n- Toca **Nuevo movimiento** (o uno de los botones de *¿Qué quieres hacer?* en Inicio).\n- Elige el tipo: Recibir, Vender, Comprar, Pagar, Pagar tarjeta, Guardar, Invertir o Liquidar.\n- Escribe el valor, elige una categoría y, si quieres, una nota.\n- Toca **Registrar**. Tus saldos se actualizan al momento.\n\nLa app no te deja mover más dinero del que tienes en el bolsillo de origen, así tus cuentas siempre cuadran."
     },
     {
       "id": "tipos",
@@ -327,7 +327,7 @@
         "como me ayudas",
         "en que me ayudas"
       ],
-      "respuesta": "Soy tu asistente financiero. Puedo:\n- Decirte cuánto tienes y en qué gastas más.\n- Ayudarte a decidir si te alcanza para algo (\"¿puedo gastar 200 mil?\").\n- Explicarte cómo usar cada parte de la app.\n- Darte ideas para ahorrar y organizar tu dinero o el de tu negocio.\n\nMis respuestas son orientativas y no reemplazan a un asesor financiero."
+      "respuesta": "Soy tu asistente financiero. Me encuentras arriba en **Inicio** (escribe tu pregunta o toca una sugerencia) y en la pestaña **Asistente**. Puedo:\n- Decirte cuánto tienes y en qué gastas más.\n- Ayudarte a decidir si te alcanza para algo (\"¿puedo gastar 200 mil?\").\n- Explicarte cómo usar cada parte de la app.\n- Decirte qué estás haciendo mal con tu dinero y cómo corregirlo.\n- Explicarte cálculos paso a paso.\n- Darte ideas para ahorrar y organizar tu dinero o el de tu negocio.\n\nMis respuestas son orientativas y no reemplazan a un asesor financiero."
     }
   ]
 }

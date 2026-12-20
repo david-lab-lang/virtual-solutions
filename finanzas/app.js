@@ -432,9 +432,9 @@
     document.body.classList.toggle("oculto-dinero", !!estado.ajustes.ocultar);
     actualizarBotonOcultar();
     ultimaActividad = Date.now();
+    if (!chat.length) iniciarChat(); // antes de irA: si se abre en el asistente, el saludo debe verse
     const desdeHash = location.hash.slice(1);
     irA(["inicio", "movimientos", "analisis", "asistente", "ajustes"].includes(desdeHash) ? desdeHash : "inicio", false);
-    if (!chat.length) iniciarChat();
     renderTodo();
     setTimeout(comprobarIA, 0);
   }
@@ -618,7 +618,10 @@
     if (enfocar) window.scrollTo({ top: 0 });
     if (destino === "analisis") renderAnalisis();
     if (destino === "inicio" && estado) graficoEvolucion($("#grafico-evolucion"));
-    if (destino === "asistente") { renderChat(); comprobarIA(); }
+    if (destino === "asistente") {
+      renderChat(); comprobarIA();
+      if (estado && !estado.ajustes.vioAsistente) { estado.ajustes.vioAsistente = true; guardar(); $("#punto-asistente").hidden = true; }
+    }
   }
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-ir]");
@@ -667,7 +670,9 @@
 
     const mes = resumenRango(inicioMes(0));
     const cambio = mes.balance;
-    $("#saldo-sub").innerHTML = mes.cantidad
+    // El saldo inicial no cuenta como movimiento del mes
+    const huboMovimientos = mes.entradas || mes.salidas || mes.guardado || mes.invertido || mes.liquidado || mes.abonado;
+    $("#saldo-sub").innerHTML = huboMovimientos
       ? `${cambio >= 0 ? "Subió" : "Bajó"} <span class="dinero ${cambio < 0 ? "negativo" : "positivo"}">${cambio < 0 ? "−" : "+"}${dinero(Math.abs(cambio))}</span> este mes`
       : "Aún no hay movimientos este mes";
 
@@ -683,6 +688,18 @@
       ["Salidas", mes.salidas, "baja"],
       ["Apartado", mes.guardado + mes.invertido, ""],
     ]);
+
+    // Asistente siempre a la vista: arriba de todo para quien empieza, debajo del saldo después
+    const nuevo = esNuevo();
+    const tarjetaIA = $("#tarjeta-asistente"), saldoCard = $("#tarjeta-saldo");
+    if (nuevo) saldoCard.before(tarjetaIA); else saldoCard.after(tarjetaIA);
+    tarjetaIA.classList.toggle("destacada", nuevo);
+    $("#asistente-intro").textContent = nuevo
+      ? "¿Primera vez aquí? Pregúntame lo que quieras: te explico paso a paso cómo usar la app."
+      : "Pregúntame por tus gastos, tus ahorros o cualquier cálculo.";
+    $("#sugerencias-inicio").innerHTML = (nuevo ? SUGERENCIAS_NUEVO : SUGERENCIAS_INICIO)
+      .map((x) => `<button type="button" class="chip" data-preguntar="${escapar(x)}">${escapar(x)}</button>`).join("");
+    $("#punto-asistente").hidden = !!estado.ajustes.vioAsistente;
 
     const revisar = diagnosticar(inicioMes(0)).filter((x) => x.nivel === "mal" || x.nivel === "ojo").slice(0, 2);
     $("#tarjeta-revisar").hidden = !revisar.length;
@@ -1424,6 +1441,10 @@
   });
 
   /* ---------------- Asistente ---------------- */
+  // Preguntas para quien recién empieza y para quien ya tiene movimientos
+  const SUGERENCIAS_NUEVO = ["¿Cómo empiezo?", "¿Cómo registro un gasto?", "¿Qué es Guardar e Invertir?", "¿Mis datos están seguros?"];
+  const SUGERENCIAS_INICIO = ["¿Qué estoy haciendo mal con mi dinero?", "¿En qué gasto más?", "Dame un consejo para ahorrar", "¿Puedo gastar 200 mil?"];
+  const esNuevo = () => estado.movimientos.filter((m) => !NO_ES_INGRESO.has(m.categoria)).length < 5;
   const SUGERENCIAS = [
     "¿Qué estoy haciendo mal con mi dinero?", "¿Cómo funciona la app?", "Dame un consejo para ahorrar", "¿Cuánto es el 20% de 15 millones?",
     "Si invierto 5 millones al 11% anual, ¿cuánto tendré en 2 años?", "Quiero ahorrar 6 millones en 12 meses",
@@ -1441,7 +1462,7 @@
   function iniciarChat() {
     const nombre = estado.nombre ? `, ${estado.nombre}` : "";
     chat = [{ rol: "ia", texto: `¡Hola${nombre}! Soy tu asistente financiero. Puedo revisar tus números contigo, explicarte cálculos paso a paso (porcentajes, intereses, metas de ahorro, cuotas), darte ideas para ahorrar y enseñarte a usar la app. ¿Por dónde empezamos?` }];
-    $("#sugerencias").innerHTML = SUGERENCIAS.map((s) => `<button type="button" class="chip" data-sugerencia="${escapar(s)}">${escapar(s)}</button>`).join("");
+    $("#sugerencias").innerHTML = (esNuevo() ? [...SUGERENCIAS_NUEVO, ...SUGERENCIAS.filter((x) => x !== "¿Cómo funciona la app?")] : SUGERENCIAS).map((s) => `<button type="button" class="chip" data-sugerencia="${escapar(s)}">${escapar(s)}</button>`).join("");
     renderNotaIA();
   }
   // ¿Hay IA disponible y el usuario no la rechazó?
@@ -1639,6 +1660,24 @@
     }
     guardar(); renderAjustes(); actualizarInsignia();
   }
+
+  // Preguntar desde Inicio: abre el asistente y envía la pregunta
+  function preguntarDesdeInicio(texto) {
+    texto = String(texto || "").trim();
+    if (!texto || !estado) return;
+    irA("asistente");
+    enviarPregunta(texto);
+  }
+  $("#form-pregunta-inicio").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = $("#pregunta-inicio").value;
+    $("#pregunta-inicio").value = "";
+    preguntarDesdeInicio(v);
+  });
+  $("#sugerencias-inicio").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-preguntar]");
+    if (b) preguntarDesdeInicio(b.dataset.preguntar);
+  });
 
   async function enviarPregunta(texto) {
     if (pensando || !estado) return;
