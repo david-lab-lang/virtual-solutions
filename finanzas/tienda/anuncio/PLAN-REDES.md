@@ -6,13 +6,13 @@
 
 | Archivo | Uso |
 |---|---|
-| `cuentas-claras-anuncio-9x16.mp4` (35 s, con voz) | Publicación principal en Reels, TikTok y Shorts |
-| `cuentas-claras-15s.mp4` | Pauta pagada (el formato que mejor rinde en anuncios) |
-| `cuentas-claras-8s-gancho.mp4` | Historias y anuncios cortos: "$ 380.000 al mes" |
+| `cuentas-claras-FINAL-35s.mp4` (voz y música) | Publicación principal en Reels, TikTok y Shorts |
+| `cuentas-claras-FINAL-15s.mp4` | Pauta pagada (el formato que mejor rinde en anuncios) |
+| `cuentas-claras-FINAL-8s.mp4` | Historias y anuncios cortos: "$ 380.000 al mes" |
 | `portada-redes.jpg` | Portada del video ("…ya no queda nada", saldo en $ 0) |
 | `../../iconos/icono-1024.png` | Foto de perfil |
 
-**Antes de publicar:** agreguen música suave en CapCut o con la biblioteca de la red social, debajo de la voz.
+Los videos "FINAL" ya traen voz y música original: se publican tal cual.
 
 ## 2. A dónde va la gente (el enlace)
 

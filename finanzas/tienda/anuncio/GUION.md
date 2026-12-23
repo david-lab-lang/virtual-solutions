@@ -13,7 +13,7 @@
 - El volumen está normalizado para redes (−14 LUFS).
 - La tarjeta final se queda en pantalla hasta el segundo 35.
 
-**Falta solo la música.** Agréguenla en CapCut o en la plataforma, bajita (−18 a −22 dB bajo la voz), con el cambio de triste a optimista hacia el segundo 16 ("Ahora imagina verlo todo claro").
+**Con música:** los archivos `cuentas-claras-FINAL-35s.mp4`, `-15s` y `-8s` están listos para publicar. La música es original (la genera `musica.py`), empieza triste y cambia a optimista en "Ahora imagina verlo todo claro". Los archivos sin "FINAL" traen solo la voz, por si quieren usar otra canción.
 
 Si graban otra voz, en `anuncio.html` solo hay que cambiar la lista `MAPA`: el segundo en que empieza y termina cada frase.
 
