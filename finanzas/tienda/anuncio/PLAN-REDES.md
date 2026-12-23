@@ -12,7 +12,7 @@
 | `portada-redes.jpg` | Portada del video ("…ya no queda nada", saldo en $ 0) |
 | `../../iconos/icono-1024.png` | Foto de perfil |
 
-**No publiquen los videos "FINAL" actuales:** dicen "Pruébala gratis". Se reemplazan con el guion `GUION-NUEVO.md`.
+Los videos "FINAL" ya no dicen "gratis": llevan a la lista de espera y se pueden publicar. Guiones diarios en `GUIONES-DIARIOS.md`.
 
 ## 2. A dónde va la gente (el enlace)
 
