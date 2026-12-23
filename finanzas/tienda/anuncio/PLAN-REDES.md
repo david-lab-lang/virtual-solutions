@@ -1,6 +1,6 @@
 # Plan de lanzamiento en redes: Cuentas Claras
 
-**Objetivo de esta etapa:** crear audiencia y una **lista de espera** antes de pagar hosting y publicar en tiendas. Las cifras que salgan de aquí (vistas, comentarios, registros) dicen si la app tiene demanda y ayudan a decidir cuándo invertir en el hosting.
+**Objetivo de esta etapa:** conseguir la mayor cantidad de **usuarios** en el menor tiempo posible. Cada video lleva directo a la app, sin lista de espera. Las cifras que salgan de aquí (vistas, clics, usuarios) dicen si la app tiene demanda y ayudan a decidir cuándo invertir en el hosting.
 
 ## 1. Material listo (carpeta `tienda/anuncio/`)
 
@@ -12,22 +12,21 @@
 | `portada-redes.jpg` | Portada del video ("…ya no queda nada", saldo en $ 0) |
 | `../../iconos/icono-1024.png` | Foto de perfil |
 
-Los videos "FINAL" ya no dicen "gratis": llevan a la lista de espera y se pueden publicar. Guiones diarios en `GUIONES-DIARIOS.md`.
+Los videos "FINAL" ya no dicen "gratis": terminan en "Empieza hoy" y llevan directo a la app. Guiones diarios en `GUIONES-DIARIOS.md`.
 
 ## 2. A dónde va la gente (el enlace)
 
-**Cambio:** la app será de pago, así que nada debe decir "gratis". Mientras no exista el cobro, el anuncio lleva a la **lista de espera por WhatsApp** (opción 2). Las versiones web (1 y 3) quedan para mostrarla y para que la prueben personas invitadas: hoy funcionan completas y sin cobrar.
+**Cambio:** la app será de pago, así que nada debe decir "gratis". El enlace del perfil abre la app de una vez. Mientras no exista el cobro, quien entra la usa sin pagar, y hay que decirle desde el principio que después será por suscripción. **La dirección debe ser la definitiva antes de traer mucha gente:** los datos viven en el navegador y no pasan solos de una dirección a otra.
 
 1. **Versión web que ya existe (gratis, hoy mismo):** https://claude.ai/artifact/HMST7ecFfpRMLFFo9vLsmm
    - Funciona en el celular con el asistente guiado. La IA solo se activa si el visitante tiene cuenta de Claude.
    - Los datos quedan en el navegador de cada persona.
    - **Antes de ponerlo en el perfil**, ábranlo en una ventana privada o en un celular sin sesión de Claude para confirmar que abre sin pedir cuenta.
-2. **Lista de espera por WhatsApp (gratis):** https://wa.me/573016631593?text=Quiero%20Cuentas%20Claras%20cuando%20salga
-   - Con WhatsApp Business, pongan una etiqueta "Lista de espera" a cada persona que escriba y una respuesta automática de bienvenida.
-   - El día del lanzamiento les envían el enlace de las tiendas.
+2. **WhatsApp, solo para dudas y soporte:** https://wa.me/573016631593?text=Hola%2C%20tengo%20una%20duda%20sobre%20Cuentas%20Claras
+   - Con WhatsApp Business, pongan una respuesta automática con el enlace de la app.
 3. **Dirección propia gratis con GitHub Pages (recomendado mientras no haya hosting):** como el repositorio es público, la app se puede publicar gratis con https en una dirección de GitHub. Será instalable en el celular y no llevará el nombre de Claude. La IA no funcionará allí hasta tener el servidor, pero el asistente guiado sí. Esto lo puedo configurar yo si me lo autorizas.
 
-**Enlace en la biografía:** usen Linktree o la función de varios enlaces de Instagram y TikTok, con un botón: **"Avísame cuando salga" (WhatsApp)**.
+**Enlace en la biografía:** un solo enlace, directo a la app. Cada paso extra hace perder gente.
 
 ## 3. Perfiles
 
@@ -36,7 +35,7 @@ Los videos "FINAL" ya no dicen "gratis": llevan a la lista de espera y se pueden
 - **Biografía (150 caracteres):**
   > Ve en qué se va tu plata y qué estás haciendo mal 💸
   > Sin conectar tu banco · Tus datos en tu celular 🔒
-  > 👇 Únete a la lista de espera
+  > 👇 Empieza hoy
 - **Publicación fijada:** el video principal.
 
 ## 4. Dónde publicar
@@ -59,7 +58,7 @@ Suban **cada video de forma nativa** en cada red, sin marcas de agua de otras ap
 | 1 | Lunes: video principal (35 s). Miércoles: idea 1. Viernes: idea 2. Sábado: el de 8 s en historias. | Probar qué gancho funciona |
 | 2 | Ideas 3, 4, 5 y 6 (una demostración de la app) | Primeros comentarios y registros |
 | 3 | Ideas 7, 8 y 9, y empezar el "Reto 30 días" (idea 10) | Comunidad |
-| 4 | Ideas 11 y 12, y volver a publicar el video principal con otro texto | Llevar gente a la lista de espera |
+| 4 | Ideas 11 y 12, y volver a publicar el video principal con otro texto | Llevar gente a la app |
 
 ### 12 ideas de video (casi todas salen de la propia app)
 
@@ -84,7 +83,7 @@ Suban **cada video de forma nativa** en cada red, sin marcas de agua de otras ap
 > ¿Te pagan y a los 10 días ya no tienes nada? 😮‍💨
 > No es que ganes poco: es que no ves a dónde se va.
 > Cuentas Claras te muestra en qué se va tu plata, qué estás haciendo mal y cómo corregirlo. Sin conectar tu banco. 🔒
-> 👉 Únete a la lista de espera (enlace en el perfil)
+> 👉 Empieza hoy (enlace en el perfil)
 
 **Hashtags (de 3 a 5, no más):** `#FinanzasPersonales #Ahorro #PlataQueAlcanza #Colombia #GastosHormiga`
 
@@ -101,9 +100,9 @@ Suban **cada video de forma nativa** en cada red, sin marcas de agua de otras ap
 ## 8. Pauta pagada (cuando el contenido orgánico muestre interés)
 
 - **Meta Ads (Instagram y Facebook):**
-  - Objetivo: tráfico al enlace o mensajes de WhatsApp (para la lista de espera).
+  - Objetivo: tráfico al enlace de la app.
   - Público: Colombia, 22 a 40 años, intereses en finanzas personales, ahorro, emprendimiento y presupuesto.
-  - **Prueba inicial:** dos anuncios (el de 15 s y el principal) con $ 15.000 a $ 20.000 COP diarios cada uno, durante 7 días. Dejen el que tenga el costo más bajo por persona en la lista de espera.
+  - **Prueba inicial:** dos anuncios (el de 15 s y el principal) con $ 15.000 a $ 20.000 COP diarios cada uno, durante 7 días. Dejen el que tenga el costo más bajo por clic a la app.
 - **TikTok:** usen *Spark Ads* para promocionar el video orgánico que mejor haya funcionado, con sus comentarios y likes.
 - **Métricas que importan:**
 
@@ -111,11 +110,11 @@ Suban **cada video de forma nativa** en cada red, sin marcas de agua de otras ap
   |---|---|---|
   | % que ve más de 3 s | Si el gancho funciona | Más del 30 % |
   | CTR | Clics al enlace | Más del 1 % |
-  | Costo por registro | Cuánto cuesta cada persona en la lista de espera | El más bajo posible |
+  | Costo por clic | Cuánto cuesta llevar a cada persona a la app | El más bajo posible |
 
 ## 9. Cuándo pasar a la siguiente etapa
 
-Cuando la lista de espera llegue a **entre 300 y 500 personas**, o la versión web tenga uso constante, ya hay razones para pagar el hosting y el dominio y publicar en Google Play y App Store. Esa misma lista sirve como las **12 personas de prueba** que Google pide para cuentas nuevas.
+Cuando la app web tenga uso constante, ya hay razones para pagar el hosting y el dominio y publicar en Google Play y App Store. De esos usuarios pueden salir las **12 personas de prueba** que Google pide para cuentas nuevas.
 
 ## 10. Cuidados legales en la publicidad
 

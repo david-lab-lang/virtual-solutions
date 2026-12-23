@@ -53,5 +53,5 @@ Cuentas Claras. Empieza hoy.
 
 > Que la plata no te alcance no es normal. Es que nadie te mostró a dónde se va.
 > Cuentas Claras te muestra en qué se va, qué estás haciendo mal y cómo corregirlo. Sin conectar tu banco. 🔒
-> 👉 Únete a la lista de espera (enlace en el perfil)
+> 👉 Empieza hoy (enlace en el perfil)
 > #FinanzasPersonales #Ahorro #GastosHormiga #Colombia

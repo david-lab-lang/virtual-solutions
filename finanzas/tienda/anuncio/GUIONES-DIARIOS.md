@@ -51,7 +51,7 @@ A, B, C y E son datos de Volume; D, F y G, de Draper. Son empresas que venden an
 
 **6. Cinco segundos (app)**
 - Pantalla: grabación de la app.
-- "¿Anotar gastos da pereza? Mira: abro, toco, escribo ocho mil, guardo. Ya. Y a fin de mes sé exactamente en qué se me fue. Se llama Cuentas Claras. La lista de espera está en el perfil."
+- "¿Anotar gastos da pereza? Mira: abro, toco, escribo ocho mil, guardo. Ya. Y a fin de mes sé exactamente en qué se me fue. Se llama Cuentas Claras. Empieza hoy: el enlace está en el perfil."
 
 ## Día 2
 
