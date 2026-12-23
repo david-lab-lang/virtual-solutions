@@ -12,11 +12,11 @@
 | `portada-redes.jpg` | Portada del video ("…ya no queda nada", saldo en $ 0) |
 | `../../iconos/icono-1024.png` | Foto de perfil |
 
-Los videos "FINAL" ya traen voz y música original: se publican tal cual.
+**No publiquen los videos "FINAL" actuales:** dicen "Pruébala gratis". Se reemplazan con el guion `GUION-NUEVO.md`.
 
 ## 2. A dónde va la gente (el enlace)
 
-El video dice "Pruébala gratis", así que el enlace del perfil tiene que funcionar desde el primer día. Sin hosting hay tres caminos, y se pueden combinar:
+**Cambio:** la app será de pago, así que nada debe decir "gratis". Mientras no exista el cobro, el anuncio lleva a la **lista de espera por WhatsApp** (opción 2). Las versiones web (1 y 3) quedan para mostrarla y para que la prueben personas invitadas: hoy funcionan completas y sin cobrar.
 
 1. **Versión web que ya existe (gratis, hoy mismo):** https://claude.ai/artifact/HMST7ecFfpRMLFFo9vLsmm
    - Funciona en el celular con el asistente guiado. La IA solo se activa si el visitante tiene cuenta de Claude.
@@ -27,7 +27,7 @@ El video dice "Pruébala gratis", así que el enlace del perfil tiene que funcio
    - El día del lanzamiento les envían el enlace de las tiendas.
 3. **Dirección propia gratis con GitHub Pages (recomendado mientras no haya hosting):** como el repositorio es público, la app se puede publicar gratis con https en una dirección de GitHub. Será instalable en el celular y no llevará el nombre de Claude. La IA no funcionará allí hasta tener el servidor, pero el asistente guiado sí. Esto lo puedo configurar yo si me lo autorizas.
 
-**Enlace en la biografía:** usen Linktree o la función de varios enlaces de Instagram y TikTok, con dos botones: **"Pruébala gratis (versión web)"** y **"Avísame cuando salga en tiendas" (WhatsApp)**.
+**Enlace en la biografía:** usen Linktree o la función de varios enlaces de Instagram y TikTok, con un botón: **"Avísame cuando salga" (WhatsApp)**.
 
 ## 3. Perfiles
 
@@ -36,7 +36,7 @@ El video dice "Pruébala gratis", así que el enlace del perfil tiene que funcio
 - **Biografía (150 caracteres):**
   > Ve en qué se va tu plata y qué estás haciendo mal 💸
   > Sin conectar tu banco · Tus datos en tu celular 🔒
-  > 👇 Pruébala gratis
+  > 👇 Únete a la lista de espera
 - **Publicación fijada:** el video principal.
 
 ## 4. Dónde publicar
@@ -84,7 +84,7 @@ Suban **cada video de forma nativa** en cada red, sin marcas de agua de otras ap
 > ¿Te pagan y a los 10 días ya no tienes nada? 😮‍💨
 > No es que ganes poco: es que no ves a dónde se va.
 > Cuentas Claras te muestra en qué se va tu plata, qué estás haciendo mal y cómo corregirlo. Sin conectar tu banco. 🔒
-> 👉 Pruébala gratis (enlace en el perfil)
+> 👉 Únete a la lista de espera (enlace en el perfil)
 
 **Hashtags (de 3 a 5, no más):** `#FinanzasPersonales #Ahorro #PlataQueAlcanza #Colombia #GastosHormiga`
 

@@ -1,3 +1,5 @@
+> **Reemplazado por `GUION-NUEVO.md`:** esta versión dice "Pruébala gratis" y la app será de pago.
+
 # Anuncio de Cuentas Claras: guion
 
 - **Formato:** vertical 9:16 (1080 × 1920), 49 segundos. Sirve para Reels, TikTok, Shorts y Stories.

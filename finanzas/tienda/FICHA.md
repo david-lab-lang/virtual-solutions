@@ -14,7 +14,7 @@ Los campos entre corchetes `[ ]` hay que completarlos antes de enviar la app. **
 | Categoría principal | Finanzas |
 | Categoría secundaria (Apple) | Productividad |
 | Idioma principal | Español (Latinoamérica / México en Apple; es-419 en Google) |
-| Precio | Gratis |
+| Precio | Descarga sin costo con **suscripción** dentro de la app. Precio propuesto: $ 5.900 al mes o $ 49.900 al año (por confirmar) |
 | Clasificación | Apple: 4+ · Google: "Para todos", con público objetivo de 18 años o más |
 | URL de la política de privacidad | [https://tu-dominio.com/cuentas-claras/privacidad.html] (publicar `privacidad.html`) |
 | URL de los términos (EULA) | [https://tu-dominio.com/cuentas-claras/terminos.html] (publicar `terminos.html`; en App Store Connect va en "Contrato de licencia" o en la descripción) |
