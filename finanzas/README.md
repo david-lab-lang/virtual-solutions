@@ -1,4 +1,4 @@
-# Cuentas Claras
+# Rinde
 
 App sencilla para administrar el dinero personal (o el de un negocio) en tiempo real. Usa una paleta de azul marino, azul y verde pensada para transmitir seguridad y control, con las tipografías de Virtual Solutions.
 

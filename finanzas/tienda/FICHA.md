@@ -1,4 +1,4 @@
-# Cuentas Claras · Ficha para las tiendas
+# Rinde · Ficha para las tiendas
 
 Textos listos para copiar en App Store Connect y Google Play Console, las respuestas de privacidad y la guía para pasar la revisión.
 
@@ -16,16 +16,16 @@ Los campos entre corchetes `[ ]` hay que completarlos antes de enviar la app. **
 | Idioma principal | Español (Latinoamérica / México en Apple; es-419 en Google) |
 | Precio | Descarga sin costo con **suscripción** dentro de la app. Precio propuesto: $ 5.900 al mes o $ 49.900 al año (por confirmar) |
 | Clasificación | Apple: 4+ · Google: "Para todos", con público objetivo de 18 años o más |
-| URL de la política de privacidad | [https://tu-dominio.com/cuentas-claras/privacidad.html] (publicar `privacidad.html`) |
-| URL de los términos (EULA) | [https://tu-dominio.com/cuentas-claras/terminos.html] (publicar `terminos.html`; en App Store Connect va en "Contrato de licencia" o en la descripción) |
-| URL de soporte | [https://tu-dominio.com/cuentas-claras] o el WhatsApp 301 663 1593 en una página |
+| URL de la política de privacidad | [https://tu-dominio.com/privacidad.html] (publicar `privacidad.html`) |
+| URL de los términos (EULA) | [https://tu-dominio.com/terminos.html] (publicar `terminos.html`; en App Store Connect va en "Contrato de licencia" o en la descripción) |
+| URL de soporte | [https://tu-dominio.com] o el WhatsApp 301 663 1593 en una página |
 | Correo de contacto | [correo de contacto] |
 
 ---
 
 ## 2. App Store (Apple)
 
-**Nombre** (máx. 30): `Cuentas Claras: tu dinero`
+**Nombre** (máx. 30): `Rinde: que tu plata alcance`
 
 **Subtítulo** (máx. 30): `Ve en qué se va tu dinero`
 
@@ -40,7 +40,7 @@ presupuesto,gastos,ahorro,finanzas,deudas,tarjeta,control,dinero,billetera,cuent
 **Descripción** (máx. 4000):
 
 ```
-¿Sabes a dónde se fue tu dinero este mes? Cuentas Claras te lo muestra, y además te dice qué estás haciendo mal y cómo corregirlo.
+¿Sabes a dónde se fue tu dinero este mes? Rinde te lo muestra, y además te dice qué estás haciendo mal y cómo corregirlo.
 
 TODO TU DINERO, EN UNA SOLA MIRADA
 • Saldo en vivo dividido en Disponible, Ahorrado e Invertido.
@@ -76,12 +76,12 @@ TUS DATOS SE QUEDAN CONTIGO
 PARA TU CASA Y TU NEGOCIO
 Categorías para gastos personales y para pequeños negocios: ventas, insumos, proveedores, nómina y arriendo del local.
 
-Cuentas Claras es una herramienta para organizar tu dinero y aprender a manejarlo. No es un banco, no mueve dinero real y no reemplaza la asesoría de un profesional financiero.
+Rinde es una herramienta para organizar tu dinero y aprender a manejarlo. No es un banco, no mueve dinero real y no reemplaza la asesoría de un profesional financiero.
 ```
 
 **Notas para el revisor** (App Review Information → Notes):
 ```
-Cuentas Claras is a personal budgeting tool. It does not connect to banks, move money, offer loans, or provide regulated financial services. No account or login is needed.
+Rinde is a personal budgeting tool. It does not connect to banks, move money, offer loans, or provide regulated financial services. No account or login is needed.
 
 To review quickly: on the welcome screen tap "Usar datos de ejemplo" to load sample data. All screens (Inicio, Movimientos, Análisis with Diagnóstico, Asistente, Ajustes) are then filled.
 
@@ -94,7 +94,7 @@ Contact: [nombre] · [teléfono] · [correo]
 
 ## 3. Google Play
 
-**Título** (máx. 30): `Cuentas Claras: tu dinero`
+**Título** (máx. 30): `Rinde: que tu plata alcance`
 
 **Descripción breve** (máx. 80): `Ve en qué se va tu dinero y qué haces mal. Sin cuentas ni datos del banco.`
 

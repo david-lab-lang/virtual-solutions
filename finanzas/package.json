@@ -1,8 +1,8 @@
 {
-  "name": "cuentas-claras",
+  "name": "rinde",
   "version": "1.0.0",
   "private": true,
-  "description": "Cuentas Claras: la app web y su servidor de IA. Para Hostinger (u otro hosting con Node.js) usa esta carpeta como raíz.",
+  "description": "Rinde: la app web y su servidor de IA. Para Hostinger (u otro hosting con Node.js) usa esta carpeta como raíz.",
   "type": "module",
   "main": "servidor/server.mjs",
   "scripts": {

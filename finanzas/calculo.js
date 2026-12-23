@@ -1,5 +1,5 @@
 /*
- * Calculadora segura de Cuentas Claras (sin eval).
+ * Calculadora segura de Rinde (sin eval).
  * La usan el asistente con IA (como herramienta "calcular") y el modo básico.
  * Admite: + - * / ^ ( ) , números decimales con punto, "%" como "÷100",
  * y las funciones raiz(x), redondear(x, decimales).

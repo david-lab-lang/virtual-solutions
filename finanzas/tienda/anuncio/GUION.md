@@ -1,4 +1,4 @@
-> **Reemplazado por `GUION-NUEVO.md`:** esta versión dice "Pruébala gratis" y la app será de pago.
+> **Historial.** La app ahora se llama **Rinde**. En los videos `rinde-FINAL-*` la voz termina en "la plata te alcance" y el nombre sale solo en pantalla. Los textos de abajo conservan el nombre anterior. El siguiente anuncio usa `GUION-NUEVO.md`.
 
 # Anuncio de Cuentas Claras: guion
 
@@ -15,7 +15,7 @@
 - El volumen está normalizado para redes (−14 LUFS).
 - La tarjeta final se queda en pantalla hasta el segundo 35.
 
-**Con música:** los archivos `cuentas-claras-FINAL-35s.mp4`, `-15s` y `-8s` están listos para publicar. La música es original (la genera `musica.py`), empieza triste y cambia a optimista en "Ahora imagina verlo todo claro". Los archivos sin "FINAL" traen solo la voz, por si quieren usar otra canción.
+**Con música:** los archivos `rinde-FINAL-35s.mp4`, `-15s` y `-8s` están listos para publicar. La música es original (la genera `musica.py`), empieza triste y cambia a optimista en "Ahora imagina verlo todo claro". Los archivos sin "FINAL" traen solo la voz, por si quieren usar otra canción.
 
 Si graban otra voz, en `anuncio.html` solo hay que cambiar la lista `MAPA`: el segundo en que empieza y termina cada frase.
 

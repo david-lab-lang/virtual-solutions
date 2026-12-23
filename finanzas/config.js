@@ -1,5 +1,5 @@
 /*
- * Configuración de Cuentas Claras.
+ * Configuración de Rinde.
  *
  * iaUrl: dirección del servidor del asistente con IA (ver servidor/README.md).
  *   - "/api/chat" si la app se sirve desde el mismo servidor Node incluido.

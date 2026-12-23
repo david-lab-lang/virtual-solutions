@@ -1,6 +1,6 @@
 {
-  "appId": "co.virtualsolutions.cuentasclaras",
-  "appName": "Cuentas Claras",
+  "appId": "co.virtualsolutions.rinde",
+  "appName": "Rinde",
   "webDir": "www",
   "backgroundColor": "#f4f7fb",
   "android": { "allowMixedContent": false },
