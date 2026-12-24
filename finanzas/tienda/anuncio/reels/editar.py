@@ -51,10 +51,11 @@ def hacer(n):
     fc += f'split={len(r) + 1}[o]' + ''.join(f'[r{i}]' for i in range(len(r))) + f';[o]{COL % "oro.cube"},deband=1thr=0.012:2thr=0.012:3thr=0.012:range=28,format=gbrp[b0];'; k = 0
     for i, (a, b, x, y, w, h) in enumerate(r):
         fc += f"[r{i}]crop={w}:{h}:{x}:{y},{COL % 'rojo.cube'}[q{i}];[b{k}][q{i}]overlay={x}:{y}:format=gbrp:enable='gte(t,{a})*lt(t,{b})'[b{k + 1}];"; k += 1
-    todas = capas + [('gancho' + n, 0, fin, 0), ('marca', 0, fin, 0), ('fondo-cierre', fin, tot + 1, .15), ('cierre' + n, fin + .1, tot + 1, .3)]
+    todas = capas + [('gancho' + n, 0, 3.1, 0),  # solo al principio: sirve de portada
+              ('marca', 0, fin, 0), ('fondo-cierre', fin, tot + 1, .15), ('cierre' + n, fin + .1, tot + 1, .3)]
     for j, (c, a, b, f) in enumerate(todas):
         ent += ['-i', c + '.png']
-        fd = f',fade=in:st={a}:d={f}:alpha=1' if f else ''
+        fd = f',fade=in:st={a}:d={f}:alpha=1' if f else ',fade=out:st=2.85:d=0.25:alpha=1' if c.startswith('gancho') else ''
         y = f"'if(lt(t,{a + .45}),60*pow(1-(t-{a})/.45,3),0)'" if c.startswith('cierre') else '0'
         fc += f"[{j + 1}:v]format=gbrap,loop=-1:1,setpts=N/30/TB,fps=30{fd}[c{j}];[b{k}][c{j}]overlay=0:{y}:eof_action=repeat:format=gbrp:enable='gte(t,{a})*lt(t,{b})'[b{k + 1}];"; k += 1
     ia = len(todas) + 1; ent += ['-i', f'ac{n}.wav']; ms = int(fin * 1000)
