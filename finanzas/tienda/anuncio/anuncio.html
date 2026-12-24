@@ -318,8 +318,6 @@ function renderBase(t) {
   $("#s1").style.opacity = 1;
   $("#s2").style.opacity = prog(t, 29.4, 29.8);
   $("#s3").style.opacity = prog(t, 33.4, 33.8);
-  // pequeño desplazamiento dentro de la pantalla, como si se usara
-  $("#s2").style.transform = `translateY(${-easeInOut(prog(t, 30.6, 33.0)) * 60}px)`;
 
   // 7. Candado y privacidad
   o = visible(t, 37.2, 40.5);
