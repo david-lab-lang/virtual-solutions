@@ -126,9 +126,9 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 }
 .marca-icono {
   display: inline-grid; place-items: center;
-  width: 32px; height: 32px; border-radius: 9px; background: var(--marino);
+  width: 32px; height: 32px; border-radius: 9px; background: linear-gradient(135deg, #2f7cf6, #1546b8);
 }
-.marca-icono svg { width: 20px; height: 20px; fill: none; stroke: var(--fondo); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.marca-icono svg { width: 24px; height: 24px; }
 
 /* ---------- Pantallas completas (bloqueo / bienvenida) ---------- */
 .pantalla {
@@ -141,8 +141,6 @@ svg.i { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-widt
 .pantalla-caja h1 { margin-bottom: 12px; }
 .pantalla-caja > p { color: var(--texto-suave); margin-bottom: 28px; }
 .pantalla-oscura { background: var(--marino); color: var(--texto-oscuro); }
-.pantalla-oscura .marca-icono { background: var(--fondo); }
-.pantalla-oscura .marca-icono svg { stroke: var(--marino); }
 .pantalla-oscura .pantalla-caja > p { color: var(--texto-oscuro-suave); }
 
 .garantias { list-style: none; padding: 0; margin: 0 0 28px; display: grid; gap: 12px; }

@@ -10,7 +10,7 @@
 | `finalegre-FINAL-15s.mp4` | Pauta pagada (el formato que mejor rinde en anuncios) |
 | `finalegre-FINAL-8s.mp4` | Historias y anuncios cortos: "$ 380.000 al mes" |
 | `portada-redes.jpg` | Portada del video ("…ya no queda nada", saldo en $ 0) |
-| `../../iconos/icono-1024.png` | Foto de perfil |
+| `../logo/finalegre-perfil.png` | Foto de perfil |
 
 Los videos "FINAL" ya no dicen "gratis": terminan en "Empieza hoy" y llevan directo a la app. Guiones diarios en `GUIONES-DIARIOS.md`.
 
@@ -31,7 +31,7 @@ Los videos "FINAL" ya no dicen "gratis": terminan en "Empieza hoy" y llevan dire
 ## 3. Perfiles
 
 - **Nombre de usuario:** el mismo en todas las redes si está libre, por ejemplo `@finalegre` o `@finalegre.app`. Revisen la marca en la SIC antes de imprimir nada (ver la nota legal).
-- **Foto:** `../logo/finalegre-perfil.png` (el calendario que sonríe).
+- **Foto:** `../logo/finalegre-perfil.png` (las monedas que crecen).
 - **Biografía (150 caracteres):**
   > Ve en qué se va tu plata y qué estás haciendo mal 💸
   > Sin conectar tu banco · Tus datos en tu celular 🔒
