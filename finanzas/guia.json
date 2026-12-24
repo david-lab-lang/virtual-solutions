@@ -1,9 +1,9 @@
 {
-  "_nota": "Guía de uso de Rinde. La usan el asistente guiado (en el navegador) y el asistente con IA (servidor). Las 'claves' van en minúsculas y sin tildes.",
+  "_nota": "Guía de uso de Suma Lukas. La usan el asistente guiado (en el navegador) y el asistente con IA (servidor). Las 'claves' van en minúsculas y sin tildes.",
   "temas": [
     {
       "id": "que-es",
-      "titulo": "Qué es Rinde",
+      "titulo": "Qué es Suma Lukas",
       "claves": [
         "que es esta app",
         "que es la app",
@@ -16,7 +16,7 @@
         "como uso la app",
         "explicame la app"
       ],
-      "respuesta": "Rinde te ayuda a saber **cuánto dinero tienes y a dónde se va**, en tiempo real.\n\nTu dinero se divide en tres bolsillos:\n- **Disponible**: lo que puedes usar hoy.\n- **Ahorrado**: lo que apartaste para no gastarlo.\n- **Invertido**: lo que pusiste a crecer.\n\nCada vez que entra, sale o se mueve dinero, lo registras con **Nuevo movimiento** y la app actualiza tus saldos y gráficos al instante."
+      "respuesta": "Suma Lukas te ayuda a saber **cuánto dinero tienes y a dónde se va**, en tiempo real.\n\nTu dinero se divide en tres bolsillos:\n- **Disponible**: lo que puedes usar hoy.\n- **Ahorrado**: lo que apartaste para no gastarlo.\n- **Invertido**: lo que pusiste a crecer.\n\nCada vez que entra, sale o se mueve dinero, lo registras con **Nuevo movimiento** y la app actualiza tus saldos y gráficos al instante."
     },
     {
       "id": "empezar",
@@ -80,7 +80,7 @@
         "cuentas del negocio",
         "contabilidad"
       ],
-      "respuesta": "Puedes llevar tu negocio así:\n- **Ventas**: usa **Vender** cada vez que vendas, o **Recibir** con la categoría *Pago de cliente* o *Ingreso del negocio* cuando te paguen.\n- **Costos**: usa **Comprar** con *Insumos del negocio* o *Mercancía para vender*, y **Pagar** con *Proveedores*, *Nómina* o *Arriendo del local*.\n- **Reservas**: con **Guardar** aparta dinero para impuestos o imprevistos del negocio.\n- **Notas**: escribe el cliente o el producto en la nota (por ejemplo, *Negocio: pedido de Juan*) y luego búscalo en **Movimientos**.\n- **Resultados**: en **Análisis** ves cuánto entró, cuánto salió y en qué se fue cada mes.\n\nConsejo: si puedes, **separa el dinero del negocio del personal**. Hoy la app maneja una sola cuenta por dispositivo, así que una opción es usar las notas *Negocio* / *Personal* para filtrar, u otro navegador o perfil solo para el negocio.\n\nRinde no reemplaza la contabilidad formal ni la facturación electrónica; para impuestos, apóyate en un contador."
+      "respuesta": "Puedes llevar tu negocio así:\n- **Ventas**: usa **Vender** cada vez que vendas, o **Recibir** con la categoría *Pago de cliente* o *Ingreso del negocio* cuando te paguen.\n- **Costos**: usa **Comprar** con *Insumos del negocio* o *Mercancía para vender*, y **Pagar** con *Proveedores*, *Nómina* o *Arriendo del local*.\n- **Reservas**: con **Guardar** aparta dinero para impuestos o imprevistos del negocio.\n- **Notas**: escribe el cliente o el producto en la nota (por ejemplo, *Negocio: pedido de Juan*) y luego búscalo en **Movimientos**.\n- **Resultados**: en **Análisis** ves cuánto entró, cuánto salió y en qué se fue cada mes.\n\nConsejo: si puedes, **separa el dinero del negocio del personal**. Hoy la app maneja una sola cuenta por dispositivo, así que una opción es usar las notas *Negocio* / *Personal* para filtrar, u otro navegador o perfil solo para el negocio.\n\nSuma Lukas no reemplaza la contabilidad formal ni la facturación electrónica; para impuestos, apóyate en un contador."
     },
     {
       "id": "personal-y-negocio",

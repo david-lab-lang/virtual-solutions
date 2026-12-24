@@ -1,8 +1,8 @@
 {
-  "name": "rinde",
+  "name": "suma-lukas",
   "version": "1.0.0",
   "private": true,
-  "description": "Rinde: la app web y su servidor de IA. Para Hostinger (u otro hosting con Node.js) usa esta carpeta como raíz.",
+  "description": "Suma Lukas: la app web y su servidor de IA. Para Hostinger (u otro hosting con Node.js) usa esta carpeta como raíz.",
   "type": "module",
   "main": "servidor/server.mjs",
   "scripts": {

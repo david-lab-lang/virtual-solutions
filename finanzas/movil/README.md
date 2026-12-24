@@ -1,4 +1,4 @@
-# Rinde para App Store y Google Play
+# Suma Lukas para App Store y Google Play
 
 Esta carpeta convierte la app web (`finanzas/`) en una app de iPhone y de Android con **Capacitor**. La app es la misma: Capacitor la mete dentro de una app nativa para que se pueda publicar en las tiendas.
 

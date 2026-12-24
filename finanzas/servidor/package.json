@@ -1,8 +1,8 @@
 {
-  "name": "rinde-servidor",
+  "name": "suma-lukas-servidor",
   "version": "1.0.0",
   "private": true,
-  "description": "Sirve la app Rinde y el asistente con IA (Claude).",
+  "description": "Sirve la app Suma Lukas y el asistente con IA (Claude).",
   "type": "module",
   "main": "server.mjs",
   "scripts": {

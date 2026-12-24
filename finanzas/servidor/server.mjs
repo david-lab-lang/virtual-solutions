@@ -1,5 +1,5 @@
 /*
- * Rinde — servidor
+ * Suma Lukas — servidor
  * Sirve la app (carpeta superior) y el asistente con IA en /api/chat.
  * La clave de Claude se queda en el servidor: el navegador nunca la ve.
  *
@@ -193,4 +193,4 @@ const servidor = http.createServer(async (req, res) => {
   }
 });
 
-servidor.listen(PUERTO, () => console.log(`Rinde en http://localhost:${PUERTO}  (modelo: ${MODELO})`));
+servidor.listen(PUERTO, () => console.log(`Suma Lukas en http://localhost:${PUERTO}  (modelo: ${MODELO})`));

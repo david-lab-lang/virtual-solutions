@@ -1,4 +1,4 @@
-# Plan de lanzamiento en redes: Rinde
+# Plan de lanzamiento en redes: Suma Lukas
 
 **Objetivo de esta etapa:** conseguir la mayor cantidad de **usuarios** en el menor tiempo posible. Cada video lleva directo a la app, sin lista de espera. Las cifras que salgan de aquí (vistas, clics, usuarios) dicen si la app tiene demanda y ayudan a decidir cuándo invertir en el hosting.
 
@@ -6,9 +6,9 @@
 
 | Archivo | Uso |
 |---|---|
-| `rinde-FINAL-35s.mp4` (voz y música) | Publicación principal en Reels, TikTok y Shorts |
-| `rinde-FINAL-15s.mp4` | Pauta pagada (el formato que mejor rinde en anuncios) |
-| `rinde-FINAL-8s.mp4` | Historias y anuncios cortos: "$ 380.000 al mes" |
+| `suma-lukas-FINAL-35s.mp4` (voz y música) | Publicación principal en Reels, TikTok y Shorts |
+| `suma-lukas-FINAL-15s.mp4` | Pauta pagada (el formato que mejor rinde en anuncios) |
+| `suma-lukas-FINAL-8s.mp4` | Historias y anuncios cortos: "$ 380.000 al mes" |
 | `portada-redes.jpg` | Portada del video ("…ya no queda nada", saldo en $ 0) |
 | `../../iconos/icono-1024.png` | Foto de perfil |
 
@@ -22,7 +22,7 @@ Los videos "FINAL" ya no dicen "gratis": terminan en "Empieza hoy" y llevan dire
    - Funciona en el celular con el asistente guiado. La IA solo se activa si el visitante tiene cuenta de Claude.
    - Los datos quedan en el navegador de cada persona.
    - **Antes de ponerlo en el perfil**, ábranlo en una ventana privada o en un celular sin sesión de Claude para confirmar que abre sin pedir cuenta.
-2. **WhatsApp, solo para dudas y soporte:** https://wa.me/573016631593?text=Hola%2C%20tengo%20una%20duda%20sobre%20Rinde
+2. **WhatsApp, solo para dudas y soporte:** https://wa.me/573016631593?text=Hola%2C%20tengo%20una%20duda%20sobre%20Suma%20Lukas
    - Con WhatsApp Business, pongan una respuesta automática con el enlace de la app.
 3. **Dirección propia gratis con GitHub Pages (recomendado mientras no haya hosting):** como el repositorio es público, la app se puede publicar gratis con https en una dirección de GitHub. Será instalable en el celular y no llevará el nombre de Claude. La IA no funcionará allí hasta tener el servidor, pero el asistente guiado sí. Esto lo puedo configurar yo si me lo autorizas.
 
@@ -30,7 +30,7 @@ Los videos "FINAL" ya no dicen "gratis": terminan en "Empieza hoy" y llevan dire
 
 ## 3. Perfiles
 
-- **Nombre de usuario:** el mismo en todas las redes si está libre, por ejemplo `@rinde.app` o `@rinde.co`. Revisen la marca en la SIC antes de imprimir nada (ver la nota legal).
+- **Nombre de usuario:** el mismo en todas las redes si está libre, por ejemplo `@sumalukas` o `@sumalukas.app`. Revisen la marca en la SIC antes de imprimir nada (ver la nota legal).
 - **Foto:** el ícono de la app.
 - **Biografía (150 caracteres):**
   > Ve en qué se va tu plata y qué estás haciendo mal 💸
@@ -82,7 +82,7 @@ Suban **cada video de forma nativa** en cada red, sin marcas de agua de otras ap
 **Video principal:**
 > ¿Te pagan y a los 10 días ya no tienes nada? 😮‍💨
 > No es que ganes poco: es que no ves a dónde se va.
-> Rinde te muestra en qué se va tu plata, qué estás haciendo mal y cómo corregirlo. Sin conectar tu banco. 🔒
+> Suma Lukas te muestra en qué se va tu plata, qué estás haciendo mal y cómo corregirlo. Sin conectar tu banco. 🔒
 > 👉 Empieza hoy (enlace en el perfil)
 
 **Hashtags (de 3 a 5, no más):** `#FinanzasPersonales #Ahorro #PlataQueAlcanza #Colombia #GastosHormiga`

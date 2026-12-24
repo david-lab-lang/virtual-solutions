@@ -51,7 +51,7 @@ A, B, C y E son datos de Volume; D, F y G, de Draper. Son empresas que venden an
 
 **6. Cinco segundos (app)**
 - Pantalla: grabación de la app.
-- "¿Anotar gastos da pereza? Mira: abro, toco, escribo ocho mil, guardo. Ya. Y a fin de mes sé exactamente en qué se me fue. Se llama Rinde. Empieza hoy: el enlace está en el perfil."
+- "¿Anotar gastos da pereza? Mira: abro, toco, escribo ocho mil, guardo. Ya. Y a fin de mes sé exactamente en qué se me fue. Se llama Suma Lukas. Empieza hoy: el enlace está en el perfil."
 
 ## Día 2
 
@@ -78,7 +78,7 @@ A, B, C y E son datos de Volume; D, F y G, de Draper. Son empresas que venden an
 
 **12. Me regañó (app)**
 - Pantalla: grabación del diagnóstico en la app, con datos de ejemplo.
-- "Le pregunté a una app qué estoy haciendo mal con mi plata… y me lo dijo. En qué me paso, cuánto y cómo corregirlo. Sin conectar mi banco. Se llama Rinde."
+- "Le pregunté a una app qué estoy haciendo mal con mi plata… y me lo dijo. En qué me paso, cuánto y cómo corregirlo. Sin conectar mi banco. Se llama Suma Lukas."
 
 ## Día 3
 
@@ -106,7 +106,7 @@ A, B, C y E son datos de Volume; D, F y G, de Draper. Son empresas que venden an
 
 **18. No es normal (app)**
 - Pantalla: figura del anuncio.
-- "Que te paguen y a los diez días no tengas nada… no es normal. Que te preguntes en qué se fue… tampoco. Míralo claro. Rinde."
+- "Que te paguen y a los diez días no tengas nada… no es normal. Que te preguntes en qué se fue… tampoco. Míralo claro. Suma Lukas."
 
 ---
 

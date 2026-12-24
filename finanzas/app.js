@@ -1,5 +1,5 @@
 /* ==========================================================
-   Rinde — lógica de la app
+   Suma Lukas — lógica de la app
    Sin dependencias. Los datos viven en este dispositivo
    (localStorage) y se cifran con AES-GCM si hay PIN.
    ========================================================== */
@@ -1464,7 +1464,7 @@
     const ok = await confirmar({ titulo: "Descargar copia de seguridad", texto: "El archivo incluye todos tus movimientos y la conversación con el asistente, y no está cifrado. Guárdalo en un lugar seguro y no lo compartas.", boton: "Descargar", peligro: false });
     if (!ok) return;
     estado.ajustes.ultimaCopia = new Date().toISOString();
-    descargar(`rinde-${fechaArchivo()}.json`, JSON.stringify(estado, null, 2), "application/json");
+    descargar(`suma-lukas-${fechaArchivo()}.json`, JSON.stringify(estado, null, 2), "application/json");
     guardar(); renderAvisoCopia();
   });
   // Recordatorio de copia de seguridad: los datos solo viven en el dispositivo
@@ -1518,7 +1518,7 @@
       guardar(); renderTodo(); renderChat();
       mostrarToast("Copia restaurada.");
     } catch {
-      mostrarToast("Ese archivo no es una copia válida de Rinde.");
+      mostrarToast("Ese archivo no es una copia válida de Suma Lukas.");
     }
   });
   $("#boton-nueva-conversacion").addEventListener("click", nuevaConversacion);
@@ -1693,7 +1693,7 @@
     if (!m) return;
     const ok = await confirmar({ titulo: "¿Reportar esta respuesta?", texto: "Si la respuesta fue ofensiva, peligrosa o claramente equivocada, cuéntanos. Se abrirá WhatsApp con el texto de la respuesta para que nos lo envíes; no se envía nada más de tu información.", boton: "Abrir WhatsApp", peligro: false });
     if (!ok) return;
-    const texto = `Quiero reportar esta respuesta del asistente de Rinde:\n\n"${m.texto.slice(0, 1500)}"\n\nMotivo: `;
+    const texto = `Quiero reportar esta respuesta del asistente de Suma Lukas:\n\n"${m.texto.slice(0, 1500)}"\n\nMotivo: `;
     window.open(`https://wa.me/${CONTACTO_REPORTES}?text=${encodeURIComponent(texto)}`, "_blank", "noopener");
   });
   function renderChat() {

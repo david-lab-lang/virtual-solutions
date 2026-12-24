@@ -1,6 +1,6 @@
 {
-  "appId": "co.virtualsolutions.rinde",
-  "appName": "Rinde",
+  "appId": "co.virtualsolutions.sumalukas",
+  "appName": "Suma Lukas",
   "webDir": "www",
   "backgroundColor": "#f4f7fb",
   "android": { "allowMixedContent": false },
