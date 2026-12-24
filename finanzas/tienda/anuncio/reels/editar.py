@@ -2,7 +2,7 @@
 Uso: python3 editar.py <carpeta con v01.mp4 … v05.mp4> <carpeta de salida> [números]
 Colores: tabla LUT (café→azul marino, naranja→dorado; rojo donde algo es negativo). Voz original intacta."""
 import subprocess as sp, sys, os, wave, numpy as np
-T, OUT = map(os.path.abspath, sys.argv[1:3]); cuales = sys.argv[3:] or ['01', '02', '03', '04', '05']
+T, OUT = map(os.path.abspath, sys.argv[1:3]); cuales = sys.argv[3:] or ['02', '03', '04', '05']
 AQUI = os.path.dirname(os.path.abspath(__file__)); os.chdir(T)
 
 def lut(nombre, acento, n=97):

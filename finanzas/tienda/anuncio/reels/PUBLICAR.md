@@ -22,12 +22,14 @@ Hoy soy __ y en un año seré __. Comenta tus dos letras 👇
 Idea del libro «El cuadrante del flujo de dinero», de Robert Kiyosaki. Toda inversión tiene riesgo.
 #finanzaspersonales #colombia #kiyosaki #inversion #finalegre
 
-## 01 · Dormían en un carro y no querían un empleo
-De no tener casa a escribir uno de los libros de finanzas más conocidos. ¿Tú qué habrías hecho? 👇
-Historia contada por Robert Kiyosaki en «El cuadrante del flujo de dinero». No es una invitación a dejar tu empleo.
-#finanzaspersonales #colombia #kiyosaki #motivacion #finalegre
+## 01 · Dormían en un carro y tenían un plan
+Sin casa, sin trabajo y con las tarjetas al tope… pero con un plan.
+Tú no tienes que dejar tu trabajo: empieza por saber en qué se te va la plata. ¿Cuál es tu plan para 2027? 👇
+Historia contada por Robert Kiyosaki en «El cuadrante del flujo de dinero». Finalegre no tiene relación con él.
+#finanzaspersonales #colombia #ahorro #motivacion #finalegre
 
 ---
 Finalegre no tiene relación con Robert Kiyosaki. No usar su foto ni decir que recomienda la app.
 
-Para volver a generarlos: `python3 editar.py <carpeta con v01.mp4 … v05.mp4> <carpeta de salida> [01 02 …]`
+El 01 es una versión nueva hecha desde cero: `carro.html` (escenas), `carro-render.cjs` (cuadros), `voz-01.mp3` y `../musica.py`.
+Para volver a generar los demás: `python3 editar.py <carpeta con v01.mp4 … v05.mp4> <carpeta de salida> [02 03 …]`
