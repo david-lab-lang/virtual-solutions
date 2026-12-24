@@ -17,7 +17,8 @@ App sencilla para administrar el dinero personal (o el de un negocio) en tiempo 
   | Invertir | Disponible → Invertido |
   | Liquidar | Ahorrado o Invertido → Disponible (la ganancia suma al total) |
 - **Guía de bienvenida** de 4 pasos la primera vez (se puede repetir desde Ajustes → Ayuda o desde el asistente).
-- **Recordatorio de copia de seguridad** cada 30 días (los datos solo viven en el dispositivo).
+- **Recordatorio de copia de seguridad** cada 30 días, si no está activa la copia en la nube.
+- **Cuenta opcional** con correo y código (sin contraseña), **copia en la nube**, **suscripción** con prueba (Wompi), límite de preguntas a la IA por persona, **huella o rostro** y **recordatorio diario**. Se encienden al configurar el servidor: ver `servidor/README.md`. Sin él, la app funciona igual, solo en el dispositivo.
 - **Instalable y sin conexión** (manifiesto, ícono y service worker) y lista para empaquetar como app de tiendas con Capacitor: ver `movil/README.md`.
 - **Términos y condiciones** (`terminos.html`) y política de privacidad (`privacidad.html`), enlazados desde la bienvenida y Ajustes.
 - **Gráfico circular por mes** en Análisis: lo que entró en el mes repartido en gastos, guardado, invertido y lo que queda disponible, con flechas para pasar de mes.
@@ -36,11 +37,11 @@ App sencilla para administrar el dinero personal (o el de un negocio) en tiempo 
   Los dos puntos más urgentes aparecen en Inicio. Los principios vienen de la educación financiera clásica (por ejemplo, *El cuadrante del flujo de dinero*), con textos propios.
 - **Asistente con IA** (Claude) que responde con base en los datos del usuario y conoce cómo funciona la app (guía en `guia.json`). Si no hay IA (por ejemplo, usuarios sin plan premium), funciona un asistente guiado sin conexión: usa la misma guía y, después de cada respuesta, muestra botones con los siguientes pasos.
 - **Seguridad y control**:
-  - Los datos se guardan solo en el dispositivo (no hay base de datos en un servidor).
+  - Los datos se guardan en el dispositivo. Solo se copian al servidor, cifrados, si la persona activa la copia en la nube.
   - PIN de 6 dígitos: cifra todo con AES-256 (clave derivada con PBKDF2) y bloquea la app por inactividad. Tras 5 intentos fallidos hay esperas crecientes.
   - Botón para ocultar saldos, no permite mover más dinero del que hay, confirma antes de borrar.
   - Copia de seguridad (JSON, incluye la conversación del asistente), exportación a Excel (CSV) y restauración.
-  - Historial del asistente guardado en el dispositivo (últimos 60 mensajes, cifrado con el PIN si hay PIN), sin nube. "Nueva conversación" lo borra.
+  - Historial del asistente guardado en el dispositivo (últimos 60 mensajes, cifrado con el PIN si hay PIN). "Nueva conversación" lo borra.
   - Se sincroniza al instante entre pestañas abiertas.
 
 ## Cómo usarla
@@ -77,11 +78,12 @@ finanzas/
 ├── index.html      Pantallas de la app
 ├── app.css         Estilos (paleta de confianza y tipografías de la web)
 ├── app.js          Lógica: saldos, cifrado, gráficos, asistente
+├── cuenta.js       Cuenta, nube, suscripción, huella y recordatorio
 ├── config.js       Dirección del servidor de IA
 ├── guia.json       Guía de uso que conoce el asistente (edítala para enseñarle cosas nuevas)
 ├── instrucciones-ia.md  Personalidad, temas y reglas del asistente con IA (incluye "explicar como profesor")
 ├── calculo.js      Calculadora exacta (sin eval) que la IA usa como herramienta
-└── servidor/       Servidor Node para la IA (opcional)
+└── servidor/       Servidor Node: IA, cuentas, copias, pagos y recordatorios (opcional)
 ```
 
 ## Cómo funciona el asistente

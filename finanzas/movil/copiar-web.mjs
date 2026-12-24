@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const aqui = path.dirname(fileURLToPath(import.meta.url));
 const web = path.join(aqui, "..");
 const destino = path.join(aqui, "www");
-const ARCHIVOS = ["index.html", "app.css", "app.js", "calculo.js", "config.js", "guia.json",
+const ARCHIVOS = ["index.html", "app.css", "app.js", "cuenta.js", "calculo.js", "config.js", "guia.json",
   "privacidad.html", "terminos.html", "manifest.webmanifest", "fuentes", "iconos"];
 
 rmSync(destino, { recursive: true, force: true });

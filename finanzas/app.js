@@ -424,6 +424,7 @@
       paquete = { v: 1, cifrado: false, datos: estado };
     }
     localStorage.setItem(CLAVE_DATOS, JSON.stringify(paquete));
+    CUENTA.alGuardar();
   }
   function guardar() {
     ultimoCambio = Date.now();
@@ -455,6 +456,7 @@
     const desdeHash = location.hash.slice(1);
     irA(["inicio", "movimientos", "analisis", "asistente", "ajustes"].includes(desdeHash) ? desdeHash : "inicio", false);
     renderTodo();
+    CUENTA.alAbrir();
     setTimeout(comprobarIA, 0);
     if (!estado.ajustes.vioGuia) setTimeout(() => { if (estado && !document.querySelector("dialog[open]")) abrirGuia(); }, 500);
   }
@@ -486,7 +488,9 @@
     $$("dialog[open]").forEach((d) => d.close());
     limpiarVistas();
     mostrarPantalla("pantalla-bloqueo");
+    $("#toast").hidden = true;
     $("#pin-mensaje").textContent = mensaje;
+    CUENTA.pintar();
     revisarEspera();
   }
   function revisarEspera() {
@@ -901,6 +905,7 @@
   let origenLiquidar = "inversion";
 
   function abrirSelectorTipo() {
+    if (!CUENTA.puedeAnotar()) return;
     $("#titulo-dialogo-mov").textContent = "Nuevo movimiento";
     $("#mov-paso-tipo").hidden = false;
     $("#form-movimiento").hidden = true;
@@ -934,6 +939,7 @@
 
   function abrirFormulario(tipoOMov) {
     const editando = typeof tipoOMov === "object" ? tipoOMov : null;
+    if (!editando && !CUENTA.puedeAnotar()) return; // corregir y borrar siempre se puede
     const tipo = editando ? editando.tipo : tipoOMov;
     const t = TIPOS[tipo];
     $("#mov-id").value = editando ? editando.id : "";
@@ -1428,7 +1434,7 @@
     await guardar();
     $("#dialogo-pin").close();
     renderAjustes();
-    mostrarToast("PIN guardado. Tus datos ahora están cifrados.");
+    mostrarToast(CUENTA.olvidarHuella() ? "PIN guardado. Vuelve a activar la huella para usarla con el PIN nuevo." : "PIN guardado. Tus datos ahora están cifrados.");
   });
   $("#boton-quitar-pin").addEventListener("click", async () => {
     const pin = await confirmar({ titulo: "¿Quitar el PIN?", texto: "Tus datos dejarán de estar cifrados y cualquiera con acceso a este dispositivo podrá verlos.", boton: "Quitar PIN", pedir: { etiqueta: "Escribe tu PIN actual para confirmar", tipo: "password" } });
@@ -1436,6 +1442,7 @@
     if (!(await verificarPin(pin))) return mostrarToast("El PIN no es correcto.");
     sesion = { clave: null, sal: null };
     await guardar();
+    CUENTA.olvidarHuella();
     renderAjustes();
     mostrarToast("PIN eliminado.");
   });
@@ -1476,7 +1483,7 @@
     const ultima = a.ultimaCopia ? Date.parse(a.ultimaCopia) : 0;
     const pospuesto = a.recordarCopia && Date.parse(a.recordarCopia) > ahora;
     const usaDesde = Date.parse(estado.creado) || ahora;
-    const toca = !a.demo && reales >= 10 && ahora - usaDesde > 7 * DIA && ahora - ultima > 30 * DIA && !pospuesto;
+    const toca = !a.demo && !CUENTA.nubeActiva() && reales >= 10 && ahora - usaDesde > 7 * DIA && ahora - ultima > 30 * DIA && !pospuesto;
     el.hidden = !toca;
     if (toca) $("#aviso-copia-texto").textContent = ultima
       ? `Tu última copia es del ${new Date(ultima).toLocaleDateString("es-CO", { day: "numeric", month: "long" })}. Tus datos solo están en este dispositivo: si se pierde o se borra la app, la copia es la única forma de recuperarlos.`
@@ -1511,7 +1518,7 @@
       const nuevo = normalizarEstado(JSON.parse(await archivo.text()));
       const ok = await confirmar({ titulo: "¿Restaurar esta copia?", texto: `Se reemplazarán tus datos actuales por los de la copia (${nuevo.movimientos.length} movimientos). Esta acción no se puede deshacer.`, boton: "Restaurar" });
       if (!ok) return;
-      nuevo.ajustes = { ...nuevo.ajustes };
+      nuevo.ajustes = { ...nuevo.ajustes, pruebaDesde: estado.ajustes.pruebaDesde || nuevo.ajustes.pruebaDesde };
       estado = nuevo;
       if (controlIA) controlIA.abort();
       chat = []; cargarChat(); // el asistente toma la conversación y los datos de la copia
@@ -1523,8 +1530,9 @@
   });
   $("#boton-nueva-conversacion").addEventListener("click", nuevaConversacion);
   $("#boton-borrar").addEventListener("click", async () => {
-    const txt = await confirmar({ titulo: "¿Borrar todo?", texto: "Se eliminarán todos tus movimientos, tu PIN y tus ajustes de este dispositivo. No se puede deshacer. Te sugerimos descargar una copia antes.", boton: "Borrar todo", pedir: { etiqueta: "Escribe BORRAR para confirmar", esperado: "BORRAR" } });
+    const txt = await confirmar({ titulo: "¿Borrar todo?", texto: `Se eliminarán todos tus movimientos, tu PIN y tus ajustes de este dispositivo. No se puede deshacer. Te sugerimos descargar una copia antes.${CUENTA.nubeActiva() ? " Tu copia en la nube no se borra: para eso, elimina tu cuenta o apaga la copia." : ""}`, boton: "Borrar todo", pedir: { etiqueta: "Escribe BORRAR para confirmar", esperado: "BORRAR" } });
     if (!txt) return;
+    CUENTA.borrarLocal();
     localStorage.removeItem(CLAVE_DATOS);
     localStorage.removeItem(CLAVE_INTENTOS);
     location.hash = "";
@@ -1838,12 +1846,13 @@
     try {
       const r = await fetch(IA_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...CUENTA.cabecera() },
         body: JSON.stringify({ mensajes: historialParaIA(), resumen: estado.ajustes.compartirIA ? resumenParaIA() : null }),
         signal: ctrl.signal,
       });
       const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.respuesta) throw new Error(j.error || "Sin respuesta");
+      if (!r.ok || !j.respuesta) throw Object.assign(new Error(j.error || "Sin respuesta"), { codigo: j.codigo });
+      CUENTA.preguntaHecha();
       return j.respuesta;
     } finally { clearTimeout(t); }
   }
@@ -1884,7 +1893,7 @@
     { icono: "i-grafico", titulo: "Mira en qué se te va el dinero",
       texto: "Pregúntale al asistente **\"¿Cómo voy este mes?\"** y te dirá qué estás haciendo bien y qué deberías corregir, con tus propias cifras.\n\nSi te gustan los gráficos, están en **Análisis**." },
     { icono: "i-escudo", titulo: "Tus datos se quedan contigo",
-      texto: "Todo se guarda solo en tu teléfono: no hay cuentas ni datos de tu banco.\n\nEn **Ajustes** puedes activar un **PIN** para cifrarlo y descargar una copia de seguridad." },
+      texto: "Todo se guarda en tu teléfono y nunca pedimos datos de tu banco. Solo se copia a la nube si tú lo activas.\n\nEn **Ajustes** puedes activar un **PIN** para cifrarlo y descargar una copia de seguridad." },
   ];
   let pasoGuia = 0;
   const dlgGuia = $("#dialogo-guia");
@@ -2019,11 +2028,15 @@
       } else if (modo === "servidor") {
         try {
           try { respuesta.texto = await preguntarServidor(); }
-          catch (e1) { await new Promise((r) => setTimeout(r, 1500)); respuesta.texto = await preguntarServidor(); }
+          catch (e1) {
+            if (e1.codigo) throw e1; // falta entrar, pagar o se acabaron las preguntas: reintentar no ayuda
+            await new Promise((r) => setTimeout(r, 1500)); respuesta.texto = await preguntarServidor();
+          }
           respuesta.ia = true;
         } catch (err) {
-          console.warn("Servidor IA:", err);
-          respuesta.texto = responderLocal(texto) + "\n\n*Se perdió la conexión con la IA, así que te respondí con el asistente guiado. Vuelvo a intentarlo con tu próxima pregunta.*";
+          console.warn("Servidor IA:", err.message);
+          respuesta.texto = responderLocal(texto) + (err.codigo ? `\n\n*${err.message} Mientras tanto te respondo con el asistente guiado.*`
+            : "\n\n*Se perdió la conexión con la IA, así que te respondí con el asistente guiado. Vuelvo a intentarlo con tu próxima pregunta.*");
         }
       } else {
         await new Promise((r) => setTimeout(r, 400));
@@ -2355,6 +2368,13 @@
       mostrarPantalla("pantalla-bienvenida");
     }
   }
+  const CUENTA = window.iniciarCuenta({
+    $, confirmar, mostrarToast, leerPaquete, guardar, verificarPin, renderNotaIA, hayCripto, IA_URL, CLAVE_DATOS,
+    estado: () => estado,
+    conPin: () => !!sesion.clave,
+    esperarGuardado: () => colaGuardado,
+    desbloquear: async (pin) => { if (!esperaRestante() && !$("#pantalla-bloqueo").hidden) await intentarDesbloqueo(pin); },
+  });
   iniciar();
 
   // App instalable y sin conexión (solo en un sitio propio con https, no dentro de otra página)

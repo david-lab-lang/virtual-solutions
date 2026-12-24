@@ -39,9 +39,10 @@
   <div class="resumen">
     <strong>Lo importante, en corto</strong>
     <ul>
-      <li>Tus movimientos, saldos y ajustes se guardan <strong>solo en tu dispositivo</strong>. No tenemos cuentas de usuario ni una base de datos con tu información.</li>
+      <li>Tus movimientos, saldos y ajustes se guardan <strong>en tu dispositivo</strong>. Solo los copiamos a nuestro servidor si <strong>tú activas la copia en la nube</strong>.</li>
       <li>La app <strong>no pide datos bancarios</strong>, contraseñas de tu banco ni números de tarjeta, y no se conecta con tu banco.</li>
-      <li>Solo sale información de tu dispositivo cuando <strong>tú usas el asistente con IA</strong> (tu pregunta y, si lo permites, un resumen de tus números) o cuando <strong>tú descargas</strong> una copia.</li>
+      <li>La cuenta es opcional: solo pedimos tu correo, sin contraseñas. Los pagos los procesa Wompi y <strong>nosotros no vemos los datos de tu tarjeta o banco</strong>.</li>
+      <li>Además de la cuenta y la copia en la nube, solo sale información de tu dispositivo cuando <strong>tú usas el asistente con IA</strong> (tu pregunta y, si lo permites, un resumen de tus números) o cuando <strong>tú descargas</strong> una copia.</li>
       <li>No mostramos publicidad, no vendemos datos y no rastreamos lo que haces.</li>
     </ul>
   </div>
@@ -59,11 +60,17 @@
   <table>
     <thead><tr><th>Información</th><th>Para qué</th><th>Dónde queda</th></tr></thead>
     <tbody>
-      <tr><td>Tu nombre o apodo (opcional)</td><td>Saludarte en la app</td><td>Solo en tu dispositivo</td></tr>
-      <tr><td>Movimientos: tipo, valor, categoría, nota, fecha; medio de pago e intereses de tarjeta</td><td>Calcular tus saldos, gráficos y diagnóstico</td><td>Solo en tu dispositivo</td></tr>
-      <tr><td>Ajustes: moneda, bloqueo, preferencias</td><td>Que la app funcione como la configuraste</td><td>Solo en tu dispositivo</td></tr>
-      <tr><td>Conversación con el asistente (últimos 60 mensajes)</td><td>Que puedas retomarla al volver a abrir la app</td><td>Solo en tu dispositivo, cifrada con tu PIN si lo usas. Entra en la copia de seguridad. La borras con <em>Nueva conversación</em> o con <em>Borrar todo</em></td></tr>
+      <tr><td>Tu nombre o apodo (opcional)</td><td>Saludarte en la app</td><td>En tu dispositivo y, si la activas, en la copia en la nube</td></tr>
+      <tr><td>Movimientos: tipo, valor, categoría, nota, fecha; medio de pago e intereses de tarjeta</td><td>Calcular tus saldos, gráficos y diagnóstico</td><td>En tu dispositivo y, si la activas, en la copia en la nube</td></tr>
+      <tr><td>Ajustes: moneda, bloqueo, preferencias</td><td>Que la app funcione como la configuraste</td><td>En tu dispositivo y, si la activas, en la copia en la nube</td></tr>
+      <tr><td>Conversación con el asistente (últimos 60 mensajes)</td><td>Que puedas retomarla al volver a abrir la app</td><td>En tu dispositivo, cifrada con tu PIN si lo usas. Entra en la copia de seguridad y en la copia en la nube. La borras con <em>Nueva conversación</em> o con <em>Borrar todo</em></td></tr>
       <tr><td>PIN (opcional)</td><td>Cifrar tus datos y bloquear la app</td><td>El PIN no se guarda: se usa para crear la llave que cifra tus datos en tu dispositivo</td></tr>
+      <tr><td>Huella o rostro (opcional)</td><td>Abrir la app sin escribir el PIN</td><td>La reconoce tu teléfono. Nunca recibimos ni guardamos tu huella o tu rostro</td></tr>
+      <tr><td>Correo (solo si creas una cuenta) y fechas de creación, autorización y prueba</td><td>Entrar con un código, manejar tu suscripción y avisarte cuando termine</td><td>En nuestro servidor, mientras tengas la cuenta</td></tr>
+      <tr><td>Copia en la nube (solo si la activas)</td><td>Recuperar tus datos en otro dispositivo</td><td>En nuestro servidor, cifrada (ver punto 5)</td></tr>
+      <tr><td>Pagos: plan, valor, fecha, estado y número de la transacción</td><td>Activar tu suscripción y llevar la contabilidad</td><td>En nuestro servidor. Los datos de tu tarjeta o banco los recibe solo Wompi</td></tr>
+      <tr><td>Número de preguntas a la IA en el mes</td><td>Aplicar el límite de tu plan</td><td>En nuestro servidor. No guardamos el texto de las preguntas</td></tr>
+      <tr><td>Recordatorio (solo si lo activas): la dirección de notificaciones de tu navegador, la hora y tu zona horaria</td><td>Enviarte un aviso al día</td><td>En nuestro servidor, sin asociarla a tu cuenta, hasta que lo apagues</td></tr>
       <tr><td>Preguntas al asistente con IA y, si lo permites, un resumen financiero</td><td>Responder tu pregunta</td><td>Viajan cifradas a nuestro servidor y a nuestro proveedor de IA solo para generar la respuesta (ver punto 3)</td></tr>
     </tbody>
   </table>
@@ -75,26 +82,36 @@
     <li>Se envía tu pregunta y los últimos mensajes de la conversación.</li>
     <li>Si tienes activado <em>Ajustes → Compartir resumen con el asistente</em>, también se envía un resumen: tus saldos, lo que entró y salió en el mes actual y el anterior, tus gastos por categoría, un diagnóstico del mes y tus últimos 20 movimientos (fecha, tipo, categoría y valor). <strong>No se envían tu nombre ni tus notas.</strong> Puedes desactivarlo cuando quieras; entonces solo se envía tu pregunta.</li>
     <li>Esa información pasa por nuestro servidor, que <strong>no la guarda</strong>, y la procesa nuestro proveedor de inteligencia artificial, Anthropic (modelos Claude), para generar la respuesta. Anthropic puede procesar y conservar estos datos por un tiempo limitado según sus propias políticas, publicadas en anthropic.com/legal. Sus servidores pueden estar fuera de Colombia. Si abres la app dentro de claude.ai, el asistente funciona con tu propia cuenta de Claude y aplican también los términos y la privacidad de Anthropic.</li>
-    <li>Para evitar abusos, nuestro servidor lleva en memoria, durante un minuto, cuántas preguntas llegan desde cada dirección IP. No la asociamos a tu identidad ni la guardamos.</li>
+    <li>Para evitar abusos, nuestro servidor lleva en memoria, por un máximo de una hora, cuántas solicitudes llegan desde cada dirección IP. No la asociamos a tu identidad ni la guardamos.</li>
   </ul>
   <p>Las respuestas del asistente son orientativas y pueden contener errores. No reemplazan la asesoría de un profesional financiero, contable o legal.</p>
 
   <h2>4. Autorización</h2>
+  <p>Al crear tu cuenta marcas una casilla con la que autorizas el uso de tu correo para manejarla. La copia en la nube se activa aparte y puedes apagarla cuando quieras; al hacerlo, la borramos de nuestro servidor.</p>
+  <p>Trabajamos con proveedores que tratan datos por encargo nuestro: el servicio de hosting y correo, Anthropic (IA) y Wompi (pagos). Algunos pueden tener sus servidores fuera de Colombia.</p>
   <p>Al aceptar el uso del asistente con IA (y, si lo eliges, el resumen), nos autorizas a tratar esa información con la única finalidad de responderte. Puedes retirar la autorización en cualquier momento desactivando esas opciones en Ajustes.</p>
 
   <h2>5. Seguridad</h2>
   <ul>
     <li>Si activas un PIN, tus datos se cifran en el dispositivo (AES-GCM de 256 bits) y la app se bloquea sola después del tiempo que elijas.</li>
     <li>Después de varios intentos fallidos de PIN, la app espera cada vez más antes de permitir otro intento.</li>
-    <li>Las conexiones con el asistente usan HTTPS.</li>
+    <li>Todas las conexiones con nuestro servidor usan HTTPS.</li>
+    <li>La copia en la nube se guarda cifrada. <strong>Con PIN</strong>, viaja ya cifrada con él y nosotros no podemos leerla. <strong>Sin PIN</strong>, la llave la tiene nuestro servidor.</li>
+    <li>Los códigos para entrar vencen en 10 minutos y solo sirven una vez. No los guardamos legibles.</li>
   </ul>
-  <p><strong>Importante:</strong> como no guardamos tus datos ni tu PIN, si olvidas el PIN o borras la app no podemos recuperar tu información. Descarga una copia de seguridad en <em>Ajustes → Tus datos</em> de vez en cuando y guárdala en un lugar seguro.</p>
+  <p><strong>Importante:</strong> no guardamos tu PIN. Si lo olvidas, no podemos recuperar tu información, tampoco la de la nube. Si no activas la copia en la nube y borras la app, tampoco. Descarga una copia de seguridad en <em>Ajustes → Tus datos</em> de vez en cuando y guárdala en un lugar seguro.</p>
 
   <h2>6. Conservación y borrado</h2>
-  <p>Tus datos se quedan en tu dispositivo mientras tú quieras. Puedes borrar todo en <em>Ajustes → Borrar todo</em>, o desinstalando la app. No hay cuenta que eliminar, porque no creamos ninguna.</p>
+  <p>Tus datos se quedan en tu dispositivo mientras tú quieras. Puedes borrar todo en <em>Ajustes → Borrar todo</em>, o desinstalando la app. </p>
+  <p>Si tienes cuenta, elimínala en <em>Ajustes → Tu cuenta → Eliminar cuenta</em>. Borramos de inmediato tu correo, tus sesiones y tu copia en la nube. Conservamos solo:</p>
+  <ul>
+    <li>los registros de pago, sin tu correo, por el tiempo que exigen las normas contables y tributarias;</li>
+    <li>una huella irreversible de tu correo, que no permite leerlo, para que la prueba no se pueda repetir.</li>
+  </ul>
+  <p>Los respaldos técnicos del hosting pueden tardar unos días más en renovarse.</p>
 
   <h2>7. Tus derechos</h2>
-  <p>Como titular de tus datos puedes conocer, actualizar, corregir y pedir la supresión de tus datos, pedir prueba de la autorización, saber cómo los usamos, revocar la autorización y presentar quejas ante la Superintendencia de Industria y Comercio (SIC). Como tu información está en tu dispositivo, puedes ver, corregir y borrar todo directamente en la app.</p>
+  <p>Como titular de tus datos puedes conocer, actualizar, corregir y pedir la supresión de tus datos, pedir prueba de la autorización, saber cómo los usamos, revocar la autorización y presentar quejas ante la Superintendencia de Industria y Comercio (SIC). Puedes ver, corregir y borrar tu información directamente en la app.</p>
   <p>Para cualquier solicitud escríbenos por WhatsApp o al correo [correo de contacto]. Respondemos consultas en máximo 10 días hábiles y reclamos en máximo 15 días hábiles, según la ley.</p>
 
   <h2>8. Menores de edad</h2>

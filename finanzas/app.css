@@ -607,3 +607,19 @@ details.tabla-datos summary { cursor: pointer; font-weight: 600; color: var(--te
 .aviso-copia { margin-bottom: 20px; align-items: flex-start; }
 .aviso-copia-botones { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 10px; }
 .aviso-copia-botones .boton { min-height: 40px; padding: 8px 16px; }
+
+/* Cuenta y suscripción */
+.boton-huella { margin-top: 20px; }
+.cuenta-acciones { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 12px; }
+.cuenta-acciones .boton-texto, #cuenta-otro, #bienvenida-entrar { min-height: 40px; }
+.casilla { display: flex; gap: 10px; align-items: flex-start; font-size: .875rem; line-height: 1.45; cursor: pointer; }
+.casilla input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--marino); }
+.planes { display: grid; gap: 10px; }
+.plan { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px; border: 1px solid var(--linea); border-radius: 12px; background: var(--blanco); color: var(--texto); font: inherit; text-align: left; cursor: pointer; }
+.plan:first-child { border: 2px solid var(--primario); }
+.plan:hover { background: var(--tenue); }
+.plan:disabled { opacity: .5; }
+.plan span { display: grid; gap: 2px; }
+.plan small { color: var(--texto-suave); font-size: .8125rem; }
+.plan b { font-family: var(--serif); font-size: 1.35rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.planes-nota { margin-top: 16px; font-size: .8125rem; line-height: 1.5; }

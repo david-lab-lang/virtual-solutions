@@ -19,7 +19,7 @@
 
   <!-- ===== Íconos ===== -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="i-logo" viewBox="214 220 652 652"><g fill="#ffc53d" stroke="none"><rect x="233" y="743" width="190" height="84" rx="42"/><rect x="445" y="743" width="190" height="84" rx="42"/><rect x="445" y="645" width="190" height="84" rx="42"/><rect x="657" y="743" width="190" height="84" rx="42"/><rect x="657" y="645" width="190" height="84" rx="42"/><rect x="657" y="547" width="190" height="84" rx="42"/><circle cx="752" cy="400" r="135"/></g><g fill="#0f2240" stroke="none"><circle cx="708" cy="374" r="20"/><circle cx="796" cy="374" r="20"/></g><path d="M687 424C708 486 796 486 817 424" fill="none" stroke="#0f2240" stroke-width="28" stroke-linecap="round"/></symbol>
+    <symbol id="i-logo" viewBox="222 208 676 676"><g fill="#ffc53d" stroke="none"><rect x="233" y="743" width="190" height="84" rx="42"/><rect x="445" y="743" width="190" height="84" rx="42"/><rect x="445" y="645" width="190" height="84" rx="42"/><rect x="657" y="743" width="190" height="84" rx="42"/><rect x="657" y="645" width="190" height="84" rx="42"/><rect x="657" y="547" width="190" height="84" rx="42"/><circle cx="752" cy="400" r="135"/></g><g fill="#0f2240" stroke="none"><circle cx="708" cy="374" r="20"/><circle cx="796" cy="374" r="20"/></g><path d="M687 424C708 486 796 486 817 424" fill="none" stroke="#0f2240" stroke-width="28" stroke-linecap="round"/></symbol>
     <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z"/></symbol>
     <symbol id="i-lista" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></symbol>
     <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></symbol>
@@ -63,6 +63,7 @@
       <div class="pin-puntos" id="pin-puntos" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
       <p class="pin-mensaje" id="pin-mensaje" role="status" aria-live="polite"></p>
       <div class="teclado" id="teclado" aria-label="Teclado numérico"></div>
+      <button class="boton boton-huella" type="button" id="boton-huella" hidden><svg class="i"><use href="#i-candado"/></svg>Abrir con huella o rostro</button>
     </div>
   </section>
 
@@ -74,7 +75,7 @@
       <h1 id="titulo-bienvenida">Mira con claridad a dónde va cada peso.</h1>
       <p>Registra lo que recibes, compras, vendes, guardas e inviertes. Lo ves al instante y tú decides todo.</p>
       <ul class="garantias">
-        <li><svg class="i"><use href="#i-dispositivo"/></svg><span><strong>Tus datos se quedan contigo.</strong> Se guardan en este dispositivo, no en servidores.</span></li>
+        <li><svg class="i"><use href="#i-dispositivo"/></svg><span><strong>Tus datos se quedan contigo.</strong> Se guardan en este dispositivo. Solo se copian a la nube si tú lo activas.</span></li>
         <li><svg class="i"><use href="#i-candado"/></svg><span><strong>Protección con PIN.</strong> Si lo activas, todo se cifra y se bloquea solo.</span></li>
         <li><svg class="i"><use href="#i-escudo"/></svg><span><strong>Tú tienes el control.</strong> Edita, borra o descarga tu información cuando quieras.</span></li>
       </ul>
@@ -100,6 +101,7 @@
         </div>
         <button class="boton boton-bloque" type="submit">Empezar</button>
         <button class="boton boton-borde boton-bloque" type="button" id="boton-demo">Probar con datos de ejemplo</button>
+        <button class="boton-texto" type="button" id="bienvenida-entrar" hidden>Ya tengo una cuenta: recuperar mis datos</button>
         <p class="suave legal-bienvenida">Al continuar aceptas los <a href="terminos.html" target="_blank" rel="noopener">términos y condiciones</a> y la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>. Para mayores de 18 años.</p>
       </form>
     </div>
@@ -134,6 +136,13 @@
           <div>
             <p class="antetitulo" id="fecha-hoy"></p>
             <h1 id="titulo-inicio">Hola</h1>
+          </div>
+        </div>
+
+        <div class="aviso aviso-copia" id="aviso-prueba" role="status" hidden>
+          <svg class="i"><use href="#i-info"/></svg>
+          <div><span id="aviso-prueba-texto"></span>
+            <div class="aviso-copia-botones"><button class="boton boton-oscuro" type="button" id="aviso-prueba-boton">Ver planes</button></div>
           </div>
         </div>
 
@@ -311,6 +320,28 @@
           </div>
         </div>
         <div class="grid-analisis">
+          <article class="tarjeta ancho-total" id="tarjeta-cuenta" aria-labelledby="titulo-cuenta" hidden>
+            <div class="tarjeta-titulo"><h2 id="titulo-cuenta">Tu cuenta</h2></div>
+            <p class="aviso" id="cuenta-plan" style="margin-bottom:12px" hidden><svg class="i"><use href="#i-info"/></svg><span></span></p>
+            <div id="cuenta-fuera">
+              <p class="suave" style="margin-bottom:16px">Entra con tu correo, sin contraseñas. La cuenta sirve para conversar con la IA, guardar una copia en la nube y activar tu suscripción.</p>
+              <button class="boton boton-oscuro" type="button" id="boton-entrar">Entrar o crear cuenta</button>
+            </div>
+            <div id="cuenta-dentro" hidden>
+              <p><strong id="cuenta-correo-actual"></strong><br><span class="suave" id="cuenta-ia"></span></p>
+              <div class="interruptor">
+                <span>Copia en la nube<small id="nube-estado"></small></span>
+                <input type="checkbox" id="ajuste-nube" aria-label="Copia en la nube">
+              </div>
+              <div class="cuenta-acciones">
+                <button class="boton-texto" type="button" id="boton-traer">Traer la copia de la nube</button>
+                <button class="boton-texto" type="button" id="boton-salir">Cerrar sesión</button>
+                <button class="boton-texto" type="button" id="boton-borrar-cuenta">Eliminar cuenta</button>
+              </div>
+            </div>
+            <button class="boton" type="button" id="boton-planes" style="margin-top:12px" hidden>Ver planes</button>
+          </article>
+
           <article class="tarjeta" aria-labelledby="titulo-seguridad">
             <div class="tarjeta-titulo"><h2 id="titulo-seguridad">Seguridad</h2></div>
             <div id="estado-pin" class="aviso" style="margin-bottom:12px"></div>
@@ -332,6 +363,10 @@
                   <option value="0">Nunca</option>
                 </select>
                 <small>Solo funciona si tienes un PIN activo.</small>
+              </div>
+              <div class="interruptor" id="fila-huella" hidden>
+                <span>Abrir con huella o rostro<small>Más rápido que el PIN. El PIN sigue funcionando.</small></span>
+                <input type="checkbox" id="ajuste-huella" aria-label="Abrir con huella o rostro">
               </div>
             </div>
           </article>
@@ -363,6 +398,24 @@
             </div>
           </article>
 
+          <article class="tarjeta" id="tarjeta-recordatorio" aria-labelledby="titulo-recordatorio" hidden>
+            <div class="tarjeta-titulo"><h2 id="titulo-recordatorio">Recordatorio</h2></div>
+            <div class="interruptor">
+              <span>Recordarme anotar mis gastos<small id="recordatorio-nota"></small></span>
+              <input type="checkbox" id="ajuste-recordatorio" aria-label="Recordarme anotar mis gastos">
+            </div>
+            <div class="campo" style="padding-top:14px">
+              <label for="recordatorio-hora">¿A qué hora?</label>
+              <select class="entrada" id="recordatorio-hora">
+                <option value="7">7:00 a. m.</option>
+                <option value="12">12:00 del día</option>
+                <option value="18">6:00 p. m.</option>
+                <option value="20">8:00 p. m.</option>
+                <option value="21">9:00 p. m.</option>
+              </select>
+            </div>
+          </article>
+
           <article class="tarjeta" aria-labelledby="titulo-ayuda">
             <div class="tarjeta-titulo"><h2 id="titulo-ayuda">Ayuda</h2></div>
             <p class="suave" style="margin-bottom:16px">Repasa en un minuto cómo funciona la app y cómo sacarle provecho al asistente.</p>
@@ -371,7 +424,7 @@
 
           <article class="tarjeta ancho-total" aria-labelledby="titulo-datos">
             <div class="tarjeta-titulo"><h2 id="titulo-datos">Tus datos</h2></div>
-            <p class="suave" style="margin-bottom:16px">Descarga una copia de seguridad o llévate tus movimientos a una hoja de cálculo. Tus movimientos se guardan solo en este dispositivo. Únicamente salen si tú los descargas o, cuando usas el asistente con IA, el resumen que decidas compartirle. <a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a href="terminos.html" target="_blank" rel="noopener">Términos y condiciones</a>.</p>
+            <p class="suave" style="margin-bottom:16px">Descarga una copia de seguridad o llévate tus movimientos a una hoja de cálculo. Tus movimientos se guardan en este dispositivo. Únicamente salen si tú los descargas, si activas la copia en la nube o, cuando usas el asistente con IA, el resumen que decidas compartirle. <a href="privacidad.html" target="_blank" rel="noopener">Política de privacidad</a> · <a href="terminos.html" target="_blank" rel="noopener">Términos y condiciones</a>.</p>
             <div class="dos-columnas">
               <button class="boton boton-borde" type="button" id="boton-exportar"><svg class="i"><use href="#i-descargar"/></svg>Copia de seguridad</button>
               <button class="boton boton-borde" type="button" id="boton-csv"><svg class="i"><use href="#i-descargar"/></svg>Excel (CSV)</button>
@@ -477,6 +530,47 @@
   </dialog>
 
   <!-- ================= DIÁLOGO: PIN ================= -->
+  <!-- ================= DIÁLOGOS: CUENTA Y PLANES ================= -->
+  <dialog id="dialogo-cuenta" aria-labelledby="cuenta-titulo">
+    <div class="dialogo-cabecera">
+      <h2 id="cuenta-titulo">Entra con tu correo</h2>
+      <button class="icono-boton" type="button" data-cerrar aria-label="Cerrar"><svg class="i"><use href="#i-cerrar"/></svg></button>
+    </div>
+    <div class="dialogo-cuerpo">
+      <form id="form-correo" class="formulario" novalidate>
+        <div class="campo">
+          <label for="cuenta-correo">Tu correo</label>
+          <input class="entrada" id="cuenta-correo" type="email" autocomplete="email" maxlength="120" placeholder="nombre@correo.com">
+          <small>Te enviamos un código. No hay contraseñas que recordar.</small>
+        </div>
+        <label class="casilla"><input type="checkbox" id="cuenta-acepto"><span>Autorizo el uso de mi correo para manejar mi cuenta, según la <a href="privacidad.html" target="_blank" rel="noopener">política de privacidad</a>, y acepto los <a href="terminos.html" target="_blank" rel="noopener">términos</a>.</span></label>
+        <button class="boton boton-bloque" type="submit">Enviarme el código</button>
+      </form>
+      <form id="form-codigo" class="formulario" novalidate hidden>
+        <p class="suave" id="cuenta-enviado"></p>
+        <div class="campo">
+          <label for="cuenta-codigo">Código de 6 números</label>
+          <input class="entrada" id="cuenta-codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000000">
+        </div>
+        <button class="boton boton-bloque" type="submit">Entrar</button>
+        <button class="boton-texto" type="button" id="cuenta-otro">Usar otro correo o pedir otro código</button>
+      </form>
+      <p class="aviso aviso-error" id="cuenta-error" role="alert" style="margin-top:12px" hidden><svg class="i"><use href="#i-alerta"/></svg><span></span></p>
+    </div>
+  </dialog>
+
+  <dialog id="dialogo-planes" aria-labelledby="planes-titulo">
+    <div class="dialogo-cabecera">
+      <h2 id="planes-titulo">Sigue con Finalegre</h2>
+      <button class="icono-boton" type="button" data-cerrar aria-label="Cerrar"><svg class="i"><use href="#i-cerrar"/></svg></button>
+    </div>
+    <div class="dialogo-cuerpo">
+      <p id="planes-estado" style="margin-bottom:16px"></p>
+      <div class="planes" id="planes-lista"></div>
+      <p class="suave planes-nota"><span id="planes-ia"></span> Precio final en pesos. Pagas en Wompi con Nequi, PSE o tarjeta; nosotros no vemos tus datos de pago. No se renueva sola: te avisamos antes de que termine y tú decides. Al pagar aceptas los <a href="terminos.html" target="_blank" rel="noopener">términos</a>.</p>
+    </div>
+  </dialog>
+
   <dialog id="dialogo-guia" class="dialogo-guia" aria-labelledby="guia-titulo">
     <div class="dialogo-cabecera">
       <span class="antetitulo" id="guia-paso">1 de 4</span>
@@ -518,6 +612,7 @@
 
   <script src="config.js"></script>
   <script src="calculo.js"></script>
+  <script src="cuenta.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

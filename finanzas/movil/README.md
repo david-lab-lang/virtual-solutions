@@ -37,6 +37,17 @@ ORIGEN_PERMITIDO=https://tu-dominio.com,https://localhost,capacitor://localhost
 
 (`https://localhost` es el origen de la app en Android y `capacitor://localhost` el de iPhone.)
 
+## Huella, rostro y recordatorio
+
+Los complementos ya están en `package.json` y la app los usa sola cuando corre dentro de la app nativa. **Falta probarlos en un teléfono real.**
+
+- **iPhone:** en `ios/App/App/Info.plist` agrega `NSFaceIDUsageDescription` con el texto "Para abrir tus cuentas sin escribir el PIN".
+- **Android:** no hay que agregar nada; al sincronizar se incluyen los permisos.
+
+## Cobros dentro de la app de las tiendas
+
+Apple y Google exigen su propio sistema de compras para suscripciones digitales, así que la app nativa **no muestra los planes de Wompi ni bloquea nada**. Conectar esas compras queda pendiente hasta tener las cuentas de desarrollador. No publiques la app nativa como versión de pago antes de eso.
+
 ## Ícono y pantalla de carga
 
 Los íconos están en `../iconos/`:

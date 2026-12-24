@@ -1,9 +1,9 @@
 // Service worker de Finalegre: la app abre y funciona sin internet.
 // Los datos del usuario NO pasan por aquí (están en el almacenamiento del dispositivo).
 // Al publicar una versión nueva, sube el número de VERSION para que los teléfonos la descarguen.
-const VERSION = "finalegre-v2";
+const VERSION = "finalegre-v3";
 const ARCHIVOS = [
-  "./", "index.html", "app.css", "app.js", "calculo.js", "config.js", "guia.json",
+  "./", "index.html", "app.css", "app.js", "cuenta.js", "calculo.js", "config.js", "guia.json",
   "privacidad.html", "terminos.html", "manifest.webmanifest",
   "fuentes/fraunces.woff2", "fuentes/inter.woff2",
   "iconos/icono-192.png", "iconos/icono-512.png", "iconos/apple-touch-icon.png",
@@ -33,4 +33,17 @@ self.addEventListener("fetch", (e) => {
       })
       .catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match("index.html")))
   );
+});
+
+// Recordatorio diario: el servidor lo envía a la hora que eligió la persona
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data.json(); } catch { /* aviso sin contenido */ }
+  e.waitUntil(self.registration.showNotification(d.titulo || "Finalegre", {
+    body: d.texto || "Anota tus gastos de hoy.", icon: "iconos/icono-192.png", tag: "recordatorio", lang: "es",
+  }));
+});
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window" }).then((v) => (v[0] ? v[0].focus() : self.clients.openWindow("./"))));
 });

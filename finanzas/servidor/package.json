@@ -2,16 +2,18 @@
   "name": "finalegre-servidor",
   "version": "1.0.0",
   "private": true,
-  "description": "Sirve la app Finalegre y el asistente con IA (Claude).",
+  "description": "Sirve la app Finalegre , el asistente con IA (Claude), las cuentas, la copia en la nube y los pagos.",
   "type": "module",
   "main": "server.mjs",
   "scripts": {
     "start": "node server.mjs"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.23.0"
+    "@anthropic-ai/sdk": "^1.23.0",
+    "nodemailer": "^11.1.0",
+    "web-push": "^4.0.0"
   }
 }

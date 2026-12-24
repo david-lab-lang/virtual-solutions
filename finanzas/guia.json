@@ -213,7 +213,7 @@
         "hackear",
         "robar"
       ],
-      "respuesta": "Tu información está protegida así:\n- Se guarda **solo en tu dispositivo**, no en servidores.\n- Con un **PIN de 6 dígitos** (Ajustes) todo se **cifra** y la app se bloquea sola si no la usas.\n- Tras 5 intentos fallidos hay que esperar antes de volver a intentar.\n- El botón del **ojo** oculta tus saldos si alguien está mirando.\n- El candado bloquea la app al instante.\n\nNunca te pediremos claves bancarias ni números de tarjeta."
+      "respuesta": "Tu información está protegida así:\n- Se guarda **en tu dispositivo**. Solo se copia a la nube si tú lo activas en Ajustes → Tu cuenta.\n- Con un **PIN de 6 dígitos** (Ajustes) todo se **cifra** y la app se bloquea sola si no la usas.\n- Tras 5 intentos fallidos hay que esperar antes de volver a intentar.\n- El botón del **ojo** oculta tus saldos si alguien está mirando.\n- El candado bloquea la app al instante.\n- Si tu teléfono lo permite, puedes abrirla con **huella o rostro** (Ajustes → Seguridad).\n\nNunca te pediremos claves bancarias ni números de tarjeta."
     },
     {
       "id": "olvide-pin",
@@ -230,7 +230,7 @@
         "se me olvida el pin",
         "se me olvido"
       ],
-      "respuesta": "Como tus datos están cifrados con tu PIN, **nadie puede recuperarlo**, ni siquiera nosotros. Si lo olvidas, la única opción es restaurar una **copia de seguridad** o empezar de nuevo. Por eso te recomendamos descargar una copia de vez en cuando desde Ajustes."
+      "respuesta": "Como tus datos están cifrados con tu PIN, **nadie puede recuperarlo**, ni siquiera nosotros. Si lo olvidas, la única opción es restaurar una **copia de seguridad** que hayas descargado o empezar de nuevo. La copia en la nube usa el mismo PIN. Por eso te recomendamos descargar una copia de vez en cuando desde Ajustes."
     },
     {
       "id": "copias",
@@ -260,7 +260,7 @@
         "en la nube",
         "se sincroniza"
       ],
-      "respuesta": "Por ahora tus datos viven **solo en el dispositivo y navegador** donde los registras; no se sincronizan en la nube. Para pasarlos a otro dispositivo, descarga una **copia de seguridad** y luego usa **Restaurar copia** en el otro."
+      "respuesta": "Con una cuenta puedes pasar tus datos a otro dispositivo:\n1. En **Ajustes → Tu cuenta**, entra con tu correo y activa **Copia en la nube**.\n2. En el otro dispositivo, entra con el mismo correo y trae la copia.\n\nSi anotas en los dos, la app te pregunta con cuál copia quedarte: no mezcla los movimientos. Por eso es mejor anotar desde uno solo.\n\nSi no ves **Tu cuenta**, descarga una **copia de seguridad** en uno y restáurala en el otro."
     },
     {
       "id": "ocultar",
@@ -317,6 +317,54 @@
       "respuesta": "Usa **Guardar** y elige la categoría de tu meta (*Fondo de emergencia*, *Vacaciones*, *Vivienda*...). El dinero pasa a tu bolsillo **Ahorrado** para que no lo gastes sin querer. Un buen hábito: guardar apenas recibas tu pago."
     },
     {
+      "id": "cuenta",
+      "titulo": "Tu cuenta y la copia en la nube",
+      "claves": [
+        "crear cuenta",
+        "mi cuenta",
+        "iniciar sesion",
+        "registrarme",
+        "correo",
+        "copia en la nube",
+        "eliminar cuenta",
+        "borrar mi cuenta",
+        "perdi el telefono",
+        "perdi mi celular"
+      ],
+      "respuesta": "La cuenta está en **Ajustes → Tu cuenta**. Entras con tu correo y un código, sin contraseña. Sirve para:\n- Conversar con la IA.\n- Guardar una **copia en la nube**, por si pierdes el teléfono.\n- Activar tu suscripción.\n\nPara llevar tus cuentas durante la prueba no necesitas crear una. Puedes apagar la copia o **eliminar la cuenta** ahí mismo cuando quieras."
+    },
+    {
+      "id": "suscripcion",
+      "titulo": "Prueba y suscripción",
+      "claves": [
+        "suscripcion",
+        "cuanto cuesta",
+        "cuanto vale la app",
+        "precio de la app",
+        "es gratis",
+        "pagar la app",
+        "prueba termino",
+        "renovar",
+        "cancelar suscripcion",
+        "cobro automatico",
+        "reembolso"
+      ],
+      "respuesta": "Finalegre tiene unos días de prueba y después una suscripción mensual o anual. El precio y los días que te quedan están en **Ajustes → Tu cuenta**.\n- Pagas con Nequi, PSE o tarjeta a través de Wompi.\n- **No hay cobros automáticos**: te avisamos antes de que termine y tú decides si renuevas.\n- Si no renuevas, tus datos siguen siendo tuyos: puedes verlos, corregirlos y descargarlos."
+    },
+    {
+      "id": "recordatorio",
+      "titulo": "Recordatorio diario",
+      "claves": [
+        "recordatorio",
+        "recordarme",
+        "notificacion",
+        "notificaciones",
+        "avisame",
+        "se me olvida anotar"
+      ],
+      "respuesta": "En **Ajustes → Recordatorio** puedes pedir un aviso al día, a la hora que elijas, para que no se te olvide anotar tus gastos.\n\nEn iPhone primero hay que instalar la app: toca **Compartir** y luego **Agregar a inicio**."
+    },
+    {
       "id": "asistente",
       "titulo": "El asistente",
       "claves": [
@@ -330,7 +378,7 @@
         "borrar conversacion",
         "nueva conversacion"
       ],
-      "respuesta": "Soy tu asistente financiero. Me encuentras arriba en **Inicio** (escribe tu pregunta o toca una sugerencia) y en la pestaña **Asistente**. Puedo:\n- Decirte cuánto tienes y en qué gastas más.\n- Ayudarte a decidir si te alcanza para algo (\"¿puedo gastar 200 mil?\").\n- Explicarte cómo usar cada parte de la app.\n- Decirte qué estás haciendo mal con tu dinero y cómo corregirlo.\n- Explicarte cálculos paso a paso.\n- Darte ideas para ahorrar y organizar tu dinero o el de tu negocio.\n\nLa conversación queda guardada solo en este dispositivo (cifrada si usas PIN) y entra en la copia de seguridad. Para empezar de cero toca **Nueva conversación**, arriba del chat.\n\nMis respuestas son orientativas y no reemplazan a un asesor financiero."
+      "respuesta": "Soy tu asistente financiero. Me encuentras arriba en **Inicio** (escribe tu pregunta o toca una sugerencia) y en la pestaña **Asistente**. Puedo:\n- Decirte cuánto tienes y en qué gastas más.\n- Ayudarte a decidir si te alcanza para algo (\"¿puedo gastar 200 mil?\").\n- Explicarte cómo usar cada parte de la app.\n- Decirte qué estás haciendo mal con tu dinero y cómo corregirlo.\n- Explicarte cálculos paso a paso.\n- Darte ideas para ahorrar y organizar tu dinero o el de tu negocio.\n\nLa conversación queda guardada en este dispositivo (cifrada si usas PIN) y entra en las copias de seguridad. Para empezar de cero toca **Nueva conversación**, arriba del chat.\n\nMis respuestas son orientativas y no reemplazan a un asesor financiero."
     }
   ]
 }

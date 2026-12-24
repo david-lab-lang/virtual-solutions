@@ -14,7 +14,7 @@ Los campos entre corchetes `[ ]` hay que completarlos antes de enviar la app. **
 | Categoría principal | Finanzas |
 | Categoría secundaria (Apple) | Productividad |
 | Idioma principal | Español (Latinoamérica / México en Apple; es-419 en Google) |
-| Precio | Descarga sin costo con **suscripción** dentro de la app. Precio propuesto: $ 5.900 al mes o $ 49.900 al año (por confirmar) |
+| Precio | Descarga sin costo con **suscripción** dentro de la app. Precio propuesto: $ 9.900 al mes o $ 79.900 al año (por confirmar) |
 | Clasificación | Apple: 4+ · Google: "Para todos", con público objetivo de 18 años o más |
 | URL de la política de privacidad | [https://tu-dominio.com/privacidad.html] (publicar `privacidad.html`) |
 | URL de los términos (EULA) | [https://tu-dominio.com/terminos.html] (publicar `terminos.html`; en App Store Connect va en "Contrato de licencia" o en la descripción) |
@@ -66,9 +66,9 @@ ANÁLISIS CLARO
 Entradas y salidas por mes, en qué categorías se va tu dinero y cómo crecen tu ahorro y tus inversiones.
 
 TUS DATOS SE QUEDAN CONTIGO
-• Sin cuentas ni registro, y sin pedir datos de tu banco.
-• Tus movimientos se guardan solo en tu teléfono.
-• Protégelos con un PIN: se cifran y la app se bloquea sola.
+• Sin pedir datos de tu banco. La cuenta es opcional.
+• Tus movimientos se guardan en tu teléfono y solo se copian a la nube si tú lo activas.
+• Protégelos con un PIN, tu huella o tu rostro: se cifran y la app se bloquea sola.
 • Oculta tus saldos con un toque cuando estés en público.
 • Copia de seguridad y exportación a Excel (CSV) cuando quieras.
 • El asistente con IA es opcional y te pide permiso antes de enviar cualquier cosa.
@@ -81,11 +81,11 @@ Finalegre es una herramienta para organizar tu dinero y aprender a manejarlo. No
 
 **Notas para el revisor** (App Review Information → Notes):
 ```
-Finalegre is a personal budgeting tool. It does not connect to banks, move money, offer loans, or provide regulated financial services. No account or login is needed.
+Finalegre is a personal budgeting tool. It does not connect to banks, move money, offer loans, or provide regulated financial services. An account is optional (email + one-time code) and only needed for the AI assistant and the optional cloud backup; it can be deleted in Ajustes → Tu cuenta → Eliminar cuenta. [Add a demo account for the reviewer, since the code arrives by email.]
 
 To review quickly: on the welcome screen tap "Usar datos de ejemplo" to load sample data. All screens (Inicio, Movimientos, Análisis with Diagnóstico, Asistente, Ajustes) are then filled.
 
-Data is stored only on the device (encrypted with AES-GCM when the user sets a PIN). The optional AI assistant (Asistente tab) asks for explicit permission before sending anything; it sends the question and, only if the user agrees in a second prompt, a summary without name or notes, to our server and to Anthropic (Claude) to generate the answer. Declining keeps the assistant in an offline guided mode ("Guiado") with tappable options. AI answers have a "Reportar respuesta" button.
+Data is stored on the device (encrypted with AES-GCM when the user sets a PIN) and uploaded only if the user turns on the cloud backup. The optional AI assistant (Asistente tab) asks for explicit permission before sending anything; it sends the question and, only if the user agrees in a second prompt, a summary without name or notes, to our server and to Anthropic (Claude) to generate the answer. Declining keeps the assistant in an offline guided mode ("Guiado") with tappable options. AI answers have a "Reportar respuesta" button.
 
 Contact: [nombre] · [teléfono] · [correo]
 ```
@@ -96,11 +96,11 @@ Contact: [nombre] · [teléfono] · [correo]
 
 **Título** (máx. 30): `Finalegre: controla tu plata`
 
-**Descripción breve** (máx. 80): `Ve en qué se va tu dinero y qué haces mal. Sin cuentas ni datos del banco.`
+**Descripción breve** (máx. 80): `Ve en qué se va tu dinero y qué haces mal. Sin pedir datos de tu banco.`
 
 **Descripción completa** (máx. 4000): usa la misma descripción de Apple (cabe completa).
 
-**Gráfico de funciones** (obligatorio, 1024 × 500): pendiente de diseñar con el logo y la frase "Ve en qué se va tu dinero".
+**Gráfico de funciones** (obligatorio, 1024 × 500): `tienda/grafico-google-play-1024x500.png`.
 
 **Ícono**: 512 × 512 PNG. Apple pide 1024 × 1024 sin transparencia. Pendiente de exportar a partir del logo.
 
@@ -133,24 +133,26 @@ Responde siempre lo mismo que dice `privacidad.html`. Si las respuestas no coinc
 
 ### Apple · App Privacy ("etiquetas nutricionales")
 
-- **¿Recoges datos?** Sí, por el asistente con IA.
+- **¿Recoges datos?** Sí, por la cuenta, la copia en la nube y el asistente con IA.
   - Apple considera "recogido" lo que sale del teléfono. Aunque nuestro servidor no lo guarde, el proveedor de IA lo procesa.
 - **Datos que se declaran:**
   - *Información financiera → Otra información financiera*: el resumen opcional.
   - *Contenido del usuario → Otro contenido del usuario*: las preguntas al asistente.
+  - *Información de contacto → Correo electrónico*: la cuenta.
+  - *Compras → Historial de compras*: la suscripción.
 - **Uso:** Funcionalidad de la app.
-- **¿Vinculados a la identidad?** No.
+- **¿Vinculados a la identidad?** Sí, si la persona crea una cuenta.
 - **¿Rastreo?** No.
 
 Si se publica una versión sin IA, se puede declarar "No se recogen datos".
 
 ### Google · Seguridad de los datos
 
-- **¿Recoge o comparte datos?** Recoge: Información financiera (otra) y Mensajes de la app (otros mensajes). Comparte con el proveedor de IA para procesarlos.
+- **¿Recoge o comparte datos?** Recoge: Correo electrónico, Información financiera (historial de compras y otra) y Mensajes de la app (otros mensajes). Comparte con el proveedor de IA para procesarlos.
 - **Uso:** Funcionalidad de la app.
 - **Opcional:** Sí, el usuario puede negarse.
 - **Cifrado en tránsito:** Sí (HTTPS).
-- **¿Se pueden borrar?** No se guardan en nuestro servidor. Los del teléfono se borran desde Ajustes → Borrar todo.
+- **¿Se pueden borrar?** Sí: Ajustes → Tu cuenta → Eliminar cuenta. Los del teléfono, en Ajustes → Borrar todo. Google pide además una página web para solicitar el borrado: **pendiente**.
 
 ---
 
@@ -160,13 +162,13 @@ Si se publica una versión sin IA, se puede declarar "No se recogen datos".
 
 | Regla | Qué pide | Estado |
 |---|---|---|
-| 4.2 Funcionalidad mínima | No aceptan una página web dentro de una app. Debe sentirse nativa y funcionar sin internet. | **Pendiente:** empaquetar los archivos dentro de la app (Capacitor), no cargar una URL. Sumar funciones nativas: Face ID para desbloquear, recordatorio diario y compartir la copia de seguridad. |
+| 4.2 Funcionalidad mínima | No aceptan una página web dentro de una app. Debe sentirse nativa y funcionar sin internet. | **Pendiente:** empaquetar los archivos dentro de la app (Capacitor), no cargar una URL. Face ID/huella y recordatorio diario ya están programados; falta probarlos en un teléfono. |
 | 2.1 App completa | Nada de textos de relleno ni enlaces rotos. El servidor de IA debe estar encendido durante la revisión. | **Pendiente:** completar los `[ ]` de la política y de esta ficha. |
 | 2.3 Metadatos exactos | Las capturas y la descripción deben mostrar lo que hace la app. | Listo. |
-| 5.1.1 Privacidad | Enlace a la política en la tienda y dentro de la app. Sin cuentas no hay que ofrecer "borrar cuenta". | Listo (Ajustes → Tus datos). |
+| 5.1.1 Privacidad | Enlace a la política en la tienda y dentro de la app. La cuenta se puede eliminar desde la app. | Listo (Ajustes → Tus datos). |
 | 5.1.2 Datos y terceros | Decir con claridad qué se comparte con una IA de terceros y pedir permiso explícito antes. | Listo: dos permisos separados en el primer uso, apagables en Ajustes. |
 | 5.1.1(ix) Sectores regulados | Las apps de servicios financieros deben publicarse desde una empresa, no una persona. Un presupuesto personal suele aceptarse, pero publicar como organización evita el riesgo. | **Recomendado:** cuenta de organización (requiere número D-U-N-S, gratis). |
-| 3.1.1 Pagos | Si un día se cobra por la IA o por funciones premium dentro de la app, debe usarse la compra integrada de Apple. | Aplica si se cobra. |
+| 3.1.1 Pagos | Si un día se cobra por la IA o por funciones premium dentro de la app, debe usarse la compra integrada de Apple. | **Pendiente:** la app nativa hoy no cobra. Hay que conectar la compra integrada antes de publicarla como app de pago. |
 | Descargo | Dejar claro que no es asesoría financiera. | Listo (asistente y descripción). |
 
 ### Google Play
@@ -179,7 +181,7 @@ Si se publica una versión sin IA, se puede declarar "No se recogen datos".
 | Política de contenido generado por IA: poder reportar respuestas ofensivas desde la app. | Listo ("Reportar respuesta"). |
 | Público objetivo 18+, cuestionario de clasificación (IARC) y declaración de anuncios (no tiene). | Pendiente en la consola. |
 | Nivel de API objetivo: el que exija Google al momento de publicar. | Se define al empaquetar. |
-| Acceso a la app: no requiere inicio de sesión. | Listo. |
+| Acceso a la app: la IA requiere cuenta; hay que dar a Google una cuenta de prueba. | Pendiente. |
 
 **Antes de enviar a cualquiera de las dos**, prueba en un teléfono real:
 1. Instalar.

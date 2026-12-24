@@ -1,6 +1,8 @@
 /*
  * Finalegre — servidor
  * Sirve la app (carpeta superior) y el asistente con IA en /api/chat.
+ * Si están configurados, también las cuentas, la copia en la nube, los pagos
+ * y los recordatorios (ver README.md).
  * La clave de Claude se queda en el servidor: el navegador nunca la ve.
  *
  *   npm install
@@ -13,6 +15,10 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import Anthropic from "@anthropic-ai/sdk";
+import { CONFIG, permitido, Aviso } from "./base.mjs";
+import * as cuentas from "./cuentas.mjs";
+import * as pagos from "./pagos.mjs";
+import * as avisos from "./recordatorios.mjs";
 
 const PUERTO = Number(process.env.PORT) || 3000;
 const MODELO = process.env.MODELO_IA || "claude-opus-5-5";
@@ -28,6 +34,7 @@ const ARCHIVOS = {
   "/index.html": ["index.html", "text/html; charset=utf-8"],
   "/app.css": ["app.css", "text/css; charset=utf-8"],
   "/app.js": ["app.js", "text/javascript; charset=utf-8"],
+  "/cuenta.js": ["cuenta.js", "text/javascript; charset=utf-8"],
   "/config.js": ["config.js", "text/javascript; charset=utf-8"],
   "/guia.json": ["guia.json", "application/json; charset=utf-8"],
   "/calculo.js": ["calculo.js", "text/javascript; charset=utf-8"],
@@ -79,26 +86,18 @@ function ejecutarHerramienta(bloque) {
   }
 }
 
-// Límite simple de peticiones por IP para evitar abusos (20 por minuto).
-const visitas = new Map();
-function permitido(ip) {
-  const ahora = Date.now();
-  const lista = (visitas.get(ip) || []).filter((t) => ahora - t < 60_000);
-  lista.push(ahora);
-  visitas.set(ip, lista);
-  return lista.length <= 20;
-}
-setInterval(() => {
-  const ahora = Date.now();
-  for (const [ip, l] of visitas) if (!l.some((t) => ahora - t < 60_000)) visitas.delete(ip);
-}, 60_000).unref();
+// Solo se cargan archivos propios: nada externo puede ejecutarse dentro de la app
+const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'";
 
 function responder(res, estado, cuerpo, tipo = "application/json; charset=utf-8") {
   res.writeHead(estado, {
     "Content-Type": tipo,
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
-    ...(res.origenCors ? { "Access-Control-Allow-Origin": res.origenCors, "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Vary": "Origin" } : {}),
+    "X-Frame-Options": "DENY",
+    "Content-Security-Policy": CSP,
+    ...(tipo.startsWith("application/json") ? { "Cache-Control": "no-store" } : {}),
+    ...(res.origenCors ? { "Access-Control-Allow-Origin": res.origenCors, "Access-Control-Allow-Headers": "Content-Type, Authorization", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS", "Vary": "Origin" } : {}),
   });
   res.end(typeof cuerpo === "string" || Buffer.isBuffer(cuerpo) ? cuerpo : JSON.stringify(cuerpo));
 }
@@ -111,7 +110,7 @@ async function leerCuerpo(req, limite = 64 * 1024) {
     if (tam > limite) throw new Error("demasiado grande");
     partes.push(p);
   }
-  return JSON.parse(Buffer.concat(partes).toString("utf8"));
+  return tam ? JSON.parse(Buffer.concat(partes).toString("utf8")) : {};
 }
 
 function limpiarMensajes(mensajes) {
@@ -128,14 +127,19 @@ function limpiarMensajes(mensajes) {
   return limpios;
 }
 
+const ipDe = (req) => req.headers["x-forwarded-for"]?.split(",")[0].trim() || req.socket.remoteAddress;
+
 async function chat(req, res) {
-  const ip = req.headers["x-forwarded-for"]?.split(",")[0].trim() || req.socket.remoteAddress;
-  if (!permitido(ip)) return responder(res, 429, { error: "Demasiadas preguntas seguidas. Espera un minuto." });
+  if (!permitido(`chat:${ipDe(req)}`, 20)) return responder(res, 429, { error: "Demasiadas preguntas seguidas. Espera un minuto." });
 
   let datos;
   try { datos = await leerCuerpo(req); } catch { return responder(res, 400, { error: "Solicitud no válida." }); }
   const messages = limpiarMensajes(datos.mensajes);
   if (!messages.length || messages[messages.length - 1].role !== "user") return responder(res, 400, { error: "Falta la pregunta." });
+
+  // Con cuentas activas, cada persona tiene un número de preguntas al mes. Si la IA falla, no se le descuenta.
+  const devolver = cuentas.apartarPregunta(req);
+  let respondida = false;
 
   const system = [{ type: "text", text: INSTRUCCIONES_COMPLETAS, cache_control: { type: "ephemeral" } }];
   const resumen = datos.resumen && typeof datos.resumen === "object" ? JSON.stringify(datos.resumen).slice(0, 12000) : null;
@@ -152,8 +156,8 @@ async function chat(req, res) {
         messages,
         tools: HERRAMIENTAS,
         output_config: { effort: "medium" },   // suficiente para explicar cálculos con calma
-        betas: ["server-side-fallback-2026-07-01"],
-        fallbacks: "default",                   // si el modelo declina, otro modelo continúa
+        // Si el modelo declina, otro modelo continúa (los modelos Haiku no lo admiten)
+        ...(MODELO.includes("haiku") ? {} : { betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" }),
       });
       if (respuesta.stop_reason !== "tool_use") break;
       messages.push({ role: "assistant", content: respuesta.content });
@@ -163,6 +167,7 @@ async function chat(req, res) {
       return responder(res, 200, { respuesta: "Prefiero no responder eso. ¿Te ayudo con algo sobre tus finanzas o sobre cómo usar la app?" });
     }
     const texto = respuesta.content.filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+    respondida = true;
     return responder(res, 200, { respuesta: texto || "No tengo una respuesta para eso. ¿Puedes reformular la pregunta?" });
   } catch (err) {
     if (err instanceof Anthropic.RateLimitError) return responder(res, 429, { error: "El asistente está muy ocupado. Intenta en un momento." });
@@ -170,11 +175,67 @@ async function chat(req, res) {
     if (err instanceof Anthropic.APIError) { console.error("Error de la API:", err.status, err.message); return responder(res, 502, { error: "El asistente no está disponible ahora." }); }
     console.error(err);
     return responder(res, 500, { error: "Error inesperado." });
+  } finally {
+    if (!respondida) devolver();
   }
 }
 
-const servidor = http.createServer(async (req, res) => {
-  const url = new URL(req.url, "http://localhost");
+/* ---------------- Rutas de la API ---------------- */
+const configPublica = {
+  cuentas: cuentas.cuentasActivas,
+  pagos: pagos.pagosActivos,
+  avisos: avisos.llavePublica,
+  diasPrueba: CONFIG.diasPrueba,
+  planes: pagos.pagosActivos ? CONFIG.planes : null,
+  ia: { pago: CONFIG.iaMesPago, prueba: CONFIG.iaMesPrueba },
+};
+const conUsuario = (fn) => (req, cuerpo) => fn(cuentas.exigirUsuario(req), cuerpo);
+const RUTAS = {
+  "GET /api/config": () => configPublica,
+  ...(cuentas.cuentasActivas ? {
+    "POST /api/cuenta/codigo": (req, c) => cuentas.pedirCodigo(c, ipDe(req)),
+    "POST /api/cuenta/entrar": (req, c) => cuentas.entrar(c, ipDe(req)),
+    "GET /api/cuenta": conUsuario((u) => cuentas.verCuenta(u.id)),
+    "POST /api/cuenta/salir": conUsuario(cuentas.salir),
+    "POST /api/cuenta/borrar": conUsuario(cuentas.borrarCuenta),
+    "GET /api/copia": conUsuario(cuentas.leerCopia),
+    "PUT /api/copia": conUsuario(cuentas.guardarCopia),
+    "DELETE /api/copia": conUsuario(cuentas.borrarCopia),
+  } : {}),
+  ...(pagos.pagosActivos ? {
+    "POST /api/pagos/crear": conUsuario(pagos.crearPago),
+    "POST /api/pagos/confirmar": conUsuario(pagos.confirmarPago),
+    "POST /api/pagos/eventos": (req, c) => pagos.recibirEvento(c),
+  } : {}),
+  ...(avisos.avisosActivos ? {
+    "POST /api/avisos": (req, c) => avisos.guardarAviso(c, ipDe(req)),
+    "POST /api/avisos/quitar": (req, c) => avisos.quitarAviso(c),
+  } : {}),
+};
+
+async function api(req, res, ruta) {
+  if (req.method === "OPTIONS") return responder(res, 204, "");
+  const manejar = RUTAS[`${req.method} ${ruta}`];
+  if (!manejar) return responder(res, 404, { error: "No existe." });
+  let cuerpo = {};
+  if (req.method === "POST" || req.method === "PUT") {
+    // El tamaño grande solo se admite para la copia de alguien con sesión
+    const grande = ruta === "/api/copia" && cuentas.usuarioDe(req);
+    try { cuerpo = await leerCuerpo(req, grande ? 8 * 1024 * 1024 : 64 * 1024); } catch { throw new Aviso(400, "Solicitud no válida."); }
+    if (!cuerpo || typeof cuerpo !== "object") throw new Aviso(400, "Solicitud no válida.");
+  }
+  return responder(res, 200, await manejar(req, cuerpo));
+}
+
+const servidor = http.createServer((req, res) => atender(req, res).catch((e) => {
+  if (res.headersSent) return res.end();
+  if (e instanceof Aviso) return responder(res, e.estado, { error: e.message, codigo: e.codigo });
+  console.error(e);
+  responder(res, 500, { error: "Error inesperado." });
+}));
+async function atender(req, res) {
+  let url;
+  try { url = new URL(req.url, "http://localhost"); } catch { return responder(res, 400, "Solicitud no válida", "text/plain; charset=utf-8"); }
   const origen = req.headers.origin;
   if (origen && (ORIGENES_PERMITIDOS.includes(origen) || ORIGENES_PERMITIDOS.includes("*"))) res.origenCors = origen;
   if (url.pathname === "/api/chat") {
@@ -184,6 +245,7 @@ const servidor = http.createServer(async (req, res) => {
     if (req.method === "POST") return chat(req, res);
     return responder(res, 405, { error: "Método no permitido." });
   }
+  if (url.pathname.startsWith("/api/")) return api(req, res, url.pathname);
   const archivo = ARCHIVOS[url.pathname];
   if (req.method !== "GET" || !archivo) return responder(res, 404, "No encontrado", "text/plain; charset=utf-8");
   try {
@@ -191,6 +253,13 @@ const servidor = http.createServer(async (req, res) => {
   } catch {
     responder(res, 500, "Error", "text/plain; charset=utf-8");
   }
-});
+}
 
-servidor.listen(PUERTO, () => console.log(`Finalegre en http://localhost:${PUERTO}  (modelo: ${MODELO})`));
+servidor.listen(PUERTO, () => {
+  console.log(`Finalegre en http://localhost:${PUERTO}  (modelo: ${MODELO})`);
+  const estado = (nombre, activo, falta) => console.log(`  ${nombre}: ${activo ? "activo" : "apagado" + (falta.length ? " · falta " + falta.join(", ") : "")}`);
+  estado("Asistente con IA", IA_CONFIGURADA, ["ANTHROPIC_API_KEY"]);
+  estado("Cuentas y copia en la nube", cuentas.cuentasActivas, cuentas.faltaCuentas);
+  estado("Pagos", pagos.pagosActivos, pagos.faltaPagos);
+  estado("Recordatorio", avisos.avisosActivos, ["DATOS_DIR y APP_URL (https)"]);
+});
