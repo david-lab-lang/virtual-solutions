@@ -62,6 +62,7 @@ const INSTRUCCIONES_COMPLETAS = `${INSTRUCCIONES}\n\n## GUÍA DE LA APP\n\n${GUI
 
 // Calculadora exacta compartida con la app (calculo.js), como herramienta de la IA
 const { calcular, formatear } = createRequire(import.meta.url)(path.join(carpetaApp, "calculo.js"));
+if (calcular("2+2") !== 4) throw new Error("La calculadora no cargó bien."); // mejor no arrancar que dar cuentas malas
 const HERRAMIENTAS = [{
   name: "calcular",
   description: "Calcula con exactitud una expresión aritmética. Úsala para TODA operación antes de dar una cifra. Escribe los números sin separador de miles y con punto decimal (15000000*0.2). Operadores: + - * / ^ ( ) y % (equivale a ÷100). Funciones: raiz(x), redondear(x, decimales).",
