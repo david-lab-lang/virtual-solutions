@@ -1,6 +1,6 @@
 {
-  "appId": "co.virtualsolutions.sumalukas",
-  "appName": "Suma Lukas",
+  "appId": "co.virtualsolutions.finalegre",
+  "appName": "Finalegre",
   "webDir": "www",
   "backgroundColor": "#f4f7fb",
   "android": { "allowMixedContent": false },

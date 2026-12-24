@@ -1,4 +1,4 @@
-# Suma Lukas · Ficha para las tiendas
+# Finalegre · Ficha para las tiendas
 
 Textos listos para copiar en App Store Connect y Google Play Console, las respuestas de privacidad y la guía para pasar la revisión.
 
@@ -25,7 +25,7 @@ Los campos entre corchetes `[ ]` hay que completarlos antes de enviar la app. **
 
 ## 2. App Store (Apple)
 
-**Nombre** (máx. 30): `Suma Lukas: controla tu plata`
+**Nombre** (máx. 30): `Finalegre: controla tu plata`
 
 **Subtítulo** (máx. 30): `Ve en qué se va tu dinero`
 
@@ -40,7 +40,7 @@ presupuesto,gastos,ahorro,finanzas,deudas,tarjeta,control,dinero,billetera,cuent
 **Descripción** (máx. 4000):
 
 ```
-¿Sabes a dónde se fue tu dinero este mes? Suma Lukas te lo muestra, y además te dice qué estás haciendo mal y cómo corregirlo.
+¿Sabes a dónde se fue tu dinero este mes? Finalegre te lo muestra, y además te dice qué estás haciendo mal y cómo corregirlo.
 
 TODO TU DINERO, EN UNA SOLA MIRADA
 • Saldo en vivo dividido en Disponible, Ahorrado e Invertido.
@@ -76,12 +76,12 @@ TUS DATOS SE QUEDAN CONTIGO
 PARA TU CASA Y TU NEGOCIO
 Categorías para gastos personales y para pequeños negocios: ventas, insumos, proveedores, nómina y arriendo del local.
 
-Suma Lukas es una herramienta para organizar tu dinero y aprender a manejarlo. No es un banco, no mueve dinero real y no reemplaza la asesoría de un profesional financiero.
+Finalegre es una herramienta para organizar tu dinero y aprender a manejarlo. No es un banco, no mueve dinero real y no reemplaza la asesoría de un profesional financiero.
 ```
 
 **Notas para el revisor** (App Review Information → Notes):
 ```
-Suma Lukas is a personal budgeting tool. It does not connect to banks, move money, offer loans, or provide regulated financial services. No account or login is needed.
+Finalegre is a personal budgeting tool. It does not connect to banks, move money, offer loans, or provide regulated financial services. No account or login is needed.
 
 To review quickly: on the welcome screen tap "Usar datos de ejemplo" to load sample data. All screens (Inicio, Movimientos, Análisis with Diagnóstico, Asistente, Ajustes) are then filled.
 
@@ -94,7 +94,7 @@ Contact: [nombre] · [teléfono] · [correo]
 
 ## 3. Google Play
 
-**Título** (máx. 30): `Suma Lukas: controla tu plata`
+**Título** (máx. 30): `Finalegre: controla tu plata`
 
 **Descripción breve** (máx. 80): `Ve en qué se va tu dinero y qué haces mal. Sin cuentas ni datos del banco.`
 

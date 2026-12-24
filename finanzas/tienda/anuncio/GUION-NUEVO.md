@@ -20,11 +20,11 @@ Un antojo aquí. Una suscripción que ni usas. Trescientos ochenta mil pesos al 
 
 Esa plata era tuya. Te costó trabajo.
 
-Con Suma Lukas ves en qué se va, qué estás haciendo mal, y cómo corregirlo. Sin conectar tu banco.
+Con Finalegre ves en qué se va, qué estás haciendo mal, y cómo corregirlo. Sin conectar tu banco.
 
 Deja de gastar de más. Toma el control de tu plata.
 
-Suma Lukas. Empieza hoy.
+Finalegre. Empieza hoy.
 
 ## Escena por escena
 
@@ -37,21 +37,21 @@ Suma Lukas. Empieza hoy.
 | "Si no sabes a dónde se va, se te va." | Los dos saldos llegan a $ 0 al mismo tiempo | Revelación |
 | "Un antojo aquí. Una suscripción que ni usas. Trescientos ochenta mil pesos al mes." | La cuadrícula de gastos se llena hasta **$ 380.000** (con la nota "cifra de ejemplo") | Golpe |
 | "Esa plata era tuya. Te costó trabajo." | El calendario con los días trabajados; varios se ponen rojos | Dignidad, un poco de rabia |
-| "Con Suma Lukas ves en qué se va, qué estás haciendo mal, y cómo corregirlo." | La app: gráfico, diagnóstico y asistente. La música cambia a optimista | Alivio |
+| "Con Finalegre ves en qué se va, qué estás haciendo mal, y cómo corregirlo." | La app: gráfico, diagnóstico y asistente. La música cambia a optimista | Alivio |
 | "Sin conectar tu banco." | Candado | Confianza |
 | "Deja de gastar de más. Toma el control de tu plata." | La figura se endereza y las monedas vuelven a ella | Fuerza |
-| "Suma Lukas. Empieza hoy." | Tarjeta final con el nombre, el botón **Empieza hoy** y el precio | Acción |
+| "Finalegre. Empieza hoy." | Tarjeta final con el nombre, el botón **Empieza hoy** y el precio | Acción |
 
 ## Cómo grabar la voz
 
 - La misma voz del anuncio anterior sirve (Alberto Rodríguez, *Serious Narrative*).
 - La frase clave es "Pero eso… no es normal": debe sonar firme, no triste, con una pausa antes.
-- Desde "Con Suma Lukas" el tono sube.
+- Desde "Con Finalegre" el tono sube.
 - Generen todo en un solo audio. No importa si dura más o menos: el video se ajusta a la voz.
 
 ## Texto para la publicación
 
 > Que la plata no te alcance no es normal. Es que nadie te mostró a dónde se va.
-> Suma Lukas te muestra en qué se va, qué estás haciendo mal y cómo corregirlo. Sin conectar tu banco. 🔒
+> Finalegre te muestra en qué se va, qué estás haciendo mal y cómo corregirlo. Sin conectar tu banco. 🔒
 > 👉 Empieza hoy (enlace en el perfil)
 > #FinanzasPersonales #Ahorro #GastosHormiga #Colombia

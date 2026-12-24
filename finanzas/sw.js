@@ -1,7 +1,7 @@
-// Service worker de Suma Lukas: la app abre y funciona sin internet.
+// Service worker de Finalegre: la app abre y funciona sin internet.
 // Los datos del usuario NO pasan por aquí (están en el almacenamiento del dispositivo).
 // Al publicar una versión nueva, sube el número de VERSION para que los teléfonos la descarguen.
-const VERSION = "suma-lukas-v1";
+const VERSION = "finalegre-v1";
 const ARCHIVOS = [
   "./", "index.html", "app.css", "app.js", "calculo.js", "config.js", "guia.json",
   "privacidad.html", "terminos.html", "manifest.webmanifest",

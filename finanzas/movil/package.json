@@ -1,8 +1,8 @@
 {
-  "name": "suma-lukas-movil",
+  "name": "finalegre-movil",
   "version": "1.0.0",
   "private": true,
-  "description": "Empaqueta la app web de Suma Lukas como app de iPhone y Android con Capacitor.",
+  "description": "Empaqueta la app web de Finalegre como app de iPhone y Android con Capacitor.",
   "scripts": {
     "copiar": "node copiar-web.mjs",
     "android": "npm run copiar && npx cap sync android && npx cap open android",

@@ -1,5 +1,5 @@
 /*
- * Configuración de Suma Lukas.
+ * Configuración de Finalegre.
  *
  * iaUrl: dirección del servidor del asistente con IA (ver servidor/README.md).
  *   - "/api/chat" si la app se sirve desde el mismo servidor Node incluido.
