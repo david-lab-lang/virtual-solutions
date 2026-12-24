@@ -31,7 +31,7 @@ Los videos "FINAL" ya no dicen "gratis": terminan en "Empieza hoy" y llevan dire
 ## 3. Perfiles
 
 - **Nombre de usuario:** el mismo en todas las redes si está libre, por ejemplo `@finalegre` o `@finalegre.app`. Revisen la marca en la SIC antes de imprimir nada (ver la nota legal).
-- **Foto:** el ícono de la app.
+- **Foto:** `../logo/finalegre-perfil.png` (el calendario que sonríe).
 - **Biografía (150 caracteres):**
   > Ve en qué se va tu plata y qué estás haciendo mal 💸
   > Sin conectar tu banco · Tus datos en tu celular 🔒
