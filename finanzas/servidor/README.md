@@ -26,7 +26,7 @@ Necesita Node.js 22.13 o superior. Al arrancar, la consola dice qué está activ
 | `WOMPI_LLAVE_PUBLICA` | Empieza por `pub_test_` (pruebas) o `pub_prod_` (cobros reales). |
 | `WOMPI_INTEGRIDAD`, `WOMPI_EVENTOS` | Secretos de integridad y de eventos (Wompi → Desarrolladores). Del mismo ambiente que la llave. |
 | `PRECIO_MES` (9900), `PRECIO_ANUAL` (79900) | Precio final en pesos, con impuestos. |
-| `DIAS_PRUEBA` (14) | Días de prueba. |
+| `DIAS_PRUEBA` (7) | Días de prueba. |
 | `IA_MES_PAGO` (40), `IA_MES_PRUEBA` (10) | Preguntas a la IA por persona al mes. |
 | `IA_MES_TOTAL` (2000) | Tope de preguntas al mes entre todos. Protege la factura: súbelo a medida que crezcan los suscriptores. |
 | `MODELO_IA` | Modelo de Claude. Define casi todo el costo por persona (ver abajo). |
@@ -47,9 +47,9 @@ Estimado por pregunta, con unas 8.000 fichas de instrucciones, 2.500 de conversa
 
 | `MODELO_IA` | USD por pregunta | 40 preguntas al mes |
 |---|---|---|
-| `claude-opus-5-5` (por defecto) | 0,03 a 0,07 | 1,2 a 2,8 |
+| `claude-opus-5-5` | 0,03 a 0,07 | 1,2 a 2,8 |
 | `claude-sonnet-5-6` | 0,015 a 0,035 | 0,6 a 1,4 |
-| `claude-haiku-5-5` | alrededor de 0,002 | alrededor de 0,08 |
+| `claude-haiku-5-5` (por defecto) | alrededor de 0,002 | alrededor de 0,08 |
 
 ## Respaldo
 

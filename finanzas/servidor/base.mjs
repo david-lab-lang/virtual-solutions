@@ -15,7 +15,7 @@ export const entero = (v, def) => (Number.isFinite(+v) && v !== "" && v != null 
 
 export const CONFIG = {
   appUrl: (env.APP_URL || "").replace(/\/+$/, ""),
-  diasPrueba: entero(env.DIAS_PRUEBA, 14),
+  diasPrueba: entero(env.DIAS_PRUEBA, 7),
   // Precios finales en pesos (con impuestos incluidos)
   planes: {
     mes: { nombre: "Mensual", precio: entero(env.PRECIO_MES, 9900), dias: 30 },

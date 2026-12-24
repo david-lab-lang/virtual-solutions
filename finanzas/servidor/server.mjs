@@ -21,7 +21,7 @@ import * as pagos from "./pagos.mjs";
 import * as avisos from "./recordatorios.mjs";
 
 const PUERTO = Number(process.env.PORT) || 3000;
-const MODELO = process.env.MODELO_IA || "claude-opus-5-5";
+const MODELO = process.env.MODELO_IA || "claude-haiku-5-5";
 // Si la app está en otro dominio, pon aquí su origen (ej. https://misitio.com).
 // Orígenes que pueden llamar a /api/chat desde otro dominio, separados por coma.
 // Para la app de las tiendas (Capacitor): https://localhost (Android) y capacitor://localhost (iPhone).

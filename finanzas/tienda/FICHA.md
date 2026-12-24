@@ -14,7 +14,7 @@ Los campos entre corchetes `[ ]` hay que completarlos antes de enviar la app. **
 | Categoría principal | Finanzas |
 | Categoría secundaria (Apple) | Productividad |
 | Idioma principal | Español (Latinoamérica / México en Apple; es-419 en Google) |
-| Precio | Descarga sin costo con **suscripción** dentro de la app. Precio propuesto: $ 9.900 al mes o $ 79.900 al año (por confirmar) |
+| Precio | Descarga sin costo con **suscripción** dentro de la app. $ 9.900 al mes o $ 79.900 al año, con 7 días de prueba |
 | Clasificación | Apple: 4+ · Google: "Para todos", con público objetivo de 18 años o más |
 | URL de la política de privacidad | [https://tu-dominio.com/privacidad.html] (publicar `privacidad.html`) |
 | URL de los términos (EULA) | [https://tu-dominio.com/terminos.html] (publicar `terminos.html`; en App Store Connect va en "Contrato de licencia" o en la descripción) |

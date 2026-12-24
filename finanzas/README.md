@@ -66,7 +66,7 @@ Variables opcionales:
 | Variable | Para qué |
 |---|---|
 | `PORT` | Puerto (por defecto 3000) |
-| `MODELO_IA` | Modelo de Claude (por defecto `claude-opus-5-5`) |
+| `MODELO_IA` | Modelo de Claude (por defecto `claude-haiku-5-5`) |
 | `ORIGEN_PERMITIDO` | Si la app vive en otro dominio, sus orígenes separados por coma (ej. `https://misitio.com,https://localhost,capacitor://localhost` para la web y la app de las tiendas); además cambia `iaUrl` en `config.js` a la URL completa del servidor |
 
 Privacidad: si el usuario lo permite (Ajustes → "Compartir resumen con el asistente"), la IA recibe sus saldos, totales del mes y los últimos 20 movimientos **sin las notas**. Si lo desactiva, solo recibe la pregunta.
