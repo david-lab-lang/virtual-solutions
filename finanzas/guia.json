@@ -349,7 +349,7 @@
         "cobro automatico",
         "reembolso"
       ],
-      "respuesta": "Finalegre tiene unos días de prueba y después una suscripción mensual o anual. El precio y los días que te quedan están en **Ajustes → Tu cuenta**.\n- Pagas con Nequi, PSE o tarjeta a través de Wompi.\n- **No hay cobros automáticos**: te avisamos antes de que termine y tú decides si renuevas.\n- Si no renuevas, tus datos siguen siendo tuyos: puedes verlos, corregirlos y descargarlos."
+      "respuesta": "Finalegre tiene unos días de prueba y después una suscripción mensual o anual. El precio y los días que te quedan están en **Ajustes → Tu plan**.\n- Pagas con Nequi, PSE o tarjeta a través de Wompi.\n- **No hay cobros automáticos**: te avisamos antes de que termine y tú decides si renuevas.\n- Si no renuevas, tus datos siguen siendo tuyos: puedes verlos, corregirlos y descargarlos."
     },
     {
       "id": "recordatorio",

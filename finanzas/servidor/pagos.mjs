@@ -111,7 +111,7 @@ async function avisarVencimientos() {
     const dia = new Date(u.pagado_hasta).toLocaleDateString("es-CO", { day: "numeric", month: "long", timeZone: "America/Bogota" });
     try {
       await enviarCorreo(u.correo, "Tu suscripción de Finalegre termina pronto",
-        `Tu periodo termina el ${dia}. No te cobramos automáticamente: si quieres continuar, renueva en ${CONFIG.appUrl} (Ajustes → Tu cuenta).\n\nSi no renuevas, tus datos siguen siendo tuyos: podrás verlos y descargarlos.`);
+        `Tu periodo termina el ${dia}. No te cobramos automáticamente: si quieres continuar, renueva en ${CONFIG.appUrl} (Ajustes → Tu plan).\n\nSi no renuevas, tus datos siguen siendo tuyos: podrás verlos y descargarlos.`);
       db.prepare("UPDATE usuarios SET avisado = 1 WHERE id = ?").run(u.id);
     } catch (e) { console.error("Aviso de vencimiento:", e.message); }
   }

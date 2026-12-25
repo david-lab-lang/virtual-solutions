@@ -99,6 +99,7 @@
             </select>
           </div>
         </div>
+        <p class="plan-bienvenida" id="bienvenida-plan" hidden></p>
         <button class="boton boton-bloque" type="submit">Empezar</button>
         <button class="boton boton-borde boton-bloque" type="button" id="boton-demo">Probar con datos de ejemplo</button>
         <button class="boton-texto" type="button" id="bienvenida-entrar" hidden>Ya tengo una cuenta: recuperar mis datos</button>
@@ -320,11 +321,17 @@
           </div>
         </div>
         <div class="grid-analisis">
+          <article class="tarjeta ancho-total" id="tarjeta-plan" aria-labelledby="titulo-plan" hidden>
+            <div class="tarjeta-titulo"><h2 id="titulo-plan">Tu plan</h2></div>
+            <p class="aviso" id="cuenta-plan" style="margin-bottom:12px"><svg class="i"><use href="#i-info"/></svg><span></span></p>
+            <dl class="plan-precios" id="plan-precios"></dl>
+            <button class="boton" type="button" id="boton-planes" style="margin-top:16px">Ver planes</button>
+          </article>
+
           <article class="tarjeta ancho-total" id="tarjeta-cuenta" aria-labelledby="titulo-cuenta" hidden>
             <div class="tarjeta-titulo"><h2 id="titulo-cuenta">Tu cuenta</h2></div>
-            <p class="aviso" id="cuenta-plan" style="margin-bottom:12px" hidden><svg class="i"><use href="#i-info"/></svg><span></span></p>
             <div id="cuenta-fuera">
-              <p class="suave" style="margin-bottom:16px">Entra con tu correo, sin contraseñas. La cuenta sirve para conversar con la IA, guardar una copia en la nube y activar tu suscripción.</p>
+              <p class="suave" style="margin-bottom:16px">Entra con tu correo, sin contraseñas. La cuenta sirve para conversar con la IA, guardar una copia en la nube y pagar tu plan.</p>
               <button class="boton boton-oscuro" type="button" id="boton-entrar">Entrar o crear cuenta</button>
             </div>
             <div id="cuenta-dentro" hidden>
@@ -339,7 +346,6 @@
                 <button class="boton-texto" type="button" id="boton-borrar-cuenta">Eliminar cuenta</button>
               </div>
             </div>
-            <button class="boton" type="button" id="boton-planes" style="margin-top:12px" hidden>Ver planes</button>
           </article>
 
           <article class="tarjeta" aria-labelledby="titulo-seguridad">

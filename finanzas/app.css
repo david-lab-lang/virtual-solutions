@@ -622,4 +622,10 @@ details.tabla-datos summary { cursor: pointer; font-weight: 600; color: var(--te
 .plan span { display: grid; gap: 2px; }
 .plan small { color: var(--texto-suave); font-size: .8125rem; }
 .plan b { font-family: var(--serif); font-size: 1.35rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.plan:disabled { cursor: default; opacity: 1; }
+.plan:disabled:hover { background: var(--blanco); }
+.plan-precios { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 12px; margin: 0; }
+.plan-precios dt { color: var(--texto-suave); font-size: .8125rem; }
+.plan-precios dd { margin: 2px 0 0; font-family: var(--serif); font-size: 1.35rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.plan-bienvenida { font-size: .9375rem; line-height: 1.5; }
 .planes-nota { margin-top: 16px; font-size: .8125rem; line-height: 1.5; }

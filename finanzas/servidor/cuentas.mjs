@@ -132,7 +132,7 @@ export function apartarPregunta(req) {
   const u = usuarioDe(req);
   if (!u) throw new Aviso(401, "Para conversar con la IA, entra con tu correo en Ajustes → Tu cuenta.", "cuenta");
   const a = acceso(u);
-  if (!a.activo) throw new Aviso(402, "Tu prueba terminó. Activa tu suscripción en Ajustes → Tu cuenta para seguir conversando con la IA.", "pago");
+  if (!a.activo) throw new Aviso(402, "Tu prueba terminó. Activa tu suscripción en Ajustes → Tu plan para seguir conversando con la IA.", "pago");
   const mes = mesActual(), quien = `u${u.id}`;
   const usadas = (q) => db.prepare("SELECT preguntas FROM uso_ia WHERE quien = ? AND mes = ?").get(q, mes)?.preguntas || 0;
   if (usadas(quien) >= a.limite) throw new Aviso(429, `Ya usaste tus ${a.limite} preguntas a la IA de este mes. Se renuevan el día 1.`, "limite");

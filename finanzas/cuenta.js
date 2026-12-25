@@ -49,9 +49,16 @@ window.iniciarCuenta = (api) => {
     const pruebaHasta = cuenta?.pruebaHasta ? Math.min(cuenta.pruebaHasta, local) : local;
     return { cobra: true, pago: pagadoHasta > ahora, pagadoHasta, pruebaHasta, activo: pagadoHasta > ahora || pruebaHasta > ahora };
   }
+  /** Precios y días de prueba: los del servidor si ya cobra; si no, los de config.js. En la app de las tiendas no se muestran. */
+  function oferta() {
+    if (NATIVA) return null;
+    if (servidor?.pagos && servidor.planes) return { ...servidor.planes, diasPrueba: servidor.diasPrueba, ia: servidor.ia?.pago };
+    const p = api.PLAN;
+    return p ? { mes: { nombre: "Mensual", precio: p.mes, dias: 30 }, anual: { nombre: "Anual", precio: p.anual, dias: 365 }, diasPrueba: p.diasPrueba } : null;
+  }
   const fechaLarga = (t) => new Date(t).toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric" });
   const quedan = (t) => { const d = Math.ceil((t - Date.now()) / DIA); return d <= 1 ? "Queda 1 día" : `Quedan ${d} días`; };
-  const pesos = (n) => "$ " + new Intl.NumberFormat("es-CO").format(n);
+  const pesos = (n) => "$\u00a0" + new Intl.NumberFormat("es-CO").format(n);
 
   /** true si se puede anotar. Si la prueba terminó, lleva a los planes. */
   function puedeAnotar() {
@@ -60,16 +67,16 @@ window.iniciarCuenta = (api) => {
     return false;
   }
   function abrirPlanes() {
-    const s = situacion();
-    if (!s.cobra) return;
-    $("#planes-estado").textContent = s.pago ? `Tu suscripción va hasta el ${fechaLarga(s.pagadoHasta)}. Si renuevas hoy, los días se suman.`
+    const s = situacion(), o = oferta();
+    if (!o) return;
+    $("#planes-estado").textContent = !s.cobra ? `Los pagos todavía no están activos. Cuando se activen, empiezan tus ${o.diasPrueba} días de prueba y te avisamos aquí.` : s.pago ? `Tu suscripción va hasta el ${fechaLarga(s.pagadoHasta)}. Si renuevas hoy, los días se suman.`
       : s.activo ? `${quedan(s.pruebaHasta)} de prueba. Si pagas hoy, esos días no se pierden.`
       : "Tu prueba terminó. Tus datos siguen aquí: puedes verlos, corregirlos y descargarlos. Para anotar movimientos nuevos y usar la IA, elige un plan.";
-    const { mes, anual } = servidor.planes;
+    const { mes, anual } = o;
     const ahorro = Math.round(100 - (anual.precio / (mes.precio * 12)) * 100);
     $("#planes-lista").innerHTML = [["anual", anual, `Equivale a ${pesos(Math.round(anual.precio / 12))} al mes${ahorro > 0 ? ` · ahorras ${ahorro} %` : ""}`], ["mes", mes, `${mes.dias} días`]]
-      .map(([id, p, nota]) => `<button type="button" class="plan" data-plan="${id}"><span><strong>${p.nombre}</strong><small>${nota}</small></span><b>${pesos(p.precio)}</b></button>`).join("");
-    $("#planes-ia").textContent = `Incluye ${servidor.ia.pago} preguntas a la IA cada mes. El asistente guiado no tiene límite.`;
+      .map(([id, p, nota]) => `<button type="button" class="plan" data-plan="${id}"${s.cobra ? "" : " disabled"}><span><strong>${p.nombre}</strong><small>${nota}</small></span><b>${pesos(p.precio)}</b></button>`).join("");
+    $("#planes-ia").textContent = o.ia ? `Incluye ${o.ia} preguntas a la IA cada mes. El asistente guiado no tiene límite.` : "";
     if (!$("#dialogo-planes").open) $("#dialogo-planes").showModal();
   }
   $("#planes-lista").addEventListener("click", async (e) => {
@@ -229,17 +236,19 @@ window.iniciarCuenta = (api) => {
     $("#bienvenida-entrar").hidden = !conCuentas;
     tarjeta.hidden = !conCuentas;
     pintarHuella(); pintarRecordatorio();
-    if (!e || !conCuentas) { $("#aviso-prueba").hidden = true; return; }
-    const s = situacion();
-    $("#cuenta-fuera").hidden = !!cuenta; $("#cuenta-dentro").hidden = !cuenta;
-    $("#cuenta-plan").hidden = !s.cobra;
-    if (s.cobra) {
-      $("#cuenta-plan").className = "aviso " + (s.activo ? "aviso-bien" : "aviso-error");
-      $("#cuenta-plan span").textContent = s.pago ? `Suscripción activa hasta el ${fechaLarga(s.pagadoHasta)}. No se renueva sola.`
-        : s.activo ? `Prueba: ${quedan(s.pruebaHasta).toLowerCase()}. No te cobraremos nada sin que tú lo pagues.` : "Tu prueba terminó.";
+    const o = oferta(), s = situacion();
+    $("#bienvenida-plan").hidden = $("#tarjeta-plan").hidden = !o;
+    if (o) {
+      $("#bienvenida-plan").innerHTML = `<strong>${o.diasPrueba} días de prueba.</strong> Después, ${pesos(o.mes.precio)} al mes o ${pesos(o.anual.precio)} al año. No hacemos cobros automáticos.`;
+      $("#plan-precios").innerHTML = `<div><dt>Prueba</dt><dd>${o.diasPrueba} días</dd></div><div><dt>Mensual</dt><dd>${pesos(o.mes.precio)}</dd></div><div><dt>Anual</dt><dd>${pesos(o.anual.precio)}</dd></div>`;
+      $("#cuenta-plan").className = "aviso " + (!s.cobra ? "" : s.activo ? "aviso-bien" : "aviso-error");
+      $("#cuenta-plan span").textContent = !s.cobra ? `Los pagos todavía no están activos. Cuando se activen, empiezan tus ${o.diasPrueba} días de prueba.`
+        : s.pago ? `Suscripción activa hasta el ${fechaLarga(s.pagadoHasta)}. No se renueva sola.`
+        : s.activo ? `Prueba: ${quedan(s.pruebaHasta).toLowerCase()}. No te cobraremos nada sin que tú lo pagues.` : "Tu prueba terminó. Elige un plan para seguir anotando.";
       $("#boton-planes").textContent = s.pago ? "Renovar" : "Ver planes";
     }
-    $("#boton-planes").hidden = !s.cobra;
+    if (!e || !conCuentas) { $("#aviso-prueba").hidden = true; return; }
+    $("#cuenta-fuera").hidden = !!cuenta; $("#cuenta-dentro").hidden = !cuenta;
     if (cuenta) {
       $("#cuenta-correo-actual").textContent = cuenta.correo;
       $("#cuenta-ia").textContent = cuenta.ia ? `Preguntas a la IA este mes: ${cuenta.ia.usadas} de ${cuenta.ia.limite}.` : "";

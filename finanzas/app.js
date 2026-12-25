@@ -2369,7 +2369,7 @@
     }
   }
   const CUENTA = window.iniciarCuenta({
-    $, confirmar, mostrarToast, leerPaquete, guardar, verificarPin, renderNotaIA, hayCripto, IA_URL, CLAVE_DATOS,
+    $, confirmar, mostrarToast, leerPaquete, guardar, verificarPin, renderNotaIA, hayCripto, IA_URL, PLAN: CONFIG.plan, CLAVE_DATOS,
     estado: () => estado,
     conPin: () => !!sesion.clave,
     esperarGuardado: () => colaGuardado,
