@@ -1,0 +1,87 @@
+<!doctype html><meta charset="utf-8"><title>Finalegre · serie 06 a 11</title>
+<style>
+@font-face{font-family:Fr;src:url(../../../fuentes/fraunces.woff2);font-weight:100 900}
+@font-face{font-family:In;src:url(../../../fuentes/inter.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+body{width:1080px;height:1920px;position:relative;overflow:hidden;font-family:In;color:#fff;text-align:center;background:#060f24}
+#luz{position:absolute;inset:-200px;background:radial-gradient(circle 900px at 50% 34%,#1d4596 0,#14357a 38%,#0a1d47 72%,#060f24 100%)}
+.a{position:absolute;left:0;right:0}
+#g{left:50px;right:50px;top:236px;height:192px;background:#fff;color:#0a1830;border-radius:22px;font-weight:850;font-size:66px;line-height:78px;letter-spacing:-2px;display:grid;place-content:center}
+.fr{font-family:Fr;font-weight:600;font-optical-sizing:none;line-height:1.14;font-variant-numeric:lining-nums tabular-nums}
+.o{color:#ffc53d}.r{color:#ff7f8c}.s{color:#c4d2ec;font-size:48px;font-weight:550;line-height:1.35}
+.raya{width:260px;height:10px;border-radius:9px;background:#ffc53d;margin:0 auto}
+#cap{top:1376px;font-weight:800;font-size:62px;letter-spacing:-1px;height:80px;text-shadow:0 4px 14px #0008}
+#marca{top:1496px;display:flex;justify-content:center;align-items:center;gap:16px;font:600 40px Fr}#marca img{width:60px;border-radius:15px}
+.bt{display:inline-block;background:#ffc53d;color:#0a1830;font-weight:800;border-radius:99px;font-size:52px;padding:22px 80px}
+.caja{position:absolute;left:70px;right:70px;background:#0b1a3c;border:3px solid #28437c;border-radius:34px}
+.f{display:flex;align-items:center;gap:30px;text-align:left}
+.n{flex:none;width:92px;height:92px;border-radius:50%;background:#ffc53d;color:#0a1830;font:600 56px/92px Fr;text-align:center}
+.nota{top:1306px;font-size:32px;font-weight:500;color:#c4d2ec}
+.tel{position:absolute;left:215px;top:452px;width:650px;height:872px;border:14px solid #04091a;border-radius:64px;overflow:hidden;box-shadow:0 0 90px #2f7cf699;background:#f4f7fc}.tel img{width:100%;display:block}
+</style>
+<div id="luz"></div><div id="esc"></div><div class="a" id="g"></div><div class="a" id="cap"></div>
+<div class="a" id="marca"><img src="../../logo/finalegre-perfil.png">Finalegre</div>
+<script src="serie-tiempos.js"></script>
+<script>
+const lim=x=>Math.max(0,Math.min(1,x)),sal=x=>1-(1-lim(x))**3,$=s=>document.querySelector(s);
+const P=n=>'$ '+Math.round(n).toLocaleString('de-DE');
+let T=0; const ap=(k,d=46)=>`opacity:${lim((T-k)/.2)};transform:translateY(${(1-sal((T-k)/.4))*d}px)`;
+const suma=(k,a,b,d=.7)=>a+(b-a)*sal((T-k)/d);
+const taza=(x,c='#fff')=>`<svg width="${x}" viewBox="0 0 200 180" fill="none" stroke="${c}" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M30 66h120v46a50 50 0 0 1-50 50H80a50 50 0 0 1-50-50z" fill="#ffc53d" stroke="${c}"/><path d="M150 80h12a22 22 0 0 1 0 44h-14"/><path d="M68 44q-10-14 0-28M112 44q-10-14 0-28"/></svg>`;
+// Cada frase: [subtítulo con cortes "|", lo que dice la voz si se lee distinto]
+const VID={
+'06':{g:'5 fugas de plata<br>que casi nadie ve',f:[['Cinco cosas en las que|se te va la plata|y ni te das cuenta.'],['Uno: el domicilio,|porque da pereza cocinar.'],['Dos: la suscripción|que ya no abres.'],['Tres: lo que compras|por aburrimiento.'],['Cuatro: la cuota de manejo|que nunca revisas.'],['Y cinco: los gastos|de cinco mil|que no anotas.'],['Comenta FUGAS|y te enviamos la lista|para encontrarlas.']],
+ w:'FUGAS',fin:'y te enviamos la lista<br>para encontrar las tuyas',
+ e(s){const L=[['Domicilios','por pereza de cocinar'],['Suscripciones','que ya no abres'],['Compras','por aburrimiento'],['Cuota de manejo','que nunca revisas'],['Gastos de $ 5.000','que no anotas']];
+  return `<div class="caja" style="top:466px;height:862px"></div><div class="a fr" style="top:496px;font-size:58px">Se te va la plata en…</div>`+L.map(([a,b],i)=>{const u=i==4,k=s[i+1]+.1;return`<div class="a f" style="left:120px;top:${604+i*140}px"><div class="n" style="${T<k?'background:#1a3266;color:#7f97c9':''}">${i+1}</div><div style="${ap(k,24)}"><div class="fr ${u?'o':''}" style="font-size:58px">${a}</div><div class="s" style="font-size:38px">${b}</div></div></div>`}).join('')}},
+'07':{g:'Un millón de pesos,<br>de a poquito',f:[['Así ahorras|un millón de pesos|en un año.'],['Suena a mucho,|así que pártelo|en 52 semanas.','Suena a mucho, así que pártelo en cincuenta y dos semanas.'],['Son 19.300 pesos|a la semana.','Son diecinueve mil trescientos pesos a la semana.'],['Menos de 3.000|al día.','Menos de tres mil al día.'],['Semana tras semana,|sin saltarte ninguna,'],['terminas con un poco más|de un millón.'],['¿No te alcanza?|Empieza con 10.000:','¿No te alcanza? Empieza con diez mil:'],['son 520.000|al año.','son quinientos veinte mil al año.'],['Comenta MILLÓN|y te enviamos el plan|semana a semana.']],
+ w:'MILLÓN',fin:'y te enviamos el plan<br>semana a semana',
+ e(s){if(T<s[1])return`<div class="a s" style="top:640px;font-size:58px">Tu meta</div><div class="a fr o" style="top:730px;font-size:180px;letter-spacing:-6px">$ 1.000.000</div><div class="a raya" style="top:975px"></div><div class="a s" style="top:1040px;font-size:58px;${ap(s[0]+1.6)}">en un año</div>`;
+  const alt=T>=s[6],q=alt?52*lim((T-s[6]-.3)/(s[7]-s[6]+.3)):T<s[4]?(T>=s[2]?1:0):1+51*lim((T-s[4])/(s[5]-s[4]+.9)),v=alt?1e4:19300,n=Math.floor(q+1e-6);
+  let c='';for(let i=0;i<52;i++){const v0=sal((T-s[1]-.2-i*.018)/.3);c+=`<rect x="${(i%13)*71}" y="${Math.floor(i/13)*96}" width="58" height="80" rx="12" opacity="${v0}" fill="${i<n?'#ffc53d':'#0b1a3c'}" stroke="${i<n?'#ffc53d':'#3a5796'}" stroke-width="4"/>`}
+  const t=T<s[2]?'52 semanas':P(v)+' a la semana';
+  return`<div class="a fr" style="top:500px;font-size:78px">${t}</div><div class="a s" style="top:606px;opacity:${T>=s[3]&&!alt?1:0}">menos de $ 3.000 al día</div><svg style="position:absolute;left:85px;top:700px" width="912" height="370">${c}</svg><div class="a s" style="top:1110px">${n?'Semana '+n:''}</div><div class="a fr ${n>=52?'o':''}" style="top:1170px;font-size:112px">${n?P(n*v):''}</div>`}},
+'08':{g:'Salario mínimo 2027:<br>¿para qué alcanza?',f:[['El mínimo de 2027|es de 2.222.000|con auxilio de transporte.','El mínimo de dos mil veintisiete es de dos millones doscientos veintidós mil, con auxilio de transporte.'],['Con salud y pensión|te llegan 2.067.000.','Con salud y pensión, te llegan unos dos millones sesenta y siete mil.'],['Arriendo: 700.','Arriendo: setecientos.'],['Mercado: 500.','Mercado: quinientos.'],['Transporte: 280.','Transporte: doscientos ochenta.'],['Servicios: 220.','Servicios: doscientos veinte.'],['Celular: 60.','Celular: sesenta.'],['Quedan 307.000|para todo lo demás.','Quedan trescientos siete mil para todo lo demás.'],['Por eso cada gasto|pequeño pesa tanto.'],['Comenta SUELDO|y te enviamos una guía|para repartir el tuyo.']],
+ w:'SUELDO',fin:'y te enviamos una guía<br>para repartir el tuyo',
+ e(s){const G=[['Arriendo',7e5],['Mercado',5e5],['Transporte',28e4],['Servicios',22e4],['Celular',6e4]];let v=2222000;v=suma(s[1]+.5,2222000,2067000);let ac=0;G.forEach(([,m],i)=>{if(T>=s[i+2]){v=suma(s[i+2]+.15,2067000-ac,2067000-ac-m,.5)}ac+=m});
+  const fin=T>=s[7],pct=v/2222000;
+  return`<div class="a s" style="top:478px">${T<s[1]+.4?'Mínimo 2027 + auxilio de transporte':T<s[2]?'Lo que te llega':fin?'Te quedan':'Te va quedando'}</div><div class="a fr ${fin?'o':''}" style="top:548px;font-size:160px;letter-spacing:-5px">${P(v)}</div><div style="position:absolute;left:90px;width:900px;top:764px;height:34px;border-radius:20px;background:#0b1a3c;overflow:hidden"><div style="height:100%;width:${pct*100}%;background:#ffc53d;border-radius:20px"></div></div>`+G.map(([a,m],i)=>`<div class="a f fr" style="left:100px;right:100px;top:${836+i*88}px;justify-content:space-between;font-size:54px;border-bottom:2px solid #28437c;padding-bottom:12px;${ap(s[i+2]+.05,20)}"><span>${a}</span><span class="r">− ${P(m)}</span></div>`).join('')+`<div class="a nota">Gastos de ejemplo. Cambian según la ciudad y el hogar.</div>`}},
+'09':{g:'¿Cuánto te cuesta<br>el tinto de cada día?',f:[['Un tinto de 3.000 pesos|no es nada.','Un tinto de tres mil pesos no es nada.'],['¿Y uno todos los días?'],['En un mes|son 90.000.','En un mes son noventa mil.'],['En un año,|1.095.000.','En un año, un millón noventa y cinco mil.'],['No te digo|que lo dejes.'],['Te digo|que lo sepas.'],['Porque lo que no ves,|no lo puedes decidir.'],['Comenta TINTO|y te enviamos la tabla|de los gastos pequeños.']],
+ w:'TINTO',fin:'y te enviamos la tabla<br>de los gastos pequeños',
+ e(s){if(T>=s[4]&&T<s[6]+0)return`<div class="a" style="top:560px">${taza(300)}</div><div class="a fr" style="top:900px;font-size:104px;${ap(s[4])}">No lo dejes.</div><div class="a fr o" style="top:1040px;font-size:104px;${ap(s[5])}">Pero mídelo.</div>`;
+  if(T>=s[6])return`<div class="a fr" style="top:680px;font-size:112px;${ap(s[6])}">Lo que no ves</div><div class="a fr o" style="top:830px;font-size:112px;${ap(s[6]+1)}">no lo decides</div><div class="a raya" style="top:1020px;opacity:${lim((T-s[6]-1.2)/.2)}"></div>`;
+  const n=T<s[1]?1:T<s[3]?1+29*lim((T-s[1]-.2)/(s[2]-s[1]+.4)):30+335*lim((T-s[3])/1.5),k=Math.floor(n+1e-6);let c='';
+  if(k<=1)c=`<div class="a" style="top:560px">${taza(420)}</div>`;
+  else if(T<s[3])for(let i=0;i<k;i++)c+=`<div style="position:absolute;left:${105+(i%6)*148}px;top:${480+Math.floor(i/6)*108}px">${taza(110)}</div>`;
+  else for(let i=0;i<k;i++)c+=`<i style="position:absolute;width:24px;height:24px;border-radius:50%;background:${i<30?'#fff':'#ffc53d'};left:${117+(i%25)*34}px;top:${480+Math.floor(i/25)*34}px"></i>`;
+  return c+`<div class="a s" style="top:1040px">${k<2?'1 tinto':k+' días'}</div><div class="a fr ${k>30?'o':''}" style="top:1110px;font-size:150px;letter-spacing:-4px">${P(k*3000)}</div>`}},
+'10':{g:'Debes 1 millón.<br>Pagas mucho más.',f:[['Compras algo|de un millón|a 24 cuotas.','Compras algo de un millón a veinticuatro cuotas.'],['Con un interés|del 2 % mensual,','Con un interés del dos por ciento mensual,'],['pagas casi 53.000|cada mes.','pagas casi cincuenta y tres mil cada mes.'],['Suena fácil,|¿cierto?'],['Pero al final|pagaste 1.269.000.','Pero al final pagaste un millón doscientos sesenta y nueve mil.'],['Son 269.000 pesos|solo en intereses.','Son doscientos sesenta y nueve mil pesos solo en intereses.'],['Las cuotas|no son baratas:|son largas.'],['Comenta CUOTAS|y te enviamos la tabla|con el total real.']],
+ w:'CUOTAS',fin:'y te enviamos la tabla<br>con el total real',
+ e(s){if(T>=s[6])return`<div class="a fr" style="top:640px;font-size:108px;${ap(s[6])}">Las cuotas<br>no son baratas</div><div class="a fr o" style="top:930px;font-size:140px;${ap(s[6]+1.35)}">Son largas</div>`;
+  const pag=52871,q=T<s[2]?0:24*lim((T-s[2])/(s[4]+1.2-s[2])),k=Math.floor(q+1e-6),tot=k>=24?1268906:k*pag,e=420/1e6,b=Math.min(tot,1e6)*e,i=Math.max(0,tot-1e6)*e;
+  return`<div class="a s" style="top:430px;opacity:${T>=s[1]?1:0}">Interés del 2 % mensual</div><div style="position:absolute;left:120px;top:1172px;width:380px;font-size:42px" class="s">Lo que compraste</div><div style="position:absolute;right:120px;top:1172px;width:380px;font-size:42px" class="s">Lo que pagas</div>
+  <div style="position:absolute;left:170px;top:${1150-420}px;width:280px;height:420px;border-radius:24px;background:#2f7cf6"></div><div class="fr" style="position:absolute;left:110px;width:400px;top:640px;font-size:64px">$ 1.000.000</div>
+  <div style="position:absolute;right:170px;top:${1150-b-i}px;width:280px;height:${b+i}px;border-radius:24px;overflow:hidden;background:#ffc53d"><div style="height:${i}px;background:#ff5d6c"></div></div><div class="fr" style="position:absolute;right:110px;width:400px;top:${1060-b-i}px;font-size:64px">${k?P(Math.round(tot/1000)*1000):''}</div>
+  ${T>=s[5]?`<div class="fr" style="position:absolute;right:170px;width:280px;top:${1150-b-i/2-28}px;font-size:46px;color:#0a1830;${ap(s[5],0)}">+ $ 269.000</div>`:''}
+  <div class="a s" style="left:450px;right:450px;top:890px;font-size:36px">${k?'Cuota<br>'+k+' de 24':'24<br>cuotas'}</div><div class="a nota" style="top:1282px">Cálculo con cuota fija, sin seguros ni cuota de manejo.</div>`}},
+'11':{g:'¿Anotar gastos<br>da pereza? Mira esto',f:[['¿Anotar gastos|te da pereza?'],['Mira.|Abro la app|y toco comprar.'],['Escribo 8.000.','Escribo ocho mil.'],['Elijo restaurantes|y registro.'],['Listo.'],['Mi saldo se actualiza|al instante.'],['Y a fin de mes|sé exactamente|en qué se me fue.'],['Se llama Finalegre.'],['Comenta APP|y te contamos|cómo funciona.']],
+ w:'APP',fin:'y te contamos<br>cómo funciona Finalegre',
+ e(s){let i,to=null,ty=0;const d=s[3]-s[2];
+  if(T<s[1]+1.1){i='0-inicio';to=T>s[1]+.5?[470,662,s[1]+.8]:null}else if(T<s[2]-.1){i='1-tipo';to=[180,508,s[2]-.35]}
+  else if(T<s[2]+.35)i='2-vacio';else if(T<s[3]+.0){const j=Math.min(4,1+Math.floor((T-s[2]-.35)/.22));i='3-'+j}else if(T<s[4]-.05){i='4-cat';to=T>s[4]-.9?[310,798,s[4]-.4]:null}else if(T<s[5]+.2)i='5-listo';else if(T<s[6])i='6-saldo';else i='7-grafico';
+  const src='app/'+i+'.jpg';if(i=='4-cat')ty=-49;
+  return`<div class="tel"><img src="${src}" style="transform:translateY(${ty}px)">${to?`<i style="position:absolute;left:${to[0]-50}px;top:${to[1]-50}px;width:100px;height:100px;border-radius:50%;background:#ffc53d99;border:6px solid #ffc53d;transform:scale(${1.5-.7*sal((T-to[2]+.4)/.4)});opacity:${lim((T-to[2]+.4)/.15)}"></i>`:''}</div>`}}};
+const id=new URLSearchParams(location.search).get('v')||'06',V=VID[id];
+// tiempos: medidos en la voz si ya existe (serie-tiempos.js); si no, calculados por el largo del texto
+let TI=(window.TIEMPOS||{})[id];if(!TI){let t=.15;TI=V.f.map(([d,h])=>{const n=(h||d.replace(/\|/g,' ')).length,a=t,b=a+Math.max(1.05,n/15.5+.1);t=b+.3;return[a,b]})}
+const S0=TI.map(x=>x[0]),FIN=TI.at(-1)[1],CIE=S0.at(-1);
+window.DUR=Math.round((Math.max(FIN+1.6,CIE+3))*30)/30;window.INFO={id,DUR,CIE,TI,guion:V.f.map(([d,h])=>h||d.replace(/\|/g,' '))};
+const C=[];V.f.forEach(([x],i)=>{const[a,b]=TI[i],L=x.replace(/\|/g,' ').length;let p=a;for(const tr of x.split('|')){const c={a:p,w:[]};for(const w of tr.split(' ')){c.w.push([p,w]);p+=(w.length+1)*(b-a)/(L+1)}c.b=p;C.push(c)}C.at(-1).b=b+.2});
+$('#g').innerHTML=V.g;
+window.poner=t=>{T=t;$('#luz').style.transform=`scale(${1.05+.04*Math.sin(t*.7)})`;
+ $('#esc').innerHTML=t<CIE?V.e(S0):`<div class="a fr" style="top:470px;font-size:104px;${ap(CIE)}">Comenta</div><div class="a" style="top:615px;${ap(CIE+.1)}"><span class="fr" style="display:inline-block;background:#ffc53d;color:#0a1830;border-radius:44px;padding:26px 70px 34px;font-size:${V.w.length>5?170:190}px;line-height:1;transform:scale(${1+.025*Math.sin((t-CIE)*5)})">${V.w}</span></div><div class="a s" style="top:905px;font-size:56px;color:#fff;${ap(CIE+.4)}">${V.fin}</div><svg class="a" style="left:480px;top:${1085+10*Math.sin(t*6)}px;opacity:${lim((t-CIE-.6)/.2)}" width="120" height="110" fill="none" stroke="#ffc53d" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><path d="M60 12v80M24 58l36 36 36-36"/></svg><div class="a s" style="top:1235px;font-size:44px;${ap(CIE+.6)}">Y sigue a <b class="fr" style="color:#fff">Finalegre</b></div>`;
+ $('#g').style.opacity=lim((3.1-t)/.25);
+ const c=C.find(c=>t>=c.a-.04&&t<c.b-.04);$('#cap').innerHTML=c?c.w.map(([p,w],i)=>{const n=c.w[i+1]?.[0]??c.b;return`<span class="${t>=p-.04&&t<n-.04?'o':''}">${w}</span>`}).join(' '):''};
+// pantallas precargadas para que ningún cuadro salga vacío
+for(const n of ['0-inicio','1-tipo','2-vacio','3-1','3-2','3-3','3-4','4-cat','5-listo','6-saldo','7-grafico'])new Image().src='app/'+n+'.jpg';poner(0);
+</script>

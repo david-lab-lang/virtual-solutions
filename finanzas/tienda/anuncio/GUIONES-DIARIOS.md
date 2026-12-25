@@ -43,7 +43,7 @@ A, B, C y E son datos de Volume; D, F y G, de Draper. Son empresas que venden an
 **4. El sueldo mínimo (E)**
 - Pantalla: el saldo baja con cada gasto.
 - "Así se va un sueldo mínimo. Con auxilio y descuentos llegan cerca de un millón 860. Arriendo, 650. Mercado, 450. Servicios, 200. Transporte, 230. Celular, 80. Quedan 250 mil… para todo lo demás. Por eso cada gasto pequeño pesa tanto. ¿A ti cuánto te queda?"
-- *Desde el 1 de enero, actualicen con el mínimo de 2027.*
+- *Ya está hecho con el mínimo de 2027: video 08 en `reels/PUBLICAR-2.md`.*
 
 **5. No es que ganes poco (G)**
 - Pantalla: persona hablando a cámara.

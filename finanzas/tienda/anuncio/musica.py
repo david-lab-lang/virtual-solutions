@@ -1,6 +1,6 @@
 """Música original del anuncio, generada por código (sin derechos de terceros).
 
-Uso: python3 musica.py salida.wav <segundo del cambio triste→optimista> <segundo del cierre> <duración>
+Uso: python3 musica.py salida.wav <segundo del cambio triste→optimista> <segundo del cierre> <duración> [semitonos]
 Necesita numpy.
 """
 import sys
@@ -9,13 +9,14 @@ import numpy as np
 
 SR = 44100
 salida, cambio, cierre, dur = sys.argv[1], *map(float, sys.argv[2:5])
+TONO = int(sys.argv[5]) if len(sys.argv) > 5 else 0
 N = int(dur * SR)
 mezcla = np.zeros((N + SR * 4, 2))
 rng = np.random.default_rng(7)
 
 
 def hz(midi):
-    return 440 * 2 ** ((midi - 69) / 12)
+    return 440 * 2 ** ((midi + TONO - 69) / 12)
 
 
 def poner(onda, t, vol, pan=0.0):
