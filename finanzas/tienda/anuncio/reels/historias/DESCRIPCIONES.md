@@ -70,4 +70,4 @@ Fuente: Padre Rico, Padre Pobre, de Robert Kiyosaki.
 
 ## Mensaje privado al enviar el PDF
 
-¡Hola! Aquí está tu guía. Empieza por la página 2: en unos minutos ves tus fugas. Si quieres llevar tus cuentas todos los días, prueba Finalegre 7 días desde el enlace de nuestro perfil.
+¡Hola! Aquí está tu guía. Empieza por la página 2: en unos minutos ves tus fugas. En enero lanzamos la app Finalegre para llevar tus cuentas todos los días. Síguenos para ser de los primeros en probarla.
