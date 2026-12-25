@@ -36,7 +36,7 @@ Necesita Node.js 22.13 o superior. Al arrancar, la consola dice qué está activ
 
 1. En Wompi → Desarrolladores, copia la llave pública y los secretos de **pruebas** a las variables.
 2. En "URL de eventos" pon `https://tu-dominio.com/api/pagos/eventos`.
-3. Haz un pago de prueba completo. Comprueba que en Ajustes → Tu cuenta aparezca la nueva fecha.
+3. Haz un pago de prueba completo. Comprueba que en Ajustes → Tu plan aparezca la nueva fecha.
 4. Cambia a las llaves de producción, y también la URL de eventos de producción.
 
 Funciona por periodos prepagados (30 o 365 días): **no hay renovación automática**. Tres días antes del final se envía un correo. Un pago se activa solo después de consultarlo en Wompi, y el mismo pago nunca suma días dos veces.
@@ -50,6 +50,10 @@ Estimado por pregunta, con unas 8.000 fichas de instrucciones, 2.500 de conversa
 | `claude-opus-5-5` | 0,03 a 0,07 | 1,2 a 2,8 |
 | `claude-sonnet-5-6` | 0,015 a 0,035 | 0,6 a 1,4 |
 | `claude-haiku-5-5` (por defecto) | alrededor de 0,002 | alrededor de 0,08 |
+
+## Si el hosting duerme la app
+
+Los recordatorios y avisos de vencimiento salen del propio servidor. Si el hosting no lo mantiene encendido, programa una tarea (cron) que abra `https://tu-dominio.com/api/config` cada 10 minutos.
 
 ## Respaldo
 

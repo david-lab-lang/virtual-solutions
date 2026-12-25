@@ -116,4 +116,9 @@ async function avisarVencimientos() {
     } catch (e) { console.error("Aviso de vencimiento:", e.message); }
   }
 }
-if (pagosActivos) setInterval(() => avisarVencimientos().catch((e) => console.error(e)), 36e5).unref();
+if (pagosActivos) {
+  // También al arrancar: algunos hostings duermen o reinician la app y la hora completa no llegaría
+  const revisar = () => avisarVencimientos().catch((e) => console.error(e));
+  setTimeout(revisar, 20_000).unref();
+  setInterval(revisar, 36e5).unref();
+}
